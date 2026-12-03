@@ -14,6 +14,7 @@
     --accent: #2563eb;
     --up: #dc2626;
     --up-bg: #fef2f2;
+    --limit-up-bg: #dc2626;
     --down: #16a34a;
     --down-bg: #f0fdf4;
     --warn: #d97706;
@@ -31,7 +32,7 @@
     padding: 14px 12px 36px;
     font-size: 15px;
   }
-  .container { max-width: 1180px; margin: 0 auto; }
+  .container { max-width: 1200px; margin: 0 auto; }
 
   header {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
@@ -59,26 +60,41 @@
   }
   .stat-card.full-mobile { grid-column: span 2; }
   .stat-card .k { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-  .stat-card .v { font-size: 1.15rem; font-weight: 700; color: var(--primary); margin-top: 3px; }
+  .stat-card .v { font-size: 1.12rem; font-weight: 700; color: var(--primary); margin-top: 3px; }
 
-  .macro-section {
+  /* 可收折的國際總經區塊 */
+  .macro-details {
     background: #fffbeb;
     border: 1px solid #fcd34d;
     border-left: 5px solid #d97706;
     border-radius: 12px;
-    padding: 14px;
     margin-bottom: 16px;
+    overflow: hidden;
   }
-  .macro-section.calm {
-    background: var(--card);
-    border-color: var(--border);
-    border-left-color: #64748b;
+  .macro-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 13px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
   }
-  .macro-head { margin-bottom: 10px; }
-  .macro-title { display: block; font-weight: 700; font-size: 1.02rem; color: #92400e; }
-  .macro-section.calm .macro-title { color: var(--primary); }
-  .macro-sub { display: block; font-size: 0.8rem; color: #78350f; margin-top: 2px; }
-  .macro-section.calm .macro-sub { color: var(--muted); }
+  .macro-summary::-webkit-details-marker { display: none; }
+  .macro-title { display: block; font-weight: 700; font-size: 1rem; color: #92400e; }
+  .macro-sub { display: block; font-size: 0.78rem; color: #78350f; margin-top: 2px; }
+  .summary-pill {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .macro-body { padding: 0 14px 14px; }
+  .macro-empty { font-size: 0.85rem; color: var(--muted); }
   .macro-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
   .macro-card { background: #ffffff; border: 1px solid #fde68a; border-radius: 10px; padding: 12px; }
   .macro-card.urgent { border-color: #fca5a5; background: #fef2f2; }
@@ -90,6 +106,7 @@
   .macro-time { font-size: 0.8rem; color: #475569; font-weight: 600; margin-bottom: 5px; }
   .macro-note { font-size: 0.83rem; color: #334155; }
 
+  /* 篩選列 */
   .filter-bar {
     display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none;
   }
@@ -100,6 +117,7 @@
   }
   .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+  /* 排名與漲跌樣式 */
   .rank {
     display: inline-flex; align-items: center; justify-content: center;
     width: 26px; height: 26px; border-radius: 50%;
@@ -110,13 +128,66 @@
   .price-down { color: var(--down); font-weight: 700; }
   .price-flat { color: var(--muted); font-weight: 700; }
 
+  /* 漲停紅底醒目樣式 */
+  .price-limit-up {
+    background-color: var(--limit-up-bg);
+    color: #ffffff !important;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-weight: 800;
+    display: inline-block;
+  }
+  .limit-up-badge {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: #ffffff;
+    color: var(--limit-up-bg);
+    border-radius: 4px;
+    vertical-align: middle;
+  }
+
+  /* 均線膠囊：當天剛站上/跌破特別醒目，其他均線稍微標示 */
   .sc-ma-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
   .ma-pill {
-    font-size: 0.76rem; font-weight: 600; padding: 3px 8px; border-radius: 6px;
-    background: #f1f5f9; color: #475569;
+    font-size: 0.75rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    line-height: 1.4;
   }
-  .ma-pill.ma-up { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-  .ma-pill.ma-down { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+  .ma-subtle-up {
+    background: #fff5f5;
+    color: #991b1b;
+    border: 1px solid #fee2e2;
+    font-weight: 500;
+  }
+  .ma-subtle-down {
+    background: #f6fef9;
+    color: #166534;
+    border: 1px solid #dcfce7;
+    font-weight: 500;
+  }
+  .ma-cross-up {
+    background: #dc2626;
+    color: #ffffff;
+    border: 2px solid #991b1b;
+    font-weight: 800;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28);
+  }
+  .ma-cross-down {
+    background: #15803d;
+    color: #ffffff;
+    border: 2px solid #14532d;
+    font-weight: 800;
+    box-shadow: 0 2px 6px rgba(21, 128, 61, 0.28);
+  }
+  .ma-na {
+    background: #f1f5f9;
+    color: var(--muted);
+    font-weight: 400;
+  }
 
   .badge {
     display: inline-block; padding: 3px 9px; border-radius: 6px;
@@ -126,11 +197,21 @@
   .badge-trim { background: var(--down-bg); color: var(--down); border: 1px solid #bbf7d0; }
   .badge-watch { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
 
-  .sc-news-wrap {
-    margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1;
+  /* 個股新聞可收折區塊 */
+  .news-details {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
   }
-  .sc-news-label {
-    font-size: 0.78rem; font-weight: 700; color: #334155; margin-bottom: 4px;
+  .news-summary {
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    user-select: none;
+  }
+  .news-content {
+    margin-top: 6px;
   }
   .news-list {
     padding-left: 18px; font-size: 0.83rem; color: #1e293b;
@@ -151,7 +232,7 @@
   .sc-name { display: block; font-size: 1.06rem; font-weight: 700; color: var(--primary); }
   .sc-code { display: block; font-size: 0.78rem; color: var(--muted); }
   .sc-price-group { text-align: right; }
-  .sc-price { font-size: 1.12rem; line-height: 1.2; }
+  .sc-price { font-size: 1.12rem; line-height: 1.25; }
   .sc-chg { font-size: 0.82rem; margin-top: 2px; }
   .sc-action-box { background: #f8fafc; border-radius: 10px; padding: 10px 12px; border: 1px solid #edf2f7; }
   .sc-advice { font-size: 0.88rem; color: var(--text); margin-bottom: 4px; }
@@ -188,7 +269,7 @@
     <h1>📊 每日持股追蹤、新聞動態與隔日建議</h1>
     <div class="meta">
       <span>📅 交易日：2026-12-03</span>
-      <span>🕒 更新：2026-12-03 22:52:31（CST）</span>
+      <span>🕒 更新：2026-12-03 23:07:16（CST）</span>
       <span>💼 持股：14 檔（依比重排序）</span>
     </div>
   </header>
@@ -200,54 +281,57 @@
     </div>
     <div class="stat-card">
       <div class="k">追蹤均線週期</div>
-      <div class="v">5MA / 20MA / 60MA</div>
+      <div class="v">5MA / 20MA / 60MA / 年線</div>
     </div>
     <div class="stat-card full-mobile">
-      <div class="k">隔日警戒減碼名單</div>
-      <div class="v" style="font-size:1rem;color:var(--warn)">瑞昱</div>
+      <div class="k">重點提醒 / 警戒名單</div>
+      <div class="v" style="font-size:1rem;color:var(--warn)">漲停：聯亞、雍智科技、安碁資訊、旺矽、台達電、台光電｜警戒：瑞昱</div>
     </div>
   </div>
 
   
-    <section class="macro-section">
-      <div class="macro-head">
-        <span class="macro-title">🌐 國際重大總經大事提醒</span>
-        <span class="macro-sub">已換算台灣時間（CST），數據公布前後請留意夜盤與隔日開盤波動</span>
+    <details class="macro-details" open>
+      <summary class="macro-summary">
+        <div class="summary-left">
+          <span class="macro-title">🌐 國際重大總經大事提醒</span>
+          <span class="macro-sub">已換算台灣時間（CST），點此可展開或收合</span>
+        </div>
+        <span class="summary-pill">3 筆（1 筆近期）</span>
+      </summary>
+      <div class="macro-body">
+        <div class="macro-grid">
+            <div class="macro-card urgent">
+              <div class="macro-card-top">
+                <span class="macro-countdown">⚡ 明天公布</span>
+                <span class="macro-impact">衝擊度：高</span>
+              </div>
+              <div class="macro-name">美國 11 月非農就業報告（NFP）與失業率</div>
+              <div class="macro-time">📅 2026-12-04｜21:30 CST（美東 08:30 EST）</div>
+              <div class="macro-note">市場高度聚焦新增非農就業人數、失業率與平均時薪，直接牽動美債殖利率、美元及費半／台股科技股開盤走勢。</div>
+            </div>
+            
+            <div class="macro-card ">
+              <div class="macro-card-top">
+                <span class="macro-countdown">7 天後</span>
+                <span class="macro-impact">衝擊度：高</span>
+              </div>
+              <div class="macro-name">美國聯準會（FOMC）利率決議與最新點陣圖</div>
+              <div class="macro-time">📅 2026-12-10｜03:00 CST（美東 12/09 14:00 EST）</div>
+              <div class="macro-note">留意基準利率決策、2027 年降息路徑點陣圖與鮑爾記者會談話，將主導年底前全球資金風險偏好。</div>
+            </div>
+            
+            <div class="macro-card ">
+              <div class="macro-card-top">
+                <span class="macro-countdown">7 天後</span>
+                <span class="macro-impact">衝擊度：高</span>
+              </div>
+              <div class="macro-name">美國 11 月消費者物價指數（CPI）</div>
+              <div class="macro-time">📅 2026-12-10｜21:30 CST（美東 08:30 EST）</div>
+              <div class="macro-note">檢視核心 CPI 與服務通膨黏著度，若高於預期恐引發科技股短線評價修正。</div>
+            </div>
+            </div>
       </div>
-      <div class="macro-grid">
-        
-        <div class="macro-card urgent">
-          <div class="macro-card-top">
-            <span class="macro-countdown">⚡ 明天公布</span>
-            <span class="macro-impact">衝擊度：高</span>
-          </div>
-          <div class="macro-name">美國 11 月非農就業報告（NFP）與失業率</div>
-          <div class="macro-time">📅 2026-12-04｜21:30 CST（美東 08:30 EST）</div>
-          <div class="macro-note">市場高度聚焦新增非農就業人數、失業率與平均時薪，直接牽動美債殖利率、美元及費半／台股科技股開盤走勢。</div>
-        </div>
-        
-        <div class="macro-card ">
-          <div class="macro-card-top">
-            <span class="macro-countdown">7 天後</span>
-            <span class="macro-impact">衝擊度：高</span>
-          </div>
-          <div class="macro-name">美國聯準會（FOMC）利率決議與最新點陣圖</div>
-          <div class="macro-time">📅 2026-12-10｜03:00 CST（美東 12/09 14:00 EST）</div>
-          <div class="macro-note">留意基準利率決策、2027 年降息路徑點陣圖與鮑爾記者會談話，將主導年底前全球資金風險偏好。</div>
-        </div>
-        
-        <div class="macro-card ">
-          <div class="macro-card-top">
-            <span class="macro-countdown">7 天後</span>
-            <span class="macro-impact">衝擊度：高</span>
-          </div>
-          <div class="macro-name">美國 11 月消費者物價指數（CPI）</div>
-          <div class="macro-time">📅 2026-12-10｜21:30 CST（美東 08:30 EST）</div>
-          <div class="macro-note">檢視核心 CPI 與服務通膨黏著度，若高於預期恐引發科技股短線評價修正。</div>
-        </div>
-        
-      </div>
-    </section>
+    </details>
     
 
   <div class="filter-bar" role="tablist" aria-label="持股操作篩選">
@@ -268,23 +352,25 @@
                 <span class="sc-code">3081.TWO</span>
               </div>
             </div>
-            <div class="sc-price-group price-up">
-              <div class="sc-price">1,830.00</div>
+            <div class="sc-price-group price-limit-up">
+              <div class="sc-price">1,830.00<span class="limit-up-badge">漲停</span></div>
               <div class="sc-chg">▲ 165.00 (+9.91%)</div>
             </div>
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (1,620.0)</span><span class="ma-pill ma-up">站上20MA (1,718.2)</span><span class="ma-pill ma-down">跌破60MA (2,358.3)</span>
+            <span class="ma-pill ma-subtle-up">5MA上 (1,620.0)</span><span class="ma-pill ma-cross-up">⚡剛站上20MA (1,718.2)</span><span class="ma-pill ma-subtle-down">60MA下 (2,358.3)</span><span class="ma-pill ma-subtle-down">年線下 (1,887.3)</span>
           </div>
 
           <div class="sc-action-box">
-            <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNakk3dG43b1RpVVhHUXZhamREa3JqYjFzdDdtMDJMVVJEYnBSS3JNS0RRcGtwUldQUDJ1VS1mU0JoRVlyU1lhdk5wSE1LZGlxdkxNdjBBV19Ud0IyN1c5N2xUaHVmRVpfakw1V1o5eEhaYTMxQV9DQzh0V1VIVDl0WEpjdVpYU1VIa1UybkJB?oc=5" target="_blank" rel="noopener noreferrer">【09:54 即時新聞】聯亞(3081)亮燈漲停，AI光通訊題材帶動千金股追價</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTFBNN3ZaZmdFTy1uaUtQVDlrMGpqdmRCMkVuTzE0WHZhMlZPWDMxQ25hMmFXeW9QVU9QRVN3ZlBYck1tU3FRM0Y0bjc1bTR4WGRIVDFQNjQxMURhaTk4S2gxTjl3T0MyUQ?oc=5" target="_blank" rel="noopener noreferrer">聯亞營收大增、股價卻跌停，1,365元要靠多少獲利撐住？</a> <span class="news-meta">(口袋證券 · 11/20 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQS0UwSXVmUlZZelNLUDQ4cWhLZmZRUEZOVVdnVGhPNGlOVzNqaVZaMnVRWHVIQ2EwLXk4S1NlckZaVmhxUjUzR2FEWlczSjlFY3pNUURjNXJDSF9aeE1kYk9ITElYZFZlMDJnb1IxMEwzaEhOVElhWHNELXZKcnEzX3hXV3dKUmxh?oc=5" target="_blank" rel="noopener noreferrer">法說精華：聯亞光電（3081）｜2026 Q2 — 毛利率衝上 57%、EPS 4.62 元創新高，矽光雷射把「多波長」變成護城河</a> <span class="news-meta">(Simple Tech Trend · 08/13 15:00)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <p class="sc-advice">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNakk3dG43b1RpVVhHUXZhamREa3JqYjFzdDdtMDJMVVJEYnBSS3JNS0RRcGtwUldQUDJ1VS1mU0JoRVlyU1lhdk5wSE1LZGlxdkxNdjBBV19Ud0IyN1c5N2xUaHVmRVpfakw1V1o5eEhaYTMxQV9DQzh0V1VIVDl0WEpjdVpYU1VIa1UybkJB?oc=5" target="_blank" rel="noopener noreferrer">【09:54 即時新聞】聯亞(3081)亮燈漲停，AI光通訊題材帶動千金股追價</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTFBNN3ZaZmdFTy1uaUtQVDlrMGpqdmRCMkVuTzE0WHZhMlZPWDMxQ25hMmFXeW9QVU9QRVN3ZlBYck1tU3FRM0Y0bjc1bTR4WGRIVDFQNjQxMURhaTk4S2gxTjl3T0MyUQ?oc=5" target="_blank" rel="noopener noreferrer">聯亞營收大增、股價卻跌停，1,365元要靠多少獲利撐住？</a> <span class="news-meta">(口袋證券 · 11/20 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNQ1BOWVhmZ3lvNEJZTmZDYmk5bUpsV0tCVmFoNUlGZ3RpcDNwT2RIWkpSenJwUE8tVTR2TTYzdWc5R2pYOTFvU1U0X012dzk2VWc1NjZNN01fN1FxOGhPVmZRRGtPQkZsOWhzNFdNelN2M3dmczQyMTJ4Y3M3MGlXeWxSSThiM0Rmd2xzdFVIVHVkQQ?oc=5" target="_blank" rel="noopener noreferrer">CW雷射需求旺，聯亞、光環Q4營收看升 - 新聞</a> <span class="news-meta">(MoneyDJ · 12/02 12:05)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -304,16 +390,18 @@
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (112.8)</span><span class="ma-pill ma-up">站上20MA (108.6)</span><span class="ma-pill ma-up">站上60MA (114.1)</span>
+            <span class="ma-pill ma-subtle-up">5MA上 (112.8)</span><span class="ma-pill ma-subtle-up">20MA上 (108.6)</span><span class="ma-pill ma-subtle-up">60MA上 (114.1)</span><span class="ma-pill ma-subtle-up">年線上 (92.5)</span>
           </div>
 
           <div class="sc-action-box">
             <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBxa2Jncy1HQ1k2VjB6Z1llOXpvaU5KZ1AyQ3dlejJYbWppd2l6VU1HMjBVcmxxR2tUd1lJaFRZNTgxQWMxcHozaDVjSE14cy1WSnVHcVFuX01Vb2RqNjkwWTZLZ0liemVYN2dPZG1kVQ?oc=5" target="_blank" rel="noopener noreferrer">瑞祺電通（6416）：資安平台擴張，2027 年成長看新專案落地</a> <span class="news-meta">(理財周刊 · 12/01 14:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOWUhrSlI2SzdnNWdoczhxcHVfUzI4RjJrMDFNa1NCUF9MS1dlRk4xYXdISVdrSUljOHJoTjdMeHExT2tZei1uWGJrbFhwY1pPbHBmNUdHZWJTbllXNV9DWWpvSFd1NkxnRllaZDcwc2ZTaUktVmd5a1BqU0ZwNTBKYkRYVXgxMXBuSEt2bFpR?oc=5" target="_blank" rel="noopener noreferrer">【12:30 即時新聞】瑞祺電通(6416)亮燈漲停，資安成長動能受關注</a> <span class="news-meta">(CMoney投資網誌 · 12/01 12:30)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZHRsaFZpbHpHSGJWRjhfY0N6NnZxdkNHMlk0N1BjRjItZlVxUEU1aDRpNVAxUllsNnJFaTNqemJVWU1ubWRYcWdYdkFadWs2ZmI5Ml9FNXRVV0VaZXZYQnBNTGhsWjlTREszX2FIeXhFVGwySEdJbktlcXI2dEtLZFBxS3FKaWJq?oc=5" target="_blank" rel="noopener noreferrer">△個股：瑞祺電通(6416)通吃美CSP資安大單躍獨供商，明年貢獻業績上探20億元</a> <span class="news-meta">(富聯網 · 12/01 15:15)</span></li></ul>
-            </div>
+            <p class="sc-advice">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBxa2Jncy1HQ1k2VjB6Z1llOXpvaU5KZ1AyQ3dlejJYbWppd2l6VU1HMjBVcmxxR2tUd1lJaFRZNTgxQWMxcHozaDVjSE14cy1WSnVHcVFuX01Vb2RqNjkwWTZLZ0liemVYN2dPZG1kVQ?oc=5" target="_blank" rel="noopener noreferrer">瑞祺電通（6416）：資安平台擴張，2027 年成長看新專案落地</a> <span class="news-meta">(理財周刊 · 12/01 14:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOWUhrSlI2SzdnNWdoczhxcHVfUzI4RjJrMDFNa1NCUF9MS1dlRk4xYXdISVdrSUljOHJoTjdMeHExT2tZei1uWGJrbFhwY1pPbHBmNUdHZWJTbllXNV9DWWpvSFd1NkxnRllaZDcwc2ZTaUktVmd5a1BqU0ZwNTBKYkRYVXgxMXBuSEt2bFpR?oc=5" target="_blank" rel="noopener noreferrer">【12:30 即時新聞】瑞祺電通(6416)亮燈漲停，資安成長動能受關注</a> <span class="news-meta">(CMoney投資網誌 · 12/01 12:30)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZHRsaFZpbHpHSGJWRjhfY0N6NnZxdkNHMlk0N1BjRjItZlVxUEU1aDRpNVAxUllsNnJFaTNqemJVWU1ubWRYcWdYdkFadWs2ZmI5Ml9FNXRVV0VaZXZYQnBNTGhsWjlTREszX2FIeXhFVGwySEdJbktlcXI2dEtLZFBxS3FKaWJq?oc=5" target="_blank" rel="noopener noreferrer">△個股：瑞祺電通(6416)通吃美CSP資安大單躍獨供商，明年貢獻業績上探20億元</a> <span class="news-meta">(富聯網 · 12/01 15:15)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -326,23 +414,25 @@
                 <span class="sc-code">6683.TWO</span>
               </div>
             </div>
-            <div class="sc-price-group price-up">
-              <div class="sc-price">869.00</div>
+            <div class="sc-price-group price-limit-up">
+              <div class="sc-price">869.00<span class="limit-up-badge">漲停</span></div>
               <div class="sc-chg">▲ 79.00 (+10.00%)</div>
             </div>
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (792.8)</span><span class="ma-pill ma-up">站上20MA (808.4)</span><span class="ma-pill ma-down">跌破60MA (1,169.5)</span>
+            <span class="ma-pill ma-subtle-up">5MA上 (792.8)</span><span class="ma-pill ma-cross-up">⚡剛站上20MA (808.4)</span><span class="ma-pill ma-subtle-down">60MA下 (1,169.5)</span><span class="ma-pill ma-subtle-down">年線下 (1,207.9)</span>
           </div>
 
           <div class="sc-action-box">
-            <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOMFN2STdidWIxTDNzWW9VUW1TbWYwWEg5dm5LTDA4YkZrUWQxZEtib1NpcTZPTko5MDhKeHZHc3dMR2x1UDJJQ09Ibks5X0pKQ0toNFpOUmpFV1JvOFUxZ1VJbTVfUEtCcmVRVXZZelFCdF9jQ0szdUl6MzZFR2tpcng3T3I1V2hQQkpUdktB?oc=5" target="_blank" rel="noopener noreferrer">【12:26 即時新聞】雍智科技(6683)股價走強，檢測族群多頭氣氛延續</a> <span class="news-meta">(CMoney投資網誌 · 12/03 12:27)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTFBBSjdrMlg4a0swYUVQc2wwNmtaa0pGTGNtWnVRMFJKd3ZCb0hXUklhdHJQRmJkY2J5NkJQZldSRGxBc0Qyc3lrMGg3MnJnb1U?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 雍智科技(6683)股價拉至漲停，漲停價869.0元，成交470張</a> <span class="news-meta">(鉅亨網 · 12/03 12:28)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE8yUDRZdjdSbG1lVmxOUjJWbTRxSWhQNkJDZm8yYXktd1JuRHZZSV84LTItdTdPZkc5Rm1IazkyOTdqVzhyZlAwWFZYcTNZNGNwZ0R4UVVIRUUtOTN0TXpzUEFmaHo?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 雍智科技(6683)股價拉至漲停，漲停價842.0元，成交276張</a> <span class="news-meta">(TradingView · 12/01 10:24)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <p class="sc-advice">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOMFN2STdidWIxTDNzWW9VUW1TbWYwWEg5dm5LTDA4YkZrUWQxZEtib1NpcTZPTko5MDhKeHZHc3dMR2x1UDJJQ09Ibks5X0pKQ0toNFpOUmpFV1JvOFUxZ1VJbTVfUEtCcmVRVXZZelFCdF9jQ0szdUl6MzZFR2tpcng3T3I1V2hQQkpUdktB?oc=5" target="_blank" rel="noopener noreferrer">【12:26 即時新聞】雍智科技(6683)股價走強，檢測族群多頭氣氛延續</a> <span class="news-meta">(CMoney投資網誌 · 12/03 12:27)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTFBBSjdrMlg4a0swYUVQc2wwNmtaa0pGTGNtWnVRMFJKd3ZCb0hXUklhdHJQRmJkY2J5NkJQZldSRGxBc0Qyc3lrMGg3MnJnb1U?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 雍智科技(6683)股價拉至漲停，漲停價869.0元，成交470張</a> <span class="news-meta">(鉅亨網 · 12/03 12:28)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE8yUDRZdjdSbG1lVmxOUjJWbTRxSWhQNkJDZm8yYXktd1JuRHZZSV84LTItdTdPZkc5Rm1IazkyOTdqVzhyZlAwWFZYcTNZNGNwZ0R4UVVIRUUtOTN0TXpzUEFmaHo?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 雍智科技(6683)股價拉至漲停，漲停價842.0元，成交276張</a> <span class="news-meta">(TradingView · 12/01 10:24)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -362,16 +452,18 @@
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (2,273.0)</span><span class="ma-pill ma-up">站上20MA (2,216.0)</span><span class="ma-pill ma-down">跌破60MA (2,364.3)</span>
+            <span class="ma-pill ma-subtle-up">5MA上 (2,273.0)</span><span class="ma-pill ma-subtle-up">20MA上 (2,216.0)</span><span class="ma-pill ma-subtle-down">60MA下 (2,364.3)</span><span class="ma-pill ma-subtle-up">年線上 (2,136.9)</span>
           </div>
 
           <div class="sc-action-box">
             <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBYeTRyZnNrcy0tRU5JbnJ3T1lZdDVQejR4N1RFckJuWVpadGFjNl9BV3poOFVxb091Ny1HLUFPaXlxaEV0d3lNUWx0U2xSWUpjRWl4OTVtd3VPb2w3RV9SVzZ5bXk?oc=5" target="_blank" rel="noopener noreferrer">盤後速報 - 台積電(2330)下週(12月10日)除息7元，預估參考價2308.0元</a> <span class="news-meta">(TradingView · 12/03 17:05)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTFBiVHFiUUhUaWVVS215THBabjFTVnhMdTNPNW80Y0JGVW9oWkN3ekNZTFRXNnM0TWpSTzNrdmpQMGtReWpzM2UyeEVqbXc4M2F0U1FpODZHN2s?oc=5" target="_blank" rel="noopener noreferrer">2330 台積電 - 〈正文法說〉AI重點筆記2026/12/2 - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/03 10:54)</span></li><li><a href="https://news.google.com/rss/articles/CBMimgVBVV95cUxPb2NhdkpMSFkwNUFESlVZZVVTZDRZLVh5Y0ZOMTQtNnJNSUJGTDE0VER6RzFvR250Ulc2LUoxMEJ4d2VwQVQ0UnFPRklmTlpqbWFpb2NsZ01yMjNrbTZ2OUt5QW5tZEJjVzI2YjhNMDUxVFgtb1pNUHBOcFgwSGpyME1ZSTh2M0NxX2Q3T1dzZkVPc0ttWnFQd19HbklsQjZQMjhKb2tGV1VGMG9KUWtWMll0dy04ZHYtQ0RWQmdYV0dNYnFZQlphbE9OZW40Z0ViZmxHR0g1ZkVQOVBCbmdFV2c2cVFkOTZiM3dHVmRjZFhBSDNYdlhkdnlPNzUtWVV6cGtXSW10UHVqdU00UnRjeVoydDB5MFNWWGNYV3lXXzl1Rkd0LWt3OE1JdV8wdGtDcWJwYXZtVHByVTU5VkhHZlVSTElTWUZiZVhGeS1ZXzNQLUFsQUp5Y3BKRVcwNndPLU5kZTZqRU04RDFJbjF3QWctaGZULWUwNS1CWjc3MjRKamxSYmdaa3J4QVpiUVZGbjd1Q2l3eXhyc0QxOHF6dDVoNkRrUEZfZlFFM0o4NERkZHJQdm9BRlFBZWVfc0MydDl5djRfdGVIaDJtdU9kVnRjOGgtR2dNWUUxSG05TjJHZDl3QW1ycmdJSWx6U3dRV1U1Ump5ZUw2UTZVcDQ3MHY5aEIxRnI3d3p3ZWRQSm44TmhKMHBULXhtTXNhX0Q3SURaa21jV0V2cXB4aGlvOTB6X3BzWkZpeldZXzRMM3kwSm56cVExMEhNRmNtN29oX0VYZUMzN2JoR1BCM3ZldkJoSDJNSmh3NTlqRWNBalR4cGdxcFhqaVpITmdNd2ViQ0hKRkphcXljbVFPaUJsV2l5Z1B2TEJQeGc?oc=5" target="_blank" rel="noopener noreferrer">2026台積電配息整理｜什麼時候除息？下季調升至9元？同步通過認購Anthropic、OpenAI，最後買進日、股利發放日一次看｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/16 16:31)</span></li></ul>
-            </div>
+            <p class="sc-advice">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBYeTRyZnNrcy0tRU5JbnJ3T1lZdDVQejR4N1RFckJuWVpadGFjNl9BV3poOFVxb091Ny1HLUFPaXlxaEV0d3lNUWx0U2xSWUpjRWl4OTVtd3VPb2w3RV9SVzZ5bXk?oc=5" target="_blank" rel="noopener noreferrer">盤後速報 - 台積電(2330)下週(12月10日)除息7元，預估參考價2308.0元</a> <span class="news-meta">(TradingView · 12/03 17:05)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTFBiVHFiUUhUaWVVS215THBabjFTVnhMdTNPNW80Y0JGVW9oWkN3ekNZTFRXNnM0TWpSTzNrdmpQMGtReWpzM2UyeEVqbXc4M2F0U1FpODZHN2s?oc=5" target="_blank" rel="noopener noreferrer">2330 台積電 - 〈正文法說〉AI重點筆記2026/12/2 - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/03 10:54)</span></li><li><a href="https://news.google.com/rss/articles/CBMirAVBVV95cUxOVUVDMHlmRmVRRWtEZkpORWVGbGpHSm5kN296Q3IzVDN4LU00YW9JaW9FMFJpT0ZFNHlxTjNpd256cVBUcm5ncHowMW1pMDFBTkUxVTFWVl9wenFQLXVzYnU0TXduVGNKX2pBMWh3bko4XzVEc2c1OUticDdULWN4N2ZBaXV1Mk1MbDZqOXNTMjZSWUFSeWFsNHFZSV9UZ2c2ZktKVWlOcFV1eUN3TDlvNUl6MlNQSlFRdlNnNWViU1llc2wxbmJNZXBXMkNnWXdlcTJhV2pwQ3hZSnAtMGZjeGRQYWVEbms2VFUzdHNIb1hfZmdJdTlNSHZGZGNZdVNsSGlGNkhQb1BHV1I0ZmxQMlF3LU1aSVJKTjJuMTRSZVIwV0FSZVAzTVFyTXNYTDdLdzRTdi1LNHB3b2pRdnBoU2JjU3dQVE5IVHdvVDZsMEVKa3VKbWNNd2NpZ2U3TzJxNjRCLXdLNnM5T2JybXlzNl8xcExNT1Q5bUo3YVZrem9zY2VyY1VBZnhZUDdmVmJ0dmxnOFA4SGlfTk5zM0Rlekp1TUwzV2gxQmxpMmlTbmVrMXVkLWh1TVdaUnBrbGhuSEh2U2tSaXhUVGVpbWRBRDNLZFRfcjU4UC1NUG5HZjJVSXBOSnl3d212TXBaa2o1VXZnbE8tZ3BFMnJNNkxwSEtPb2dTV1R6N1R3ZS1HUGZLOXZnOE9LUWpZbjlVTzBwSjRNckNxQjYzektSekp0d3JZTUd4Yllnd2hva2JSNGxBWWx5eHdfdUdoNXpka3RGVjdqNTFJaVBjZGpQRjdYcmdLLUxHeTdhMHVINTk4UEFQU3k0ZnpLOGlZVFlRWlYtUzU3VnlUNE0zV0FBMU8tay1aX09lakNPd0xJTmtYdVNVY0VZUnpqWVg0dlQ?oc=5" target="_blank" rel="noopener noreferrer">【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、2330 台積電、00406A 主動中信台灣收益、00919 群益台灣精選高息、00631L 元大台灣50正2 (1130)｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/30 14:27)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -384,23 +476,25 @@
                 <span class="sc-code">6690.TWO</span>
               </div>
             </div>
-            <div class="sc-price-group price-up">
-              <div class="sc-price">255.00</div>
+            <div class="sc-price-group price-limit-up">
+              <div class="sc-price">255.00<span class="limit-up-badge">漲停</span></div>
               <div class="sc-chg">▲ 23.00 (+9.91%)</div>
             </div>
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (222.7)</span><span class="ma-pill ma-up">站上20MA (202.2)</span><span class="ma-pill ma-up">站上60MA (187.5)</span>
+            <span class="ma-pill ma-subtle-up">5MA上 (222.7)</span><span class="ma-pill ma-subtle-up">20MA上 (202.2)</span><span class="ma-pill ma-subtle-up">60MA上 (187.5)</span><span class="ma-pill ma-subtle-up">年線上 (167.9)</span>
           </div>
 
           <div class="sc-action-box">
-            <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPdF84WWYzNEJLMXptTkdNd0hldUpVTU9kNlBtMHc3UXotbUh2SFFoSVlKUVUyV0dHekljbjF6Qk16YTg2OWFWZVVDOEdlYVUzLTBfQm9mSndnRFQ5QThiQWhnRk1MRG1oWG5vNDljbEdWSFpTajhtTDhqVi05ZnRHYXkxOHhKY3JkSFhIZ2J3?oc=5" target="_blank" rel="noopener noreferrer">【09:35 即時新聞】安碁資訊(6690)亮燈漲停，盤面聚焦資安與AI整合動能</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:37)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBxTER2SDYtNkVIaHp3blZpUnREM1ZteWN1X0QxUFo3d28wOUhsNmFDVXFmWjdTTGhBVjhCQzFfM2g3VDRqam1BZTBRM3lRVjl2eDJGMXRYR3Y3b0QybUxXT1pTWGZkOTQ?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】安碁資訊11月營收2.92億創歷史新高，股價飆漲逾32％強勢漲停</a> <span class="news-meta">(CMoney · 12/03 17:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE5pVk9Vd1Y1U29BTXBmWGlTUHVXbVdvdFhubzlqa1ZMZ0daLUlUWm95WUdDRnhRZHFPSDhOYlc4c0puMXdyaXRUSWxnS0ZmVUw10gFWQVVfeXFMTVh5SkVGQmRMemw0RTdObmtHc18wV0FBUE9DUi12UUpYSldlUEpNZzVROUw0NjRtbTNTQ2J1RENPYnVZdUNuSzVFdks1eVlhYjZHU0paaWc?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊營收／11月2.92億元創新高 股價連四紅飆漲逾32%</a> <span class="news-meta">(UDN · 12/03 15:58)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <p class="sc-advice">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPdF84WWYzNEJLMXptTkdNd0hldUpVTU9kNlBtMHc3UXotbUh2SFFoSVlKUVUyV0dHekljbjF6Qk16YTg2OWFWZVVDOEdlYVUzLTBfQm9mSndnRFQ5QThiQWhnRk1MRG1oWG5vNDljbEdWSFpTajhtTDhqVi05ZnRHYXkxOHhKY3JkSFhIZ2J3?oc=5" target="_blank" rel="noopener noreferrer">【09:35 即時新聞】安碁資訊(6690)亮燈漲停，盤面聚焦資安與AI整合動能</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:37)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBxTER2SDYtNkVIaHp3blZpUnREM1ZteWN1X0QxUFo3d28wOUhsNmFDVXFmWjdTTGhBVjhCQzFfM2g3VDRqam1BZTBRM3lRVjl2eDJGMXRYR3Y3b0QybUxXT1pTWGZkOTQ?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】安碁資訊11月營收2.92億創歷史新高，股價飆漲逾32％強勢漲停</a> <span class="news-meta">(CMoney · 12/03 17:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE5pVk9Vd1Y1U29BTXBmWGlTUHVXbVdvdFhubzlqa1ZMZ0daLUlUWm95WUdDRnhRZHFPSDhOYlc4c0puMXdyaXRUSWxnS0ZmVUw10gFWQVVfeXFMTVh5SkVGQmRMemw0RTdObmtHc18wV0FBUE9DUi12UUpYSldlUEpNZzVROUw0NjRtbTNTQ2J1RENPYnVZdUNuSzVFdks1eVlhYjZHU0paaWc?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊營收／11月2.92億元創新高 股價連四紅飆漲逾32%</a> <span class="news-meta">(UDN · 12/03 15:58)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -413,23 +507,25 @@
                 <span class="sc-code">6223.TWO</span>
               </div>
             </div>
-            <div class="sc-price-group price-up">
-              <div class="sc-price">5,060.00</div>
+            <div class="sc-price-group price-limit-up">
+              <div class="sc-price">5,060.00<span class="limit-up-badge">漲停</span></div>
               <div class="sc-chg">▲ 460.00 (+10.00%)</div>
             </div>
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (4,532.0)</span><span class="ma-pill ma-up">站上20MA (4,188.5)</span><span class="ma-pill ma-up">站上60MA (4,901.8)</span>
+            <span class="ma-pill ma-subtle-up">5MA上 (4,532.0)</span><span class="ma-pill ma-subtle-up">20MA上 (4,188.5)</span><span class="ma-pill ma-cross-up">⚡剛站上60MA (4,901.8)</span><span class="ma-pill ma-subtle-up">年線上 (4,588.9)</span>
           </div>
 
           <div class="sc-action-box">
-            <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiqgNBVV95cUxNajIyRVQ2SDBIY2tsTlpROHBreG8tQVRTVXdjYmpVLV9ZZlZFUFozR2hJTmV2UndRa1kwanhRdUctbWQ1R0sxcHpUSnZ5Sk45SHlIeWp6OGlyLTZTYXdzUUlxWnlfdi1KQXJDOXlYX1ktU2RrdHlzWXR3VzZpZkQ4OS0yTmZtdmFTRUVlRGZ1LXQyeG9JMnNTeE5lcmV6MVZPVkRlcUF3dTJzNHBuN3h6ZUVTYUp4eDNEak85UlM5bVY5VFZwRHZoOUhjR1NIaDd5MGJobVBXUFhxVUFMeVNQMmJxT0dzWFl5eVFLNEZQNWd2ZDNXdGF5YkhyR0ZpMEpySmh4M2E3cnE1X2drOHVuR3JCYlc4Skxqa3huWmtQVm5qcTh3ME0wY2d2NndEdmhXVjcxNmJaMjMwNnVrYTl0OW5GYll1ekZKcUdWd2NFVlVac2tHOTlFdEp4LTdqYzd0S2M0SHd6djJPb0ZOaFFLaEk1ZEhrUk51SnQyMmo3TGhXY01rcHZHZFZpVThmNXk2VkNsUHNVeC1hRU1Xb3JOb2IzMDk2dktrMUE?oc=5" target="_blank" rel="noopener noreferrer">旺矽(6223) - AI ／HPC趨勢延續，探針卡營運強勁動能，CPO設備持續驗證中｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 12/02 09:35)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQVXdhQk53bmgydVJzcHFQVXdlWWY3UUxuU25LSFZUQ3hOT09Pc2F3bE80QVZKay1OSm5DRmtjWXZXS3BsajdLQUt6OE9EajBDX1MzMEtNVjl6cllVUjVNOHFvQkJLUi14UEhMZFpRck1xQWJNWkgyTGVlbzdEZlpUU1BLcHozdnhxODVzYUJn?oc=5" target="_blank" rel="noopener noreferrer">【12:09 即時新聞】旺矽(6223)亮燈漲停，AI測試題材續吸引買盤</a> <span class="news-meta">(CMoney投資網誌 · 12/03 12:10)</span></li><li><a href="https://news.google.com/rss/articles/CBMifEFVX3lxTE5RTVFBTTRLVmZLZWMwQ0g0RF9pVE02Um4zbHRyWW1mdnBSWHJmX3liTWVRYmVsaWt1Q0lIN3JpNWtrTlVkcGxIUWdWWlZ2ckxRUDhDX0FwOWd3cnJzak5QQmhlcWhfZ3NzUjJGbHltNlpXcEtROG1CWXJmQXE?oc=5" target="_blank" rel="noopener noreferrer">旺矽（6223）探針卡供應鏈再升級－熱門話題｜股市爆料同學會</a> <span class="news-meta">(CMoney · 11/30 03:28)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <p class="sc-advice">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiqgNBVV95cUxNajIyRVQ2SDBIY2tsTlpROHBreG8tQVRTVXdjYmpVLV9ZZlZFUFozR2hJTmV2UndRa1kwanhRdUctbWQ1R0sxcHpUSnZ5Sk45SHlIeWp6OGlyLTZTYXdzUUlxWnlfdi1KQXJDOXlYX1ktU2RrdHlzWXR3VzZpZkQ4OS0yTmZtdmFTRUVlRGZ1LXQyeG9JMnNTeE5lcmV6MVZPVkRlcUF3dTJzNHBuN3h6ZUVTYUp4eDNEak85UlM5bVY5VFZwRHZoOUhjR1NIaDd5MGJobVBXUFhxVUFMeVNQMmJxT0dzWFl5eVFLNEZQNWd2ZDNXdGF5YkhyR0ZpMEpySmh4M2E3cnE1X2drOHVuR3JCYlc4Skxqa3huWmtQVm5qcTh3ME0wY2d2NndEdmhXVjcxNmJaMjMwNnVrYTl0OW5GYll1ekZKcUdWd2NFVlVac2tHOTlFdEp4LTdqYzd0S2M0SHd6djJPb0ZOaFFLaEk1ZEhrUk51SnQyMmo3TGhXY01rcHZHZFZpVThmNXk2VkNsUHNVeC1hRU1Xb3JOb2IzMDk2dktrMUE?oc=5" target="_blank" rel="noopener noreferrer">旺矽(6223) - AI ／HPC趨勢延續，探針卡營運強勁動能，CPO設備持續驗證中｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 12/02 09:35)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQVXdhQk53bmgydVJzcHFQVXdlWWY3UUxuU25LSFZUQ3hOT09Pc2F3bE80QVZKay1OSm5DRmtjWXZXS3BsajdLQUt6OE9EajBDX1MzMEtNVjl6cllVUjVNOHFvQkJLUi14UEhMZFpRck1xQWJNWkgyTGVlbzdEZlpUU1BLcHozdnhxODVzYUJn?oc=5" target="_blank" rel="noopener noreferrer">【12:09 即時新聞】旺矽(6223)亮燈漲停，AI測試題材續吸引買盤</a> <span class="news-meta">(CMoney投資網誌 · 12/03 12:10)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE51ZzhNU244ZXBTcm5qdVpYYWtYLTgxb1hsaWJGZVFxd1MwUURvbmlYWVA1VkR1VGNKSy1VdmdRLXpSWDI4NkQ1aVB5dzBOS3AyNy1qZld3?oc=5" target="_blank" rel="noopener noreferrer">旺矽（6223）做什麼的？Q2 EPS衝15.55元創新高，探針卡如何撐起獲利成長？</a> <span class="news-meta">(口袋證券 · 10/16 21:04)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -442,23 +538,25 @@
                 <span class="sc-code">2308.TW</span>
               </div>
             </div>
-            <div class="sc-price-group price-up">
-              <div class="sc-price">1,235.00</div>
+            <div class="sc-price-group price-limit-up">
+              <div class="sc-price">1,235.00<span class="limit-up-badge">漲停</span></div>
               <div class="sc-chg">▲ 110.00 (+9.78%)</div>
             </div>
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (1,163.0)</span><span class="ma-pill ma-up">站上20MA (1,123.2)</span><span class="ma-pill ma-down">跌破60MA (1,505.1)</span>
+            <span class="ma-pill ma-cross-up">⚡剛站上5MA (1,163.0)</span><span class="ma-pill ma-subtle-up">20MA上 (1,123.2)</span><span class="ma-pill ma-subtle-down">60MA下 (1,505.1)</span><span class="ma-pill ma-subtle-down">年線下 (1,606.4)</span>
           </div>
 
           <div class="sc-action-box">
-            <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMi5ARBVV95cUxNQnhYTXEwQmtJdVliZ2NuWDNTZzRBT01QcXlzSVNBdHZIUWFGUzJnSURkUHJpLTZwYmVUMl8yR3pubmJPckJVOXVleEZ6ci1DNXNVVnVqSXVyX09RdUpobGNNNU5MVUVfWE1SMzZac2piUTJmYXJsNmJFLU9OU01vQ1RBQTctN3J1eGRsVkYwd1d6bGl0Zk41aGFVemo5aVNfUmRGODNOWmJLRktqbVFPQXNuM2NIOHUtYlFJa2tzOUM0eWp5akFJV0YzOENnVkI5T2RNaVUtMHoxTWRfVXIzekcxQldDNjRQb2hsTzIybFN0TjItb2d3WDlLRXNaLXFHeTBGMHNIeUFZZkhkMElLWHZxamJzelhhU3JyUDJCWE9sR1hqZi03N0FiSlpQdU9XZHRtbDBxUHl5QnBLXzhIMHAyOGQ4QTVZOF9KUDZ2OVAzMmgxSUNHckJ3cGJYMzJZV0V6eWMzenJQZHlOWENTQ2M4YlNPYUNpcnJSZGY0eUgxVmdELVpabDdHZDBobS1aRDFvUmxaUDlsRUFud2pTVkJVQTIyZ2YwSElVNGNDRm5tZU9hRm96NHJrRkY2ZVVjMmVaM3RDLU5QUXQ1QUhIMi1zaDRaRjBzR0gyaTEwLTVTV3VLbS1JS1ctNmlqejlSa2FKTVR1SklQRl9IRjRfbTUtVWNZYUVSZWJVemVBa3JQd2t0RlBXOEd2dUJGaHNVZmoxWFVERndNRnMzVkNhNmw2bjQ2aS1JTTdRWkRLVTUybDdESFE2NXk1aVktM3VWalBaUksyNjhfSVdhakR3di1VdDM?oc=5" target="_blank" rel="noopener noreferrer">台達電（2308）做什麼？股價再度攻漲停，能否重回兩千元？從電源龍頭到 AI 資料中心布局一次看｜股市話題</a> <span class="news-meta">(永豐金證券 · 12/03 14:40)</span></li><li><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE1tU1F3dUNnYms0Skg3a19uV2c4TXJsakQtZ1FKeXJYZE5wazJpQWozTDhETDBuWFFHbnREN0drTm8zLTRMUEFHYzc5NmxKSUJLLVhtLVA2cjRtREUySUk0?oc=5" target="_blank" rel="noopener noreferrer">台達電最壞時刻過了？股價攻漲停1,235元法人看好AI電源、液冷雙引擎- 證券</a> <span class="news-meta">(工商時報 · 12/03 11:03)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQdVI3M0plVDRNZUFCNzVvOGs2RVpQLVJmSUNtTmNVNmxlUlRiWlF3VzRMbHJwQjUtQW94MkRybzVmcEFJWkM2TEY4aEUzU1N0c1lPNGlFTHlSQmJSOFBScjBUbHFNOFgxNU80SVZ2VFFkRUdhSl9OdUZkeW8ySkk1X3c1YTVEODNRV1NVMklXYlo?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】台達電強勢亮燈漲停，AI電源供應器迎年底作帳行情！</a> <span class="news-meta">(CMoney投資網誌 · 12/03 18:53)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <p class="sc-advice">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMi5ARBVV95cUxNQnhYTXEwQmtJdVliZ2NuWDNTZzRBT01QcXlzSVNBdHZIUWFGUzJnSURkUHJpLTZwYmVUMl8yR3pubmJPckJVOXVleEZ6ci1DNXNVVnVqSXVyX09RdUpobGNNNU5MVUVfWE1SMzZac2piUTJmYXJsNmJFLU9OU01vQ1RBQTctN3J1eGRsVkYwd1d6bGl0Zk41aGFVemo5aVNfUmRGODNOWmJLRktqbVFPQXNuM2NIOHUtYlFJa2tzOUM0eWp5akFJV0YzOENnVkI5T2RNaVUtMHoxTWRfVXIzekcxQldDNjRQb2hsTzIybFN0TjItb2d3WDlLRXNaLXFHeTBGMHNIeUFZZkhkMElLWHZxamJzelhhU3JyUDJCWE9sR1hqZi03N0FiSlpQdU9XZHRtbDBxUHl5QnBLXzhIMHAyOGQ4QTVZOF9KUDZ2OVAzMmgxSUNHckJ3cGJYMzJZV0V6eWMzenJQZHlOWENTQ2M4YlNPYUNpcnJSZGY0eUgxVmdELVpabDdHZDBobS1aRDFvUmxaUDlsRUFud2pTVkJVQTIyZ2YwSElVNGNDRm5tZU9hRm96NHJrRkY2ZVVjMmVaM3RDLU5QUXQ1QUhIMi1zaDRaRjBzR0gyaTEwLTVTV3VLbS1JS1ctNmlqejlSa2FKTVR1SklQRl9IRjRfbTUtVWNZYUVSZWJVemVBa3JQd2t0RlBXOEd2dUJGaHNVZmoxWFVERndNRnMzVkNhNmw2bjQ2aS1JTTdRWkRLVTUybDdESFE2NXk1aVktM3VWalBaUksyNjhfSVdhakR3di1VdDM?oc=5" target="_blank" rel="noopener noreferrer">台達電（2308）做什麼？股價再度攻漲停，能否重回兩千元？從電源龍頭到 AI 資料中心布局一次看｜股市話題</a> <span class="news-meta">(永豐金證券 · 12/03 14:40)</span></li><li><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE1tU1F3dUNnYms0Skg3a19uV2c4TXJsakQtZ1FKeXJYZE5wazJpQWozTDhETDBuWFFHbnREN0drTm8zLTRMUEFHYzc5NmxKSUJLLVhtLVA2cjRtREUySUk0?oc=5" target="_blank" rel="noopener noreferrer">台達電最壞時刻過了？股價攻漲停1,235元法人看好AI電源、液冷雙引擎- 證券</a> <span class="news-meta">(工商時報 · 12/03 11:03)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQdVI3M0plVDRNZUFCNzVvOGs2RVpQLVJmSUNtTmNVNmxlUlRiWlF3VzRMbHJwQjUtQW94MkRybzVmcEFJWkM2TEY4aEUzU1N0c1lPNGlFTHlSQmJSOFBScjBUbHFNOFgxNU80SVZ2VFFkRUdhSl9OdUZkeW8ySkk1X3c1YTVEODNRV1NVMklXYlo?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】台達電強勢亮燈漲停，AI電源供應器迎年底作帳行情！</a> <span class="news-meta">(CMoney投資網誌 · 12/03 18:53)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -478,16 +576,18 @@
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (106.2)</span><span class="ma-pill ma-up">站上20MA (104.1)</span><span class="ma-pill ma-down">跌破60MA (123.9)</span>
+            <span class="ma-pill ma-subtle-up">5MA上 (106.2)</span><span class="ma-pill ma-subtle-up">20MA上 (104.1)</span><span class="ma-pill ma-subtle-down">60MA下 (123.9)</span><span class="ma-pill ma-subtle-down">年線下 (157.7)</span>
           </div>
 
           <div class="sc-action-box">
             <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE92Y0FmZU9reHVhbWtfbVpjaF9QNGYtdUJEbWYxVHJEOWU0YkpPWERwSW5yY2xxMndRRmFnNkJPalhXcDd2SmZuSGU4bkJYVDM2ZEp3?oc=5" target="_blank" rel="noopener noreferrer">宏觀(6568) 個股概覽 | 個股 - 股市</a> <span class="news-meta">(CMoney · 11/24 09:38)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pVXdIcTU3cUhVc0ktU011aE11ZzcxYTdfem9aUHdiNU1rSURWdUNKdnFweWxMUmpVb0dXelA5bjFHSXJKYlpNQ1JESTZDT1E?oc=5" target="_blank" rel="noopener noreferrer">宏觀推「光電複合」技術 搶長距離傳輸商機</a> <span class="news-meta">(鉅亨網 · 05/26 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxOYnp3TjdOel9ZZHZWSWM0dFh3Zkoza1lmbVhveF9Ga0NUQnNLaHYwVnN2dWFvejJ4VFkwZXd1SkNUSjhGX1VhOUtJU3RjSHQyRXhIVjd6TG1DZU1TNHhHUDNBX3hUM2UwVWlma25WR3RTR3F4aFJuU3RyR3dBTksxT3VBYXJaQzRjY1E?oc=5" target="_blank" rel="noopener noreferrer">【26Q2財報公告】宏觀(6568) Q2 營收3.1346億元，季減 9.21%、年成長 8.07%-CMoney 小編</a> <span class="news-meta">(CMoney投資網誌 · 08/05 15:00)</span></li></ul>
-            </div>
+            <p class="sc-advice">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE92Y0FmZU9reHVhbWtfbVpjaF9QNGYtdUJEbWYxVHJEOWU0YkpPWERwSW5yY2xxMndRRmFnNkJPalhXcDd2SmZuSGU4bkJYVDM2ZEp3?oc=5" target="_blank" rel="noopener noreferrer">宏觀(6568) 個股概覽 | 個股 - 股市</a> <span class="news-meta">(CMoney · 11/24 09:38)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pVXdIcTU3cUhVc0ktU011aE11ZzcxYTdfem9aUHdiNU1rSURWdUNKdnFweWxMUmpVb0dXelA5bjFHSXJKYlpNQ1JESTZDT1E?oc=5" target="_blank" rel="noopener noreferrer">宏觀推「光電複合」技術 搶長距離傳輸商機</a> <span class="news-meta">(鉅亨網 · 05/26 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxOYnp3TjdOel9ZZHZWSWM0dFh3Zkoza1lmbVhveF9Ga0NUQnNLaHYwVnN2dWFvejJ4VFkwZXd1SkNUSjhGX1VhOUtJU3RjSHQyRXhIVjd6TG1DZU1TNHhHUDNBX3hUM2UwVWlma25WR3RTR3F4aFJuU3RyR3dBTksxT3VBYXJaQzRjY1E?oc=5" target="_blank" rel="noopener noreferrer">【26Q2財報公告】宏觀(6568) Q2 營收3.1346億元，季減 9.21%、年成長 8.07%-CMoney 小編</a> <span class="news-meta">(CMoney投資網誌 · 08/05 15:00)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -507,16 +607,18 @@
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (61.4)</span><span class="ma-pill ma-up">站上20MA (61.6)</span><span class="ma-pill ma-down">跌破60MA (71.5)</span>
+            <span class="ma-pill ma-subtle-up">5MA上 (61.4)</span><span class="ma-pill ma-cross-up">⚡剛站上20MA (61.6)</span><span class="ma-pill ma-subtle-down">60MA下 (71.5)</span><span class="ma-pill ma-subtle-down">年線下 (78.8)</span>
           </div>
 
           <div class="sc-action-box">
             <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE81V3NZRC04S3ZPQTBVaEExVDdwZGNQT1k5UWdnN0xBYU9SbmxjaXY0OHFOQnFjQ085TmdPZHZmZVJkMWY1aEU4eXhqc0NNQ0U?oc=5" target="_blank" rel="noopener noreferrer">久元(6261)法說拋擴產訊號！今明年每年資本支出逾10億元，CPO測試設備已進入研發</a> <span class="news-meta">(鉅亨網 · 09/17 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9GOHdfazZmekZ6czgyUVhNVjhJQWN1ZWNBR1Z1S2puSHdHQzVTWWx0b2U4OXR1OTNwb2d1cnVSYlowYVNTY2doTjFiemRDaGF0QnRwcFp6SHhENTJaaTBOX0N2aUg5VDMzVVhxa01FSUVVODlGU2c?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 久元(6261)9月營收4.30億元年增率高達40.66％｜新聞快訊｜豐雲學堂</a> <span class="news-meta">(永豐金證券 · 10/08 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxOMU5iZmwyTGY1V3ZueGxzd0NKem1yVzlPMHdrbG81TEw5YlFFdGttUkw4OEVzeU11NDkyTWt6aW9OVi1xcWRLb2t4Wk1NaU9wREpJZXJtWEpjMTlnWWxmeFFYalV0U0cwdkRJQTdkYzJIal9hYXVPU2pkVV8yZHkxSnZpQ0M?oc=5" target="_blank" rel="noopener noreferrer">久元 2026-09-16 法說會</a> <span class="news-meta">(BigGo 財經 · 09/16 15:00)</span></li></ul>
-            </div>
+            <p class="sc-advice">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE81V3NZRC04S3ZPQTBVaEExVDdwZGNQT1k5UWdnN0xBYU9SbmxjaXY0OHFOQnFjQ085TmdPZHZmZVJkMWY1aEU4eXhqc0NNQ0U?oc=5" target="_blank" rel="noopener noreferrer">久元(6261)法說拋擴產訊號！今明年每年資本支出逾10億元，CPO測試設備已進入研發</a> <span class="news-meta">(鉅亨網 · 09/17 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9GOHdfazZmekZ6czgyUVhNVjhJQWN1ZWNBR1Z1S2puSHdHQzVTWWx0b2U4OXR1OTNwb2d1cnVSYlowYVNTY2doTjFiemRDaGF0QnRwcFp6SHhENTJaaTBOX0N2aUg5VDMzVVhxa01FSUVVODlGU2c?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 久元(6261)9月營收4.30億元年增率高達40.66％｜新聞快訊｜豐雲學堂</a> <span class="news-meta">(永豐金證券 · 10/08 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9yTUw2UlBFbnJzMWNaenM2TzA1ckktS2FfWFlwNXFrdXNqTzAtemsyQ3padWQtUHFKR19udWFtX0RNelo3Nl85LV9iN0wtYmY0MzlScHBjN2xCY1YwLWpfY0dldWRCM0U?oc=5" target="_blank" rel="noopener noreferrer">【久元法說會重點內容備忘錄】未來展望趨勢 20260429</a> <span class="news-meta">(富果直送 · 04/29 15:00)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -536,16 +638,18 @@
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (165.6)</span><span class="ma-pill ma-up">站上20MA (162.7)</span><span class="ma-pill ma-down">跌破60MA (177.9)</span>
+            <span class="ma-pill ma-cross-up">⚡剛站上5MA (165.6)</span><span class="ma-pill ma-subtle-up">20MA上 (162.7)</span><span class="ma-pill ma-subtle-down">60MA下 (177.9)</span><span class="ma-pill ma-subtle-up">年線上 (154.0)</span>
           </div>
 
           <div class="sc-action-box">
             <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE0yQ1FqS21oSkRTQlZUVDVCOVVSYXBGRmMzd0tCWDBhSlg2N3Q1NnhFV18zR0xwZG5QUWp2ZW9JNkxrd3hfVFAwd1FGQVhKTzdVQmlxdnh5d1FoemdIOE8ySGtRSnZuSWZGMW5HTTdISXlWa3VSVkJIdDBSaldXdw?oc=5" target="_blank" rel="noopener noreferrer">【00992A】12/03 操作日報｜大砍緯創，重壓禾伸堂！</a> <span class="news-meta">(CMoney投資網誌 · 12/03 17:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiggRBVV95cUxOTlcyRFh6cDJJY1VsMmNzWk5pbGJPUDRnX05Bb0RHSXlYaHRPa1pyNDNuNzRDVTlvc0UyMFNVRmxqRml4aXFKa0JfLWZCMF9CM0FEVUtEOHhtRTZQXzFzLW1QNDlTRlVOYXlfNVJNS3Z1WjExOFFTVmJBZDRySG1wTzFHZUw1anpWMHVGeEhBTDlnLU03d3VwNFlUZ1FkTm5vVmtEdk00Q2pCZ25kS2t3MVpLZDJfM1MxM0VnUXB6WVhRUXdpQ1FpMVQ3UTVhaWJLXzdnaEFidHE2UEVDYVB2aThvc1BWS3JPQWJYV0RYWWtvQUpJejZaMEMyUk5BclV1UmtkNmFYelJlZ1pnOGtEMG9YVGVOWEc4VnZqdUZTaFM0dTNuOTdVQWhxX1A4a1FGRVh6UUZYVFh2dG1qZm9MTWR3U1lJRlFVZ1lxUjR5cGpTeVR4Q2U0UU1uWmpMT3dkd20wN2FJc0JFRGo5b3hVel9GZnBFanctempHa21HRC1hczdDbkRsZTYwUG8yVXhXaUJPb29pVlR5MDlvd05ld0I3WVBCR1pGd0J1ZWNORThLbzlRQmRBdXdYTkdocDBqa1E2emxDX2JHLW1PanJqdnlJV0FkRkxxcnV4Y3I3b2lLSWlIT1RCM1RkQjUzWTctYnZMNms5R0VnLXdSbS02bEFn?oc=5" target="_blank" rel="noopener noreferrer">鴻海(2317) AI伺服器市占衝50%，緯創(3231)等供應鏈受惠？機櫃、資料中心成新戰場｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/09 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE40dUoyRi1HaWlraEMweWpySWVnOUlwNmoxX2hTMTdNZkVXXzhqNWViaEhqTFZ1UEdvUGlGQ3RENnluZXJIUTJHVUFhbWgzYXM?oc=5" target="_blank" rel="noopener noreferrer">緯創(3231)第三季營收首破兆元！AI伺服器占比衝上83%，2027年出貨續增</a> <span class="news-meta">(鉅亨網 · 11/18 16:00)</span></li></ul>
-            </div>
+            <p class="sc-advice">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE0yQ1FqS21oSkRTQlZUVDVCOVVSYXBGRmMzd0tCWDBhSlg2N3Q1NnhFV18zR0xwZG5QUWp2ZW9JNkxrd3hfVFAwd1FGQVhKTzdVQmlxdnh5d1FoemdIOE8ySGtRSnZuSWZGMW5HTTdISXlWa3VSVkJIdDBSaldXdw?oc=5" target="_blank" rel="noopener noreferrer">【00992A】12/03 操作日報｜大砍緯創，重壓禾伸堂！</a> <span class="news-meta">(CMoney投資網誌 · 12/03 17:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiggRBVV95cUxOTlcyRFh6cDJJY1VsMmNzWk5pbGJPUDRnX05Bb0RHSXlYaHRPa1pyNDNuNzRDVTlvc0UyMFNVRmxqRml4aXFKa0JfLWZCMF9CM0FEVUtEOHhtRTZQXzFzLW1QNDlTRlVOYXlfNVJNS3Z1WjExOFFTVmJBZDRySG1wTzFHZUw1anpWMHVGeEhBTDlnLU03d3VwNFlUZ1FkTm5vVmtEdk00Q2pCZ25kS2t3MVpLZDJfM1MxM0VnUXB6WVhRUXdpQ1FpMVQ3UTVhaWJLXzdnaEFidHE2UEVDYVB2aThvc1BWS3JPQWJYV0RYWWtvQUpJejZaMEMyUk5BclV1UmtkNmFYelJlZ1pnOGtEMG9YVGVOWEc4VnZqdUZTaFM0dTNuOTdVQWhxX1A4a1FGRVh6UUZYVFh2dG1qZm9MTWR3U1lJRlFVZ1lxUjR5cGpTeVR4Q2U0UU1uWmpMT3dkd20wN2FJc0JFRGo5b3hVel9GZnBFanctempHa21HRC1hczdDbkRsZTYwUG8yVXhXaUJPb29pVlR5MDlvd05ld0I3WVBCR1pGd0J1ZWNORThLbzlRQmRBdXdYTkdocDBqa1E2emxDX2JHLW1PanJqdnlJV0FkRkxxcnV4Y3I3b2lLSWlIT1RCM1RkQjUzWTctYnZMNms5R0VnLXdSbS02bEFn?oc=5" target="_blank" rel="noopener noreferrer">鴻海(2317) AI伺服器市占衝50%，緯創(3231)等供應鏈受惠？機櫃、資料中心成新戰場｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/09 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE40dUoyRi1HaWlraEMweWpySWVnOUlwNmoxX2hTMTdNZkVXXzhqNWViaEhqTFZ1UEdvUGlGQ3RENnluZXJIUTJHVUFhbWgzYXM?oc=5" target="_blank" rel="noopener noreferrer">緯創(3231)第三季營收首破兆元！AI伺服器占比衝上83%，2027年出貨續增</a> <span class="news-meta">(鉅亨網 · 11/18 16:00)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -565,16 +669,18 @@
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (2,140.0)</span><span class="ma-pill ma-up">站上20MA (2,084.8)</span><span class="ma-pill ma-down">跌破60MA (2,538.0)</span>
+            <span class="ma-pill ma-subtle-up">5MA上 (2,140.0)</span><span class="ma-pill ma-subtle-up">20MA上 (2,084.8)</span><span class="ma-pill ma-subtle-down">60MA下 (2,538.0)</span><span class="ma-pill ma-subtle-down">年線下 (2,622.2)</span>
           </div>
 
           <div class="sc-action-box">
             <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE5JanVCczFmRWV1ZW1JM0hTLUxPSHpRVGVzSnc5WklKSWlBdWR6SkpBMmo0X2U2MDRfcWhUSmhHSFdPUk5HU0Mza20xWlF5bGVRZndpT0hNUlA?oc=5" target="_blank" rel="noopener noreferrer">3529 力旺 - 評：30%成長其實不是很好，所以漲跌就是看少數資金炒做了 -... - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/02 00:21)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE5ZZzRZTmRTN0d5eHJSeDBiSW9wQXNRcXM3Tzh6TWx1WGduZ2RHYS1MQ0VDODR4TVlhSm5PYUp6cHVTNEJSM0JpNTVfd3lMcjA?oc=5" target="_blank" rel="noopener noreferrer">力旺(3529)權利金占比破六成！3奈米拉高IP身價，帳上卻藏著一個煞車</a> <span class="news-meta">(鉅亨網 · 09/24 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxOZ1VVclBZOW12YUNJR1FRdzJDNUczWHlGS2dpVW1HcE9nZnlhVGlyS0xtVmJOU1N5ZnE4aXFMY2RHRnpfMDJZbjI4dFpEVk5mN0tUM3NHRHI2YmVSTThDSm9DZWF0cVZoVWxnSGhVSUxtN2tTdnc5Qzc1bEdpMmtUdXUxdF8?oc=5" target="_blank" rel="noopener noreferrer">3529 力旺 20260814 法說會 站外</a> <span class="news-meta">(BigGo 財經 · 08/13 15:00)</span></li></ul>
-            </div>
+            <p class="sc-advice">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE5JanVCczFmRWV1ZW1JM0hTLUxPSHpRVGVzSnc5WklKSWlBdWR6SkpBMmo0X2U2MDRfcWhUSmhHSFdPUk5HU0Mza20xWlF5bGVRZndpT0hNUlA?oc=5" target="_blank" rel="noopener noreferrer">3529 力旺 - 評：30%成長其實不是很好，所以漲跌就是看少數資金炒做了 -... - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/02 00:21)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE5ZZzRZTmRTN0d5eHJSeDBiSW9wQXNRcXM3Tzh6TWx1WGduZ2RHYS1MQ0VDODR4TVlhSm5PYUp6cHVTNEJSM0JpNTVfd3lMcjA?oc=5" target="_blank" rel="noopener noreferrer">力旺(3529)權利金占比破六成！3奈米拉高IP身價，帳上卻藏著一個煞車</a> <span class="news-meta">(鉅亨網 · 09/24 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxOZ1VVclBZOW12YUNJR1FRdzJDNUczWHlGS2dpVW1HcE9nZnlhVGlyS0xtVmJOU1N5ZnE4aXFMY2RHRnpfMDJZbjI4dFpEVk5mN0tUM3NHRHI2YmVSTThDSm9DZWF0cVZoVWxnSGhVSUxtN2tTdnc5Qzc1bEdpMmtUdXUxdF8?oc=5" target="_blank" rel="noopener noreferrer">3529 力旺 20260814 法說會 站外</a> <span class="news-meta">(BigGo 財經 · 08/13 15:00)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -594,16 +700,18 @@
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-down">跌破5MA (1,652.0)</span><span class="ma-pill ma-up">站上20MA (1,554.2)</span><span class="ma-pill ma-down">跌破60MA (1,900.6)</span>
+            <span class="ma-pill ma-subtle-down">5MA下 (1,652.0)</span><span class="ma-pill ma-subtle-up">20MA上 (1,554.2)</span><span class="ma-pill ma-subtle-down">60MA下 (1,900.6)</span><span class="ma-pill ma-subtle-down">年線下 (1,648.2)</span>
           </div>
 
           <div class="sc-action-box">
             <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNbm9TTGtnOEtCVEtLcEctcDlfcVdqSGRsVk1KdDJSQWJVdmRqZEx3SG4wZzQ4Wml4WElHMzFIakEzOFhtQ3FSYmtYMFYtd3BxdzcyZ2h6NGFTcmxjUUgwZHNrZ3BxRXZwZ0RibGpyQUpDeWJEMS1OTVpldml0VV81YVdWU211cUs1dS0yUHJn?oc=5" target="_blank" rel="noopener noreferrer">【10:16 即時新聞】緯穎(6669)股價走強，AI伺服器成長動能受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 10:16)</span></li><li><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTE1fZ1hUamYzcm1sbFdSNGY3VHJHS3RScGllNHZuQmVGd3czdEhyamxBd0prZVZLNlZ2V0ZLOFd4NFZiVFNRZmlXWTdTTQ?oc=5" target="_blank" rel="noopener noreferrer">輝達AI伺服器概念股回神！緯穎連2日重挫逾10%後反攻1600元 鴻海、廣達同步翻紅</a> <span class="news-meta">(FTNN新聞 · 12/03 10:01)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE80bm0xMm9FVU5uSGNaQ1Awc1BOUHB1eFNibjFBZk1DLWViUzFHZm81WERHUlFndWNLdTBrR1RoLXQ2dWFIMkxkcGN6THVBblJZNV9GQ3VOaGQ?oc=5" target="_blank" rel="noopener noreferrer">6669 緯穎- 【00992A】12/02 操作日報｜趁大跌砍伺服器，重壓半導體！ - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/02 17:02)</span></li></ul>
-            </div>
+            <p class="sc-advice">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNbm9TTGtnOEtCVEtLcEctcDlfcVdqSGRsVk1KdDJSQWJVdmRqZEx3SG4wZzQ4Wml4WElHMzFIakEzOFhtQ3FSYmtYMFYtd3BxdzcyZ2h6NGFTcmxjUUgwZHNrZ3BxRXZwZ0RibGpyQUpDeWJEMS1OTVpldml0VV81YVdWU211cUs1dS0yUHJn?oc=5" target="_blank" rel="noopener noreferrer">【10:16 即時新聞】緯穎(6669)股價走強，AI伺服器成長動能受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 10:16)</span></li><li><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTE1fZ1hUamYzcm1sbFdSNGY3VHJHS3RScGllNHZuQmVGd3czdEhyamxBd0prZVZLNlZ2V0ZLOFd4NFZiVFNRZmlXWTdTTQ?oc=5" target="_blank" rel="noopener noreferrer">輝達AI伺服器概念股回神！緯穎連2日重挫逾10%後反攻1600元 鴻海、廣達同步翻紅</a> <span class="news-meta">(FTNN新聞 · 12/03 10:01)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE80bm0xMm9FVU5uSGNaQ1Awc1BOUHB1eFNibjFBZk1DLWViUzFHZm81WERHUlFndWNLdTBrR1RoLXQ2dWFIMkxkcGN6THVBblJZNV9GQ3VOaGQ?oc=5" target="_blank" rel="noopener noreferrer">6669 緯穎- 【00992A】12/02 操作日報｜趁大跌砍伺服器，重壓半導體！ - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/02 17:02)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -616,23 +724,25 @@
                 <span class="sc-code">2383.TW</span>
               </div>
             </div>
-            <div class="sc-price-group price-up">
-              <div class="sc-price">4,595.00</div>
+            <div class="sc-price-group price-limit-up">
+              <div class="sc-price">4,595.00<span class="limit-up-badge">漲停</span></div>
               <div class="sc-chg">▲ 415.00 (+9.93%)</div>
             </div>
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-up">站上5MA (4,099.0)</span><span class="ma-pill ma-up">站上20MA (3,790.0)</span><span class="ma-pill ma-down">跌破60MA (4,688.0)</span>
+            <span class="ma-pill ma-subtle-up">5MA上 (4,099.0)</span><span class="ma-pill ma-subtle-up">20MA上 (3,790.0)</span><span class="ma-pill ma-subtle-down">60MA下 (4,688.0)</span><span class="ma-pill ma-subtle-up">年線上 (3,975.3)</span>
           </div>
 
           <div class="sc-action-box">
-            <span class="badge badge-buy">偏多續抱</span>
-            <p class="sc-advice">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQQ2syd3JyYTdVcnN1ckM5b2l1QllZQS0zUmdoM3JHU1M2Tm9KRmdDdFd5WGNBQ2JuQVN4SGRkU3NmN19EdE9oRXZCand5SzUycTZtVi0xdVNZSWx4cExuMWdDTF9ZWHhOQWtXRWgtbXdYR1RlbnVXd0ptSFNtVHNtbk4teUhOMkwyMHlkUGlB?oc=5" target="_blank" rel="noopener noreferrer">【09:50 即時新聞】台光電(2383)亮燈漲停，AI高階CCL題材成盤中焦點</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:50)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE0yU3hiUXNORFhPMzExdTVhZU9EMThDdkE0ZmJFdWxoWlhkc3Z3RnB1QzJQVm02aU1RVWNwZ2pRNmo4ckZVQWJhLVVLUGZmZVhYdkdhNVdocEM?oc=5" target="_blank" rel="noopener noreferrer">2383 台光電- 今天來講一下CCL(銅箔基板)三雄 - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/03 17:33)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxORXFqUEFFVTY5LUlEYW95SmFmSENnVmU1WF9LZGExeDgzRy02Y181cU1OUlIwamRFb00yZ0JXeGJXeGdWai1NNWx5XzJ3THliSDEwNlRsOEZua3locTlwRjJnbkJEU3FWTzRpNUY4LW81MDJqSFBLbEJkZk1MUm1sOXlPOHpLVHl6?oc=5" target="_blank" rel="noopener noreferrer">焦點股：台光電(2383)高階CCL需求續強，股價彈升挑戰季線</a> <span class="news-meta">(富聯網 · 12/03 10:48)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <p class="sc-advice">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQQ2syd3JyYTdVcnN1ckM5b2l1QllZQS0zUmdoM3JHU1M2Tm9KRmdDdFd5WGNBQ2JuQVN4SGRkU3NmN19EdE9oRXZCand5SzUycTZtVi0xdVNZSWx4cExuMWdDTF9ZWHhOQWtXRWgtbXdYR1RlbnVXd0ptSFNtVHNtbk4teUhOMkwyMHlkUGlB?oc=5" target="_blank" rel="noopener noreferrer">【09:50 即時新聞】台光電(2383)亮燈漲停，AI高階CCL題材成盤中焦點</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:50)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE0yU3hiUXNORFhPMzExdTVhZU9EMThDdkE0ZmJFdWxoWlhkc3Z3RnB1QzJQVm02aU1RVWNwZ2pRNmo4ckZVQWJhLVVLUGZmZVhYdkdhNVdocEM?oc=5" target="_blank" rel="noopener noreferrer">2383 台光電- 今天來講一下CCL(銅箔基板)三雄 - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/03 17:33)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQTDhXcWlCWHRuU2xEWGpnYXJfWi12d3pUN0t4aHBKaXZuYUpFUzRsalpfenNuY1I0NDVLQWVCeVNKUXlpZFk1SVhEOGxDTThFNUhBZFFFRzdoQ016dHVtUGI0bDVHV1MxR0pyby1KZzBub3pHZjI5UFRyZDhObjA5c0xFM082S1Fz?oc=5" target="_blank" rel="noopener noreferrer">焦點股：台光電(2383)高階CCL需求續強，股價彈升挑戰季線</a> <span class="news-meta">(富聯網 · 12/03 10:48)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -652,16 +762,18 @@
           </div>
 
           <div class="sc-ma-row">
-            <span class="ma-pill ma-down">跌破5MA (731.8)</span><span class="ma-pill ma-down">跌破20MA (723.2)</span><span class="ma-pill ma-down">跌破60MA (741.5)</span>
+            <span class="ma-pill ma-subtle-down">5MA下 (731.8)</span><span class="ma-pill ma-cross-down">⚡剛跌破20MA (723.2)</span><span class="ma-pill ma-subtle-down">60MA下 (741.5)</span><span class="ma-pill ma-subtle-up">年線上 (617.5)</span>
           </div>
 
           <div class="sc-action-box">
             <span class="badge badge-trim">警戒減碼</span>
-            <p class="sc-advice">短線跌幅較重或失守月線，隔日開盤若反彈無力，建議評估減碼控管波動。</p>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQSXdkdzFPRjAwcDdGRzk2VXNiNmU1LXp1dURsblg5VHhpYkhzZGZsUi1XU3lyU3BWdDhQbXJjWXlQSk5VOTRKTFVYTzB5TmFZVWxOaWtEbTI3UV9kcXVTY0xwQlJ4ZnUzak5zOTNUWEZlQjB5RzlrNTFucEpkR1ZkamhHZElhT0JvVGVaYlRn?oc=5" target="_blank" rel="noopener noreferrer">【11:49 即時新聞】瑞昱(2379)盤中續強，網通與邊緣AI題材受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 11:49)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE9iSDdkZWd1bjdXNGZRdmZOUWhiUm1peTh2S1NGR2UwSVpQTDZwYmhTODZWc0tnclBvTWE0Z0hPQVZDSml6THRNUFJmMktHM25Nd1pKZ09B?oc=5" target="_blank" rel="noopener noreferrer">瑞昱(2379)前三季營收年增15.85%、連兩季創新高！PC出貨衰退，網通規格升級怎麼接棒？</a> <span class="news-meta">(優分析 UAnalyze · 11/20 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBpdFlubUpYX1lqTzQ1Q1pfckZTaG9oNk9LcUxzY0JYaTRhNklNc0w0LXBsREVmNkh6WEJhaHdhaWZkSVRxN3U0OVByV0RIQjRtT0g4ZG1lX0ZpQUdXc1dwTEowQlM?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 瑞昱(2379)8月營收124.59億元年增率高達28.08％</a> <span class="news-meta">(TradingView · 09/06 15:00)</span></li></ul>
-            </div>
+            <p class="sc-advice">短線跌幅較重或出現跌破均線訊號，隔日開盤若反彈無力，建議評估減碼控管波動。</p>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQSXdkdzFPRjAwcDdGRzk2VXNiNmU1LXp1dURsblg5VHhpYkhzZGZsUi1XU3lyU3BWdDhQbXJjWXlQSk5VOTRKTFVYTzB5TmFZVWxOaWtEbTI3UV9kcXVTY0xwQlJ4ZnUzak5zOTNUWEZlQjB5RzlrNTFucEpkR1ZkamhHZElhT0JvVGVaYlRn?oc=5" target="_blank" rel="noopener noreferrer">【11:49 即時新聞】瑞昱(2379)盤中續強，網通與邊緣AI題材受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 11:49)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE9iSDdkZWd1bjdXNGZRdmZOUWhiUm1peTh2S1NGR2UwSVpQTDZwYmhTODZWc0tnclBvTWE0Z0hPQVZDSml6THRNUFJmMktHM25Nd1pKZ09B?oc=5" target="_blank" rel="noopener noreferrer">瑞昱(2379)前三季營收年增15.85%、連兩季創新高！PC出貨衰退，網通規格升級怎麼接棒？</a> <span class="news-meta">(優分析 UAnalyze · 11/20 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBpdFlubUpYX1lqTzQ1Q1pfckZTaG9oNk9LcUxzY0JYaTRhNklNc0w0LXBsREVmNkh6WEJhaHdhaWZkSVRxN3U0OVByV0RIQjRtT0g4ZG1lX0ZpQUdXc1dwTEowQlM?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 瑞昱(2379)8月營收124.59億元年增率高達28.08％</a> <span class="news-meta">(TradingView · 09/06 15:00)</span></li></ul>
+              </div>
+            </details>
           </div>
         </article>
         
@@ -673,8 +785,8 @@
         <tr>
           <th style="width:60px;">比重</th>
           <th style="width:120px;">股名/代號</th>
-          <th style="width:125px;">收盤/漲跌</th>
-          <th style="width:250px;">均線站上/跌破狀態</th>
+          <th style="width:135px;">收盤/漲跌</th>
+          <th style="width:270px;">均線狀態與當日突破/跌破</th>
           <th>隔日操作建議、新聞與法說動態</th>
         </tr>
       </thead>
@@ -686,20 +798,22 @@
             <div class="stock-name">聯亞</div>
             <div class="stock-code">3081.TWO</div>
           </td>
-          <td class="price-up">
-            1,830.00<br>
+          <td class="price-limit-up">
+            1,830.00<span class="limit-up-badge">漲停</span><br>
             ▲ 165.00 (+9.91%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (1,620.0)</span><span class="ma-pill ma-up">站上20MA (1,718.2)</span><span class="ma-pill ma-down">跌破60MA (2,358.3)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-up">5MA上 (1,620.0)</span><span class="ma-pill ma-cross-up">⚡剛站上20MA (1,718.2)</span><span class="ma-pill ma-subtle-down">60MA下 (2,358.3)</span><span class="ma-pill ma-subtle-down">年線下 (1,887.3)</span></div>
           </td>
           <td>
-            <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNakk3dG43b1RpVVhHUXZhamREa3JqYjFzdDdtMDJMVVJEYnBSS3JNS0RRcGtwUldQUDJ1VS1mU0JoRVlyU1lhdk5wSE1LZGlxdkxNdjBBV19Ud0IyN1c5N2xUaHVmRVpfakw1V1o5eEhaYTMxQV9DQzh0V1VIVDl0WEpjdVpYU1VIa1UybkJB?oc=5" target="_blank" rel="noopener noreferrer">【09:54 即時新聞】聯亞(3081)亮燈漲停，AI光通訊題材帶動千金股追價</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTFBNN3ZaZmdFTy1uaUtQVDlrMGpqdmRCMkVuTzE0WHZhMlZPWDMxQ25hMmFXeW9QVU9QRVN3ZlBYck1tU3FRM0Y0bjc1bTR4WGRIVDFQNjQxMURhaTk4S2gxTjl3T0MyUQ?oc=5" target="_blank" rel="noopener noreferrer">聯亞營收大增、股價卻跌停，1,365元要靠多少獲利撐住？</a> <span class="news-meta">(口袋證券 · 11/20 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQS0UwSXVmUlZZelNLUDQ4cWhLZmZRUEZOVVdnVGhPNGlOVzNqaVZaMnVRWHVIQ2EwLXk4S1NlckZaVmhxUjUzR2FEWlczSjlFY3pNUURjNXJDSF9aeE1kYk9ITElYZFZlMDJnb1IxMEwzaEhOVElhWHNELXZKcnEzX3hXV3dKUmxh?oc=5" target="_blank" rel="noopener noreferrer">法說精華：聯亞光電（3081）｜2026 Q2 — 毛利率衝上 57%、EPS 4.62 元創新高，矽光雷射把「多波長」變成護城河</a> <span class="news-meta">(Simple Tech Trend · 08/13 15:00)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <div class="advice-text">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNakk3dG43b1RpVVhHUXZhamREa3JqYjFzdDdtMDJMVVJEYnBSS3JNS0RRcGtwUldQUDJ1VS1mU0JoRVlyU1lhdk5wSE1LZGlxdkxNdjBBV19Ud0IyN1c5N2xUaHVmRVpfakw1V1o5eEhaYTMxQV9DQzh0V1VIVDl0WEpjdVpYU1VIa1UybkJB?oc=5" target="_blank" rel="noopener noreferrer">【09:54 即時新聞】聯亞(3081)亮燈漲停，AI光通訊題材帶動千金股追價</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTFBNN3ZaZmdFTy1uaUtQVDlrMGpqdmRCMkVuTzE0WHZhMlZPWDMxQ25hMmFXeW9QVU9QRVN3ZlBYck1tU3FRM0Y0bjc1bTR4WGRIVDFQNjQxMURhaTk4S2gxTjl3T0MyUQ?oc=5" target="_blank" rel="noopener noreferrer">聯亞營收大增、股價卻跌停，1,365元要靠多少獲利撐住？</a> <span class="news-meta">(口袋證券 · 11/20 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNQ1BOWVhmZ3lvNEJZTmZDYmk5bUpsV0tCVmFoNUlGZ3RpcDNwT2RIWkpSenJwUE8tVTR2TTYzdWc5R2pYOTFvU1U0X012dzk2VWc1NjZNN01fN1FxOGhPVmZRRGtPQkZsOWhzNFdNelN2M3dmczQyMTJ4Y3M3MGlXeWxSSThiM0Rmd2xzdFVIVHVkQQ?oc=5" target="_blank" rel="noopener noreferrer">CW雷射需求旺，聯亞、光環Q4營收看升 - 新聞</a> <span class="news-meta">(MoneyDJ · 12/02 12:05)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -714,15 +828,17 @@
             ▲ 7.00 (+6.09%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (112.8)</span><span class="ma-pill ma-up">站上20MA (108.6)</span><span class="ma-pill ma-up">站上60MA (114.1)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-up">5MA上 (112.8)</span><span class="ma-pill ma-subtle-up">20MA上 (108.6)</span><span class="ma-pill ma-subtle-up">60MA上 (114.1)</span><span class="ma-pill ma-subtle-up">年線上 (92.5)</span></div>
           </td>
           <td>
             <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBxa2Jncy1HQ1k2VjB6Z1llOXpvaU5KZ1AyQ3dlejJYbWppd2l6VU1HMjBVcmxxR2tUd1lJaFRZNTgxQWMxcHozaDVjSE14cy1WSnVHcVFuX01Vb2RqNjkwWTZLZ0liemVYN2dPZG1kVQ?oc=5" target="_blank" rel="noopener noreferrer">瑞祺電通（6416）：資安平台擴張，2027 年成長看新專案落地</a> <span class="news-meta">(理財周刊 · 12/01 14:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOWUhrSlI2SzdnNWdoczhxcHVfUzI4RjJrMDFNa1NCUF9MS1dlRk4xYXdISVdrSUljOHJoTjdMeHExT2tZei1uWGJrbFhwY1pPbHBmNUdHZWJTbllXNV9DWWpvSFd1NkxnRllaZDcwc2ZTaUktVmd5a1BqU0ZwNTBKYkRYVXgxMXBuSEt2bFpR?oc=5" target="_blank" rel="noopener noreferrer">【12:30 即時新聞】瑞祺電通(6416)亮燈漲停，資安成長動能受關注</a> <span class="news-meta">(CMoney投資網誌 · 12/01 12:30)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZHRsaFZpbHpHSGJWRjhfY0N6NnZxdkNHMlk0N1BjRjItZlVxUEU1aDRpNVAxUllsNnJFaTNqemJVWU1ubWRYcWdYdkFadWs2ZmI5Ml9FNXRVV0VaZXZYQnBNTGhsWjlTREszX2FIeXhFVGwySEdJbktlcXI2dEtLZFBxS3FKaWJq?oc=5" target="_blank" rel="noopener noreferrer">△個股：瑞祺電通(6416)通吃美CSP資安大單躍獨供商，明年貢獻業績上探20億元</a> <span class="news-meta">(富聯網 · 12/01 15:15)</span></li></ul>
-            </div>
+            <div class="advice-text">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBxa2Jncy1HQ1k2VjB6Z1llOXpvaU5KZ1AyQ3dlejJYbWppd2l6VU1HMjBVcmxxR2tUd1lJaFRZNTgxQWMxcHozaDVjSE14cy1WSnVHcVFuX01Vb2RqNjkwWTZLZ0liemVYN2dPZG1kVQ?oc=5" target="_blank" rel="noopener noreferrer">瑞祺電通（6416）：資安平台擴張，2027 年成長看新專案落地</a> <span class="news-meta">(理財周刊 · 12/01 14:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOWUhrSlI2SzdnNWdoczhxcHVfUzI4RjJrMDFNa1NCUF9MS1dlRk4xYXdISVdrSUljOHJoTjdMeHExT2tZei1uWGJrbFhwY1pPbHBmNUdHZWJTbllXNV9DWWpvSFd1NkxnRllaZDcwc2ZTaUktVmd5a1BqU0ZwNTBKYkRYVXgxMXBuSEt2bFpR?oc=5" target="_blank" rel="noopener noreferrer">【12:30 即時新聞】瑞祺電通(6416)亮燈漲停，資安成長動能受關注</a> <span class="news-meta">(CMoney投資網誌 · 12/01 12:30)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZHRsaFZpbHpHSGJWRjhfY0N6NnZxdkNHMlk0N1BjRjItZlVxUEU1aDRpNVAxUllsNnJFaTNqemJVWU1ubWRYcWdYdkFadWs2ZmI5Ml9FNXRVV0VaZXZYQnBNTGhsWjlTREszX2FIeXhFVGwySEdJbktlcXI2dEtLZFBxS3FKaWJq?oc=5" target="_blank" rel="noopener noreferrer">△個股：瑞祺電通(6416)通吃美CSP資安大單躍獨供商，明年貢獻業績上探20億元</a> <span class="news-meta">(富聯網 · 12/01 15:15)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -732,20 +848,22 @@
             <div class="stock-name">雍智科技</div>
             <div class="stock-code">6683.TWO</div>
           </td>
-          <td class="price-up">
-            869.00<br>
+          <td class="price-limit-up">
+            869.00<span class="limit-up-badge">漲停</span><br>
             ▲ 79.00 (+10.00%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (792.8)</span><span class="ma-pill ma-up">站上20MA (808.4)</span><span class="ma-pill ma-down">跌破60MA (1,169.5)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-up">5MA上 (792.8)</span><span class="ma-pill ma-cross-up">⚡剛站上20MA (808.4)</span><span class="ma-pill ma-subtle-down">60MA下 (1,169.5)</span><span class="ma-pill ma-subtle-down">年線下 (1,207.9)</span></div>
           </td>
           <td>
-            <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOMFN2STdidWIxTDNzWW9VUW1TbWYwWEg5dm5LTDA4YkZrUWQxZEtib1NpcTZPTko5MDhKeHZHc3dMR2x1UDJJQ09Ibks5X0pKQ0toNFpOUmpFV1JvOFUxZ1VJbTVfUEtCcmVRVXZZelFCdF9jQ0szdUl6MzZFR2tpcng3T3I1V2hQQkpUdktB?oc=5" target="_blank" rel="noopener noreferrer">【12:26 即時新聞】雍智科技(6683)股價走強，檢測族群多頭氣氛延續</a> <span class="news-meta">(CMoney投資網誌 · 12/03 12:27)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTFBBSjdrMlg4a0swYUVQc2wwNmtaa0pGTGNtWnVRMFJKd3ZCb0hXUklhdHJQRmJkY2J5NkJQZldSRGxBc0Qyc3lrMGg3MnJnb1U?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 雍智科技(6683)股價拉至漲停，漲停價869.0元，成交470張</a> <span class="news-meta">(鉅亨網 · 12/03 12:28)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE8yUDRZdjdSbG1lVmxOUjJWbTRxSWhQNkJDZm8yYXktd1JuRHZZSV84LTItdTdPZkc5Rm1IazkyOTdqVzhyZlAwWFZYcTNZNGNwZ0R4UVVIRUUtOTN0TXpzUEFmaHo?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 雍智科技(6683)股價拉至漲停，漲停價842.0元，成交276張</a> <span class="news-meta">(TradingView · 12/01 10:24)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <div class="advice-text">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOMFN2STdidWIxTDNzWW9VUW1TbWYwWEg5dm5LTDA4YkZrUWQxZEtib1NpcTZPTko5MDhKeHZHc3dMR2x1UDJJQ09Ibks5X0pKQ0toNFpOUmpFV1JvOFUxZ1VJbTVfUEtCcmVRVXZZelFCdF9jQ0szdUl6MzZFR2tpcng3T3I1V2hQQkpUdktB?oc=5" target="_blank" rel="noopener noreferrer">【12:26 即時新聞】雍智科技(6683)股價走強，檢測族群多頭氣氛延續</a> <span class="news-meta">(CMoney投資網誌 · 12/03 12:27)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTFBBSjdrMlg4a0swYUVQc2wwNmtaa0pGTGNtWnVRMFJKd3ZCb0hXUklhdHJQRmJkY2J5NkJQZldSRGxBc0Qyc3lrMGg3MnJnb1U?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 雍智科技(6683)股價拉至漲停，漲停價869.0元，成交470張</a> <span class="news-meta">(鉅亨網 · 12/03 12:28)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE8yUDRZdjdSbG1lVmxOUjJWbTRxSWhQNkJDZm8yYXktd1JuRHZZSV84LTItdTdPZkc5Rm1IazkyOTdqVzhyZlAwWFZYcTNZNGNwZ0R4UVVIRUUtOTN0TXpzUEFmaHo?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 雍智科技(6683)股價拉至漲停，漲停價842.0元，成交276張</a> <span class="news-meta">(TradingView · 12/01 10:24)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -760,15 +878,17 @@
             ▲ 5.00 (+0.22%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (2,273.0)</span><span class="ma-pill ma-up">站上20MA (2,216.0)</span><span class="ma-pill ma-down">跌破60MA (2,364.3)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-up">5MA上 (2,273.0)</span><span class="ma-pill ma-subtle-up">20MA上 (2,216.0)</span><span class="ma-pill ma-subtle-down">60MA下 (2,364.3)</span><span class="ma-pill ma-subtle-up">年線上 (2,136.9)</span></div>
           </td>
           <td>
             <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBYeTRyZnNrcy0tRU5JbnJ3T1lZdDVQejR4N1RFckJuWVpadGFjNl9BV3poOFVxb091Ny1HLUFPaXlxaEV0d3lNUWx0U2xSWUpjRWl4OTVtd3VPb2w3RV9SVzZ5bXk?oc=5" target="_blank" rel="noopener noreferrer">盤後速報 - 台積電(2330)下週(12月10日)除息7元，預估參考價2308.0元</a> <span class="news-meta">(TradingView · 12/03 17:05)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTFBiVHFiUUhUaWVVS215THBabjFTVnhMdTNPNW80Y0JGVW9oWkN3ekNZTFRXNnM0TWpSTzNrdmpQMGtReWpzM2UyeEVqbXc4M2F0U1FpODZHN2s?oc=5" target="_blank" rel="noopener noreferrer">2330 台積電 - 〈正文法說〉AI重點筆記2026/12/2 - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/03 10:54)</span></li><li><a href="https://news.google.com/rss/articles/CBMimgVBVV95cUxPb2NhdkpMSFkwNUFESlVZZVVTZDRZLVh5Y0ZOMTQtNnJNSUJGTDE0VER6RzFvR250Ulc2LUoxMEJ4d2VwQVQ0UnFPRklmTlpqbWFpb2NsZ01yMjNrbTZ2OUt5QW5tZEJjVzI2YjhNMDUxVFgtb1pNUHBOcFgwSGpyME1ZSTh2M0NxX2Q3T1dzZkVPc0ttWnFQd19HbklsQjZQMjhKb2tGV1VGMG9KUWtWMll0dy04ZHYtQ0RWQmdYV0dNYnFZQlphbE9OZW40Z0ViZmxHR0g1ZkVQOVBCbmdFV2c2cVFkOTZiM3dHVmRjZFhBSDNYdlhkdnlPNzUtWVV6cGtXSW10UHVqdU00UnRjeVoydDB5MFNWWGNYV3lXXzl1Rkd0LWt3OE1JdV8wdGtDcWJwYXZtVHByVTU5VkhHZlVSTElTWUZiZVhGeS1ZXzNQLUFsQUp5Y3BKRVcwNndPLU5kZTZqRU04RDFJbjF3QWctaGZULWUwNS1CWjc3MjRKamxSYmdaa3J4QVpiUVZGbjd1Q2l3eXhyc0QxOHF6dDVoNkRrUEZfZlFFM0o4NERkZHJQdm9BRlFBZWVfc0MydDl5djRfdGVIaDJtdU9kVnRjOGgtR2dNWUUxSG05TjJHZDl3QW1ycmdJSWx6U3dRV1U1Ump5ZUw2UTZVcDQ3MHY5aEIxRnI3d3p3ZWRQSm44TmhKMHBULXhtTXNhX0Q3SURaa21jV0V2cXB4aGlvOTB6X3BzWkZpeldZXzRMM3kwSm56cVExMEhNRmNtN29oX0VYZUMzN2JoR1BCM3ZldkJoSDJNSmh3NTlqRWNBalR4cGdxcFhqaVpITmdNd2ViQ0hKRkphcXljbVFPaUJsV2l5Z1B2TEJQeGc?oc=5" target="_blank" rel="noopener noreferrer">2026台積電配息整理｜什麼時候除息？下季調升至9元？同步通過認購Anthropic、OpenAI，最後買進日、股利發放日一次看｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/16 16:31)</span></li></ul>
-            </div>
+            <div class="advice-text">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBYeTRyZnNrcy0tRU5JbnJ3T1lZdDVQejR4N1RFckJuWVpadGFjNl9BV3poOFVxb091Ny1HLUFPaXlxaEV0d3lNUWx0U2xSWUpjRWl4OTVtd3VPb2w3RV9SVzZ5bXk?oc=5" target="_blank" rel="noopener noreferrer">盤後速報 - 台積電(2330)下週(12月10日)除息7元，預估參考價2308.0元</a> <span class="news-meta">(TradingView · 12/03 17:05)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTFBiVHFiUUhUaWVVS215THBabjFTVnhMdTNPNW80Y0JGVW9oWkN3ekNZTFRXNnM0TWpSTzNrdmpQMGtReWpzM2UyeEVqbXc4M2F0U1FpODZHN2s?oc=5" target="_blank" rel="noopener noreferrer">2330 台積電 - 〈正文法說〉AI重點筆記2026/12/2 - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/03 10:54)</span></li><li><a href="https://news.google.com/rss/articles/CBMirAVBVV95cUxOVUVDMHlmRmVRRWtEZkpORWVGbGpHSm5kN296Q3IzVDN4LU00YW9JaW9FMFJpT0ZFNHlxTjNpd256cVBUcm5ncHowMW1pMDFBTkUxVTFWVl9wenFQLXVzYnU0TXduVGNKX2pBMWh3bko4XzVEc2c1OUticDdULWN4N2ZBaXV1Mk1MbDZqOXNTMjZSWUFSeWFsNHFZSV9UZ2c2ZktKVWlOcFV1eUN3TDlvNUl6MlNQSlFRdlNnNWViU1llc2wxbmJNZXBXMkNnWXdlcTJhV2pwQ3hZSnAtMGZjeGRQYWVEbms2VFUzdHNIb1hfZmdJdTlNSHZGZGNZdVNsSGlGNkhQb1BHV1I0ZmxQMlF3LU1aSVJKTjJuMTRSZVIwV0FSZVAzTVFyTXNYTDdLdzRTdi1LNHB3b2pRdnBoU2JjU3dQVE5IVHdvVDZsMEVKa3VKbWNNd2NpZ2U3TzJxNjRCLXdLNnM5T2JybXlzNl8xcExNT1Q5bUo3YVZrem9zY2VyY1VBZnhZUDdmVmJ0dmxnOFA4SGlfTk5zM0Rlekp1TUwzV2gxQmxpMmlTbmVrMXVkLWh1TVdaUnBrbGhuSEh2U2tSaXhUVGVpbWRBRDNLZFRfcjU4UC1NUG5HZjJVSXBOSnl3d212TXBaa2o1VXZnbE8tZ3BFMnJNNkxwSEtPb2dTV1R6N1R3ZS1HUGZLOXZnOE9LUWpZbjlVTzBwSjRNckNxQjYzektSekp0d3JZTUd4Yllnd2hva2JSNGxBWWx5eHdfdUdoNXpka3RGVjdqNTFJaVBjZGpQRjdYcmdLLUxHeTdhMHVINTk4UEFQU3k0ZnpLOGlZVFlRWlYtUzU3VnlUNE0zV0FBMU8tay1aX09lakNPd0xJTmtYdVNVY0VZUnpqWVg0dlQ?oc=5" target="_blank" rel="noopener noreferrer">【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、2330 台積電、00406A 主動中信台灣收益、00919 群益台灣精選高息、00631L 元大台灣50正2 (1130)｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/30 14:27)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -778,20 +898,22 @@
             <div class="stock-name">安碁資訊</div>
             <div class="stock-code">6690.TWO</div>
           </td>
-          <td class="price-up">
-            255.00<br>
+          <td class="price-limit-up">
+            255.00<span class="limit-up-badge">漲停</span><br>
             ▲ 23.00 (+9.91%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (222.7)</span><span class="ma-pill ma-up">站上20MA (202.2)</span><span class="ma-pill ma-up">站上60MA (187.5)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-up">5MA上 (222.7)</span><span class="ma-pill ma-subtle-up">20MA上 (202.2)</span><span class="ma-pill ma-subtle-up">60MA上 (187.5)</span><span class="ma-pill ma-subtle-up">年線上 (167.9)</span></div>
           </td>
           <td>
-            <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPdF84WWYzNEJLMXptTkdNd0hldUpVTU9kNlBtMHc3UXotbUh2SFFoSVlKUVUyV0dHekljbjF6Qk16YTg2OWFWZVVDOEdlYVUzLTBfQm9mSndnRFQ5QThiQWhnRk1MRG1oWG5vNDljbEdWSFpTajhtTDhqVi05ZnRHYXkxOHhKY3JkSFhIZ2J3?oc=5" target="_blank" rel="noopener noreferrer">【09:35 即時新聞】安碁資訊(6690)亮燈漲停，盤面聚焦資安與AI整合動能</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:37)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBxTER2SDYtNkVIaHp3blZpUnREM1ZteWN1X0QxUFo3d28wOUhsNmFDVXFmWjdTTGhBVjhCQzFfM2g3VDRqam1BZTBRM3lRVjl2eDJGMXRYR3Y3b0QybUxXT1pTWGZkOTQ?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】安碁資訊11月營收2.92億創歷史新高，股價飆漲逾32％強勢漲停</a> <span class="news-meta">(CMoney · 12/03 17:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE5pVk9Vd1Y1U29BTXBmWGlTUHVXbVdvdFhubzlqa1ZMZ0daLUlUWm95WUdDRnhRZHFPSDhOYlc4c0puMXdyaXRUSWxnS0ZmVUw10gFWQVVfeXFMTVh5SkVGQmRMemw0RTdObmtHc18wV0FBUE9DUi12UUpYSldlUEpNZzVROUw0NjRtbTNTQ2J1RENPYnVZdUNuSzVFdks1eVlhYjZHU0paaWc?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊營收／11月2.92億元創新高 股價連四紅飆漲逾32%</a> <span class="news-meta">(UDN · 12/03 15:58)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <div class="advice-text">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPdF84WWYzNEJLMXptTkdNd0hldUpVTU9kNlBtMHc3UXotbUh2SFFoSVlKUVUyV0dHekljbjF6Qk16YTg2OWFWZVVDOEdlYVUzLTBfQm9mSndnRFQ5QThiQWhnRk1MRG1oWG5vNDljbEdWSFpTajhtTDhqVi05ZnRHYXkxOHhKY3JkSFhIZ2J3?oc=5" target="_blank" rel="noopener noreferrer">【09:35 即時新聞】安碁資訊(6690)亮燈漲停，盤面聚焦資安與AI整合動能</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:37)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBxTER2SDYtNkVIaHp3blZpUnREM1ZteWN1X0QxUFo3d28wOUhsNmFDVXFmWjdTTGhBVjhCQzFfM2g3VDRqam1BZTBRM3lRVjl2eDJGMXRYR3Y3b0QybUxXT1pTWGZkOTQ?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】安碁資訊11月營收2.92億創歷史新高，股價飆漲逾32％強勢漲停</a> <span class="news-meta">(CMoney · 12/03 17:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE5pVk9Vd1Y1U29BTXBmWGlTUHVXbVdvdFhubzlqa1ZMZ0daLUlUWm95WUdDRnhRZHFPSDhOYlc4c0puMXdyaXRUSWxnS0ZmVUw10gFWQVVfeXFMTVh5SkVGQmRMemw0RTdObmtHc18wV0FBUE9DUi12UUpYSldlUEpNZzVROUw0NjRtbTNTQ2J1RENPYnVZdUNuSzVFdks1eVlhYjZHU0paaWc?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊營收／11月2.92億元創新高 股價連四紅飆漲逾32%</a> <span class="news-meta">(UDN · 12/03 15:58)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -801,20 +923,22 @@
             <div class="stock-name">旺矽</div>
             <div class="stock-code">6223.TWO</div>
           </td>
-          <td class="price-up">
-            5,060.00<br>
+          <td class="price-limit-up">
+            5,060.00<span class="limit-up-badge">漲停</span><br>
             ▲ 460.00 (+10.00%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (4,532.0)</span><span class="ma-pill ma-up">站上20MA (4,188.5)</span><span class="ma-pill ma-up">站上60MA (4,901.8)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-up">5MA上 (4,532.0)</span><span class="ma-pill ma-subtle-up">20MA上 (4,188.5)</span><span class="ma-pill ma-cross-up">⚡剛站上60MA (4,901.8)</span><span class="ma-pill ma-subtle-up">年線上 (4,588.9)</span></div>
           </td>
           <td>
-            <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiqgNBVV95cUxNajIyRVQ2SDBIY2tsTlpROHBreG8tQVRTVXdjYmpVLV9ZZlZFUFozR2hJTmV2UndRa1kwanhRdUctbWQ1R0sxcHpUSnZ5Sk45SHlIeWp6OGlyLTZTYXdzUUlxWnlfdi1KQXJDOXlYX1ktU2RrdHlzWXR3VzZpZkQ4OS0yTmZtdmFTRUVlRGZ1LXQyeG9JMnNTeE5lcmV6MVZPVkRlcUF3dTJzNHBuN3h6ZUVTYUp4eDNEak85UlM5bVY5VFZwRHZoOUhjR1NIaDd5MGJobVBXUFhxVUFMeVNQMmJxT0dzWFl5eVFLNEZQNWd2ZDNXdGF5YkhyR0ZpMEpySmh4M2E3cnE1X2drOHVuR3JCYlc4Skxqa3huWmtQVm5qcTh3ME0wY2d2NndEdmhXVjcxNmJaMjMwNnVrYTl0OW5GYll1ekZKcUdWd2NFVlVac2tHOTlFdEp4LTdqYzd0S2M0SHd6djJPb0ZOaFFLaEk1ZEhrUk51SnQyMmo3TGhXY01rcHZHZFZpVThmNXk2VkNsUHNVeC1hRU1Xb3JOb2IzMDk2dktrMUE?oc=5" target="_blank" rel="noopener noreferrer">旺矽(6223) - AI ／HPC趨勢延續，探針卡營運強勁動能，CPO設備持續驗證中｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 12/02 09:35)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQVXdhQk53bmgydVJzcHFQVXdlWWY3UUxuU25LSFZUQ3hOT09Pc2F3bE80QVZKay1OSm5DRmtjWXZXS3BsajdLQUt6OE9EajBDX1MzMEtNVjl6cllVUjVNOHFvQkJLUi14UEhMZFpRck1xQWJNWkgyTGVlbzdEZlpUU1BLcHozdnhxODVzYUJn?oc=5" target="_blank" rel="noopener noreferrer">【12:09 即時新聞】旺矽(6223)亮燈漲停，AI測試題材續吸引買盤</a> <span class="news-meta">(CMoney投資網誌 · 12/03 12:10)</span></li><li><a href="https://news.google.com/rss/articles/CBMifEFVX3lxTE5RTVFBTTRLVmZLZWMwQ0g0RF9pVE02Um4zbHRyWW1mdnBSWHJmX3liTWVRYmVsaWt1Q0lIN3JpNWtrTlVkcGxIUWdWWlZ2ckxRUDhDX0FwOWd3cnJzak5QQmhlcWhfZ3NzUjJGbHltNlpXcEtROG1CWXJmQXE?oc=5" target="_blank" rel="noopener noreferrer">旺矽（6223）探針卡供應鏈再升級－熱門話題｜股市爆料同學會</a> <span class="news-meta">(CMoney · 11/30 03:28)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <div class="advice-text">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiqgNBVV95cUxNajIyRVQ2SDBIY2tsTlpROHBreG8tQVRTVXdjYmpVLV9ZZlZFUFozR2hJTmV2UndRa1kwanhRdUctbWQ1R0sxcHpUSnZ5Sk45SHlIeWp6OGlyLTZTYXdzUUlxWnlfdi1KQXJDOXlYX1ktU2RrdHlzWXR3VzZpZkQ4OS0yTmZtdmFTRUVlRGZ1LXQyeG9JMnNTeE5lcmV6MVZPVkRlcUF3dTJzNHBuN3h6ZUVTYUp4eDNEak85UlM5bVY5VFZwRHZoOUhjR1NIaDd5MGJobVBXUFhxVUFMeVNQMmJxT0dzWFl5eVFLNEZQNWd2ZDNXdGF5YkhyR0ZpMEpySmh4M2E3cnE1X2drOHVuR3JCYlc4Skxqa3huWmtQVm5qcTh3ME0wY2d2NndEdmhXVjcxNmJaMjMwNnVrYTl0OW5GYll1ekZKcUdWd2NFVlVac2tHOTlFdEp4LTdqYzd0S2M0SHd6djJPb0ZOaFFLaEk1ZEhrUk51SnQyMmo3TGhXY01rcHZHZFZpVThmNXk2VkNsUHNVeC1hRU1Xb3JOb2IzMDk2dktrMUE?oc=5" target="_blank" rel="noopener noreferrer">旺矽(6223) - AI ／HPC趨勢延續，探針卡營運強勁動能，CPO設備持續驗證中｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 12/02 09:35)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQVXdhQk53bmgydVJzcHFQVXdlWWY3UUxuU25LSFZUQ3hOT09Pc2F3bE80QVZKay1OSm5DRmtjWXZXS3BsajdLQUt6OE9EajBDX1MzMEtNVjl6cllVUjVNOHFvQkJLUi14UEhMZFpRck1xQWJNWkgyTGVlbzdEZlpUU1BLcHozdnhxODVzYUJn?oc=5" target="_blank" rel="noopener noreferrer">【12:09 即時新聞】旺矽(6223)亮燈漲停，AI測試題材續吸引買盤</a> <span class="news-meta">(CMoney投資網誌 · 12/03 12:10)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE51ZzhNU244ZXBTcm5qdVpYYWtYLTgxb1hsaWJGZVFxd1MwUURvbmlYWVA1VkR1VGNKSy1VdmdRLXpSWDI4NkQ1aVB5dzBOS3AyNy1qZld3?oc=5" target="_blank" rel="noopener noreferrer">旺矽（6223）做什麼的？Q2 EPS衝15.55元創新高，探針卡如何撐起獲利成長？</a> <span class="news-meta">(口袋證券 · 10/16 21:04)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -824,20 +948,22 @@
             <div class="stock-name">台達電</div>
             <div class="stock-code">2308.TW</div>
           </td>
-          <td class="price-up">
-            1,235.00<br>
+          <td class="price-limit-up">
+            1,235.00<span class="limit-up-badge">漲停</span><br>
             ▲ 110.00 (+9.78%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (1,163.0)</span><span class="ma-pill ma-up">站上20MA (1,123.2)</span><span class="ma-pill ma-down">跌破60MA (1,505.1)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-cross-up">⚡剛站上5MA (1,163.0)</span><span class="ma-pill ma-subtle-up">20MA上 (1,123.2)</span><span class="ma-pill ma-subtle-down">60MA下 (1,505.1)</span><span class="ma-pill ma-subtle-down">年線下 (1,606.4)</span></div>
           </td>
           <td>
-            <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMi5ARBVV95cUxNQnhYTXEwQmtJdVliZ2NuWDNTZzRBT01QcXlzSVNBdHZIUWFGUzJnSURkUHJpLTZwYmVUMl8yR3pubmJPckJVOXVleEZ6ci1DNXNVVnVqSXVyX09RdUpobGNNNU5MVUVfWE1SMzZac2piUTJmYXJsNmJFLU9OU01vQ1RBQTctN3J1eGRsVkYwd1d6bGl0Zk41aGFVemo5aVNfUmRGODNOWmJLRktqbVFPQXNuM2NIOHUtYlFJa2tzOUM0eWp5akFJV0YzOENnVkI5T2RNaVUtMHoxTWRfVXIzekcxQldDNjRQb2hsTzIybFN0TjItb2d3WDlLRXNaLXFHeTBGMHNIeUFZZkhkMElLWHZxamJzelhhU3JyUDJCWE9sR1hqZi03N0FiSlpQdU9XZHRtbDBxUHl5QnBLXzhIMHAyOGQ4QTVZOF9KUDZ2OVAzMmgxSUNHckJ3cGJYMzJZV0V6eWMzenJQZHlOWENTQ2M4YlNPYUNpcnJSZGY0eUgxVmdELVpabDdHZDBobS1aRDFvUmxaUDlsRUFud2pTVkJVQTIyZ2YwSElVNGNDRm5tZU9hRm96NHJrRkY2ZVVjMmVaM3RDLU5QUXQ1QUhIMi1zaDRaRjBzR0gyaTEwLTVTV3VLbS1JS1ctNmlqejlSa2FKTVR1SklQRl9IRjRfbTUtVWNZYUVSZWJVemVBa3JQd2t0RlBXOEd2dUJGaHNVZmoxWFVERndNRnMzVkNhNmw2bjQ2aS1JTTdRWkRLVTUybDdESFE2NXk1aVktM3VWalBaUksyNjhfSVdhakR3di1VdDM?oc=5" target="_blank" rel="noopener noreferrer">台達電（2308）做什麼？股價再度攻漲停，能否重回兩千元？從電源龍頭到 AI 資料中心布局一次看｜股市話題</a> <span class="news-meta">(永豐金證券 · 12/03 14:40)</span></li><li><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE1tU1F3dUNnYms0Skg3a19uV2c4TXJsakQtZ1FKeXJYZE5wazJpQWozTDhETDBuWFFHbnREN0drTm8zLTRMUEFHYzc5NmxKSUJLLVhtLVA2cjRtREUySUk0?oc=5" target="_blank" rel="noopener noreferrer">台達電最壞時刻過了？股價攻漲停1,235元法人看好AI電源、液冷雙引擎- 證券</a> <span class="news-meta">(工商時報 · 12/03 11:03)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQdVI3M0plVDRNZUFCNzVvOGs2RVpQLVJmSUNtTmNVNmxlUlRiWlF3VzRMbHJwQjUtQW94MkRybzVmcEFJWkM2TEY4aEUzU1N0c1lPNGlFTHlSQmJSOFBScjBUbHFNOFgxNU80SVZ2VFFkRUdhSl9OdUZkeW8ySkk1X3c1YTVEODNRV1NVMklXYlo?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】台達電強勢亮燈漲停，AI電源供應器迎年底作帳行情！</a> <span class="news-meta">(CMoney投資網誌 · 12/03 18:53)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <div class="advice-text">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMi5ARBVV95cUxNQnhYTXEwQmtJdVliZ2NuWDNTZzRBT01QcXlzSVNBdHZIUWFGUzJnSURkUHJpLTZwYmVUMl8yR3pubmJPckJVOXVleEZ6ci1DNXNVVnVqSXVyX09RdUpobGNNNU5MVUVfWE1SMzZac2piUTJmYXJsNmJFLU9OU01vQ1RBQTctN3J1eGRsVkYwd1d6bGl0Zk41aGFVemo5aVNfUmRGODNOWmJLRktqbVFPQXNuM2NIOHUtYlFJa2tzOUM0eWp5akFJV0YzOENnVkI5T2RNaVUtMHoxTWRfVXIzekcxQldDNjRQb2hsTzIybFN0TjItb2d3WDlLRXNaLXFHeTBGMHNIeUFZZkhkMElLWHZxamJzelhhU3JyUDJCWE9sR1hqZi03N0FiSlpQdU9XZHRtbDBxUHl5QnBLXzhIMHAyOGQ4QTVZOF9KUDZ2OVAzMmgxSUNHckJ3cGJYMzJZV0V6eWMzenJQZHlOWENTQ2M4YlNPYUNpcnJSZGY0eUgxVmdELVpabDdHZDBobS1aRDFvUmxaUDlsRUFud2pTVkJVQTIyZ2YwSElVNGNDRm5tZU9hRm96NHJrRkY2ZVVjMmVaM3RDLU5QUXQ1QUhIMi1zaDRaRjBzR0gyaTEwLTVTV3VLbS1JS1ctNmlqejlSa2FKTVR1SklQRl9IRjRfbTUtVWNZYUVSZWJVemVBa3JQd2t0RlBXOEd2dUJGaHNVZmoxWFVERndNRnMzVkNhNmw2bjQ2aS1JTTdRWkRLVTUybDdESFE2NXk1aVktM3VWalBaUksyNjhfSVdhakR3di1VdDM?oc=5" target="_blank" rel="noopener noreferrer">台達電（2308）做什麼？股價再度攻漲停，能否重回兩千元？從電源龍頭到 AI 資料中心布局一次看｜股市話題</a> <span class="news-meta">(永豐金證券 · 12/03 14:40)</span></li><li><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE1tU1F3dUNnYms0Skg3a19uV2c4TXJsakQtZ1FKeXJYZE5wazJpQWozTDhETDBuWFFHbnREN0drTm8zLTRMUEFHYzc5NmxKSUJLLVhtLVA2cjRtREUySUk0?oc=5" target="_blank" rel="noopener noreferrer">台達電最壞時刻過了？股價攻漲停1,235元法人看好AI電源、液冷雙引擎- 證券</a> <span class="news-meta">(工商時報 · 12/03 11:03)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQdVI3M0plVDRNZUFCNzVvOGs2RVpQLVJmSUNtTmNVNmxlUlRiWlF3VzRMbHJwQjUtQW94MkRybzVmcEFJWkM2TEY4aEUzU1N0c1lPNGlFTHlSQmJSOFBScjBUbHFNOFgxNU80SVZ2VFFkRUdhSl9OdUZkeW8ySkk1X3c1YTVEODNRV1NVMklXYlo?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】台達電強勢亮燈漲停，AI電源供應器迎年底作帳行情！</a> <span class="news-meta">(CMoney投資網誌 · 12/03 18:53)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -852,15 +978,17 @@
             ▲ 1.50 (+1.40%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (106.2)</span><span class="ma-pill ma-up">站上20MA (104.1)</span><span class="ma-pill ma-down">跌破60MA (123.9)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-up">5MA上 (106.2)</span><span class="ma-pill ma-subtle-up">20MA上 (104.1)</span><span class="ma-pill ma-subtle-down">60MA下 (123.9)</span><span class="ma-pill ma-subtle-down">年線下 (157.7)</span></div>
           </td>
           <td>
             <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE92Y0FmZU9reHVhbWtfbVpjaF9QNGYtdUJEbWYxVHJEOWU0YkpPWERwSW5yY2xxMndRRmFnNkJPalhXcDd2SmZuSGU4bkJYVDM2ZEp3?oc=5" target="_blank" rel="noopener noreferrer">宏觀(6568) 個股概覽 | 個股 - 股市</a> <span class="news-meta">(CMoney · 11/24 09:38)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pVXdIcTU3cUhVc0ktU011aE11ZzcxYTdfem9aUHdiNU1rSURWdUNKdnFweWxMUmpVb0dXelA5bjFHSXJKYlpNQ1JESTZDT1E?oc=5" target="_blank" rel="noopener noreferrer">宏觀推「光電複合」技術 搶長距離傳輸商機</a> <span class="news-meta">(鉅亨網 · 05/26 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxOYnp3TjdOel9ZZHZWSWM0dFh3Zkoza1lmbVhveF9Ga0NUQnNLaHYwVnN2dWFvejJ4VFkwZXd1SkNUSjhGX1VhOUtJU3RjSHQyRXhIVjd6TG1DZU1TNHhHUDNBX3hUM2UwVWlma25WR3RTR3F4aFJuU3RyR3dBTksxT3VBYXJaQzRjY1E?oc=5" target="_blank" rel="noopener noreferrer">【26Q2財報公告】宏觀(6568) Q2 營收3.1346億元，季減 9.21%、年成長 8.07%-CMoney 小編</a> <span class="news-meta">(CMoney投資網誌 · 08/05 15:00)</span></li></ul>
-            </div>
+            <div class="advice-text">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE92Y0FmZU9reHVhbWtfbVpjaF9QNGYtdUJEbWYxVHJEOWU0YkpPWERwSW5yY2xxMndRRmFnNkJPalhXcDd2SmZuSGU4bkJYVDM2ZEp3?oc=5" target="_blank" rel="noopener noreferrer">宏觀(6568) 個股概覽 | 個股 - 股市</a> <span class="news-meta">(CMoney · 11/24 09:38)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pVXdIcTU3cUhVc0ktU011aE11ZzcxYTdfem9aUHdiNU1rSURWdUNKdnFweWxMUmpVb0dXelA5bjFHSXJKYlpNQ1JESTZDT1E?oc=5" target="_blank" rel="noopener noreferrer">宏觀推「光電複合」技術 搶長距離傳輸商機</a> <span class="news-meta">(鉅亨網 · 05/26 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxOYnp3TjdOel9ZZHZWSWM0dFh3Zkoza1lmbVhveF9Ga0NUQnNLaHYwVnN2dWFvejJ4VFkwZXd1SkNUSjhGX1VhOUtJU3RjSHQyRXhIVjd6TG1DZU1TNHhHUDNBX3hUM2UwVWlma25WR3RTR3F4aFJuU3RyR3dBTksxT3VBYXJaQzRjY1E?oc=5" target="_blank" rel="noopener noreferrer">【26Q2財報公告】宏觀(6568) Q2 營收3.1346億元，季減 9.21%、年成長 8.07%-CMoney 小編</a> <span class="news-meta">(CMoney投資網誌 · 08/05 15:00)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -875,15 +1003,17 @@
             ▲ 1.10 (+1.79%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (61.4)</span><span class="ma-pill ma-up">站上20MA (61.6)</span><span class="ma-pill ma-down">跌破60MA (71.5)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-up">5MA上 (61.4)</span><span class="ma-pill ma-cross-up">⚡剛站上20MA (61.6)</span><span class="ma-pill ma-subtle-down">60MA下 (71.5)</span><span class="ma-pill ma-subtle-down">年線下 (78.8)</span></div>
           </td>
           <td>
             <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE81V3NZRC04S3ZPQTBVaEExVDdwZGNQT1k5UWdnN0xBYU9SbmxjaXY0OHFOQnFjQ085TmdPZHZmZVJkMWY1aEU4eXhqc0NNQ0U?oc=5" target="_blank" rel="noopener noreferrer">久元(6261)法說拋擴產訊號！今明年每年資本支出逾10億元，CPO測試設備已進入研發</a> <span class="news-meta">(鉅亨網 · 09/17 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9GOHdfazZmekZ6czgyUVhNVjhJQWN1ZWNBR1Z1S2puSHdHQzVTWWx0b2U4OXR1OTNwb2d1cnVSYlowYVNTY2doTjFiemRDaGF0QnRwcFp6SHhENTJaaTBOX0N2aUg5VDMzVVhxa01FSUVVODlGU2c?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 久元(6261)9月營收4.30億元年增率高達40.66％｜新聞快訊｜豐雲學堂</a> <span class="news-meta">(永豐金證券 · 10/08 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxOMU5iZmwyTGY1V3ZueGxzd0NKem1yVzlPMHdrbG81TEw5YlFFdGttUkw4OEVzeU11NDkyTWt6aW9OVi1xcWRLb2t4Wk1NaU9wREpJZXJtWEpjMTlnWWxmeFFYalV0U0cwdkRJQTdkYzJIal9hYXVPU2pkVV8yZHkxSnZpQ0M?oc=5" target="_blank" rel="noopener noreferrer">久元 2026-09-16 法說會</a> <span class="news-meta">(BigGo 財經 · 09/16 15:00)</span></li></ul>
-            </div>
+            <div class="advice-text">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE81V3NZRC04S3ZPQTBVaEExVDdwZGNQT1k5UWdnN0xBYU9SbmxjaXY0OHFOQnFjQ085TmdPZHZmZVJkMWY1aEU4eXhqc0NNQ0U?oc=5" target="_blank" rel="noopener noreferrer">久元(6261)法說拋擴產訊號！今明年每年資本支出逾10億元，CPO測試設備已進入研發</a> <span class="news-meta">(鉅亨網 · 09/17 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9GOHdfazZmekZ6czgyUVhNVjhJQWN1ZWNBR1Z1S2puSHdHQzVTWWx0b2U4OXR1OTNwb2d1cnVSYlowYVNTY2doTjFiemRDaGF0QnRwcFp6SHhENTJaaTBOX0N2aUg5VDMzVVhxa01FSUVVODlGU2c?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 久元(6261)9月營收4.30億元年增率高達40.66％｜新聞快訊｜豐雲學堂</a> <span class="news-meta">(永豐金證券 · 10/08 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9yTUw2UlBFbnJzMWNaenM2TzA1ckktS2FfWFlwNXFrdXNqTzAtemsyQ3padWQtUHFKR19udWFtX0RNelo3Nl85LV9iN0wtYmY0MzlScHBjN2xCY1YwLWpfY0dldWRCM0U?oc=5" target="_blank" rel="noopener noreferrer">【久元法說會重點內容備忘錄】未來展望趨勢 20260429</a> <span class="news-meta">(富果直送 · 04/29 15:00)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -898,15 +1028,17 @@
             ▲ 2.00 (+1.21%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (165.6)</span><span class="ma-pill ma-up">站上20MA (162.7)</span><span class="ma-pill ma-down">跌破60MA (177.9)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-cross-up">⚡剛站上5MA (165.6)</span><span class="ma-pill ma-subtle-up">20MA上 (162.7)</span><span class="ma-pill ma-subtle-down">60MA下 (177.9)</span><span class="ma-pill ma-subtle-up">年線上 (154.0)</span></div>
           </td>
           <td>
             <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE0yQ1FqS21oSkRTQlZUVDVCOVVSYXBGRmMzd0tCWDBhSlg2N3Q1NnhFV18zR0xwZG5QUWp2ZW9JNkxrd3hfVFAwd1FGQVhKTzdVQmlxdnh5d1FoemdIOE8ySGtRSnZuSWZGMW5HTTdISXlWa3VSVkJIdDBSaldXdw?oc=5" target="_blank" rel="noopener noreferrer">【00992A】12/03 操作日報｜大砍緯創，重壓禾伸堂！</a> <span class="news-meta">(CMoney投資網誌 · 12/03 17:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiggRBVV95cUxOTlcyRFh6cDJJY1VsMmNzWk5pbGJPUDRnX05Bb0RHSXlYaHRPa1pyNDNuNzRDVTlvc0UyMFNVRmxqRml4aXFKa0JfLWZCMF9CM0FEVUtEOHhtRTZQXzFzLW1QNDlTRlVOYXlfNVJNS3Z1WjExOFFTVmJBZDRySG1wTzFHZUw1anpWMHVGeEhBTDlnLU03d3VwNFlUZ1FkTm5vVmtEdk00Q2pCZ25kS2t3MVpLZDJfM1MxM0VnUXB6WVhRUXdpQ1FpMVQ3UTVhaWJLXzdnaEFidHE2UEVDYVB2aThvc1BWS3JPQWJYV0RYWWtvQUpJejZaMEMyUk5BclV1UmtkNmFYelJlZ1pnOGtEMG9YVGVOWEc4VnZqdUZTaFM0dTNuOTdVQWhxX1A4a1FGRVh6UUZYVFh2dG1qZm9MTWR3U1lJRlFVZ1lxUjR5cGpTeVR4Q2U0UU1uWmpMT3dkd20wN2FJc0JFRGo5b3hVel9GZnBFanctempHa21HRC1hczdDbkRsZTYwUG8yVXhXaUJPb29pVlR5MDlvd05ld0I3WVBCR1pGd0J1ZWNORThLbzlRQmRBdXdYTkdocDBqa1E2emxDX2JHLW1PanJqdnlJV0FkRkxxcnV4Y3I3b2lLSWlIT1RCM1RkQjUzWTctYnZMNms5R0VnLXdSbS02bEFn?oc=5" target="_blank" rel="noopener noreferrer">鴻海(2317) AI伺服器市占衝50%，緯創(3231)等供應鏈受惠？機櫃、資料中心成新戰場｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/09 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE40dUoyRi1HaWlraEMweWpySWVnOUlwNmoxX2hTMTdNZkVXXzhqNWViaEhqTFZ1UEdvUGlGQ3RENnluZXJIUTJHVUFhbWgzYXM?oc=5" target="_blank" rel="noopener noreferrer">緯創(3231)第三季營收首破兆元！AI伺服器占比衝上83%，2027年出貨續增</a> <span class="news-meta">(鉅亨網 · 11/18 16:00)</span></li></ul>
-            </div>
+            <div class="advice-text">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE0yQ1FqS21oSkRTQlZUVDVCOVVSYXBGRmMzd0tCWDBhSlg2N3Q1NnhFV18zR0xwZG5QUWp2ZW9JNkxrd3hfVFAwd1FGQVhKTzdVQmlxdnh5d1FoemdIOE8ySGtRSnZuSWZGMW5HTTdISXlWa3VSVkJIdDBSaldXdw?oc=5" target="_blank" rel="noopener noreferrer">【00992A】12/03 操作日報｜大砍緯創，重壓禾伸堂！</a> <span class="news-meta">(CMoney投資網誌 · 12/03 17:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiggRBVV95cUxOTlcyRFh6cDJJY1VsMmNzWk5pbGJPUDRnX05Bb0RHSXlYaHRPa1pyNDNuNzRDVTlvc0UyMFNVRmxqRml4aXFKa0JfLWZCMF9CM0FEVUtEOHhtRTZQXzFzLW1QNDlTRlVOYXlfNVJNS3Z1WjExOFFTVmJBZDRySG1wTzFHZUw1anpWMHVGeEhBTDlnLU03d3VwNFlUZ1FkTm5vVmtEdk00Q2pCZ25kS2t3MVpLZDJfM1MxM0VnUXB6WVhRUXdpQ1FpMVQ3UTVhaWJLXzdnaEFidHE2UEVDYVB2aThvc1BWS3JPQWJYV0RYWWtvQUpJejZaMEMyUk5BclV1UmtkNmFYelJlZ1pnOGtEMG9YVGVOWEc4VnZqdUZTaFM0dTNuOTdVQWhxX1A4a1FGRVh6UUZYVFh2dG1qZm9MTWR3U1lJRlFVZ1lxUjR5cGpTeVR4Q2U0UU1uWmpMT3dkd20wN2FJc0JFRGo5b3hVel9GZnBFanctempHa21HRC1hczdDbkRsZTYwUG8yVXhXaUJPb29pVlR5MDlvd05ld0I3WVBCR1pGd0J1ZWNORThLbzlRQmRBdXdYTkdocDBqa1E2emxDX2JHLW1PanJqdnlJV0FkRkxxcnV4Y3I3b2lLSWlIT1RCM1RkQjUzWTctYnZMNms5R0VnLXdSbS02bEFn?oc=5" target="_blank" rel="noopener noreferrer">鴻海(2317) AI伺服器市占衝50%，緯創(3231)等供應鏈受惠？機櫃、資料中心成新戰場｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/09 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE40dUoyRi1HaWlraEMweWpySWVnOUlwNmoxX2hTMTdNZkVXXzhqNWViaEhqTFZ1UEdvUGlGQ3RENnluZXJIUTJHVUFhbWgzYXM?oc=5" target="_blank" rel="noopener noreferrer">緯創(3231)第三季營收首破兆元！AI伺服器占比衝上83%，2027年出貨續增</a> <span class="news-meta">(鉅亨網 · 11/18 16:00)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -921,15 +1053,17 @@
             ▲ 190.00 (+8.76%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (2,140.0)</span><span class="ma-pill ma-up">站上20MA (2,084.8)</span><span class="ma-pill ma-down">跌破60MA (2,538.0)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-up">5MA上 (2,140.0)</span><span class="ma-pill ma-subtle-up">20MA上 (2,084.8)</span><span class="ma-pill ma-subtle-down">60MA下 (2,538.0)</span><span class="ma-pill ma-subtle-down">年線下 (2,622.2)</span></div>
           </td>
           <td>
             <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE5JanVCczFmRWV1ZW1JM0hTLUxPSHpRVGVzSnc5WklKSWlBdWR6SkpBMmo0X2U2MDRfcWhUSmhHSFdPUk5HU0Mza20xWlF5bGVRZndpT0hNUlA?oc=5" target="_blank" rel="noopener noreferrer">3529 力旺 - 評：30%成長其實不是很好，所以漲跌就是看少數資金炒做了 -... - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/02 00:21)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE5ZZzRZTmRTN0d5eHJSeDBiSW9wQXNRcXM3Tzh6TWx1WGduZ2RHYS1MQ0VDODR4TVlhSm5PYUp6cHVTNEJSM0JpNTVfd3lMcjA?oc=5" target="_blank" rel="noopener noreferrer">力旺(3529)權利金占比破六成！3奈米拉高IP身價，帳上卻藏著一個煞車</a> <span class="news-meta">(鉅亨網 · 09/24 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxOZ1VVclBZOW12YUNJR1FRdzJDNUczWHlGS2dpVW1HcE9nZnlhVGlyS0xtVmJOU1N5ZnE4aXFMY2RHRnpfMDJZbjI4dFpEVk5mN0tUM3NHRHI2YmVSTThDSm9DZWF0cVZoVWxnSGhVSUxtN2tTdnc5Qzc1bEdpMmtUdXUxdF8?oc=5" target="_blank" rel="noopener noreferrer">3529 力旺 20260814 法說會 站外</a> <span class="news-meta">(BigGo 財經 · 08/13 15:00)</span></li></ul>
-            </div>
+            <div class="advice-text">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE5JanVCczFmRWV1ZW1JM0hTLUxPSHpRVGVzSnc5WklKSWlBdWR6SkpBMmo0X2U2MDRfcWhUSmhHSFdPUk5HU0Mza20xWlF5bGVRZndpT0hNUlA?oc=5" target="_blank" rel="noopener noreferrer">3529 力旺 - 評：30%成長其實不是很好，所以漲跌就是看少數資金炒做了 -... - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/02 00:21)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE5ZZzRZTmRTN0d5eHJSeDBiSW9wQXNRcXM3Tzh6TWx1WGduZ2RHYS1MQ0VDODR4TVlhSm5PYUp6cHVTNEJSM0JpNTVfd3lMcjA?oc=5" target="_blank" rel="noopener noreferrer">力旺(3529)權利金占比破六成！3奈米拉高IP身價，帳上卻藏著一個煞車</a> <span class="news-meta">(鉅亨網 · 09/24 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxOZ1VVclBZOW12YUNJR1FRdzJDNUczWHlGS2dpVW1HcE9nZnlhVGlyS0xtVmJOU1N5ZnE4aXFMY2RHRnpfMDJZbjI4dFpEVk5mN0tUM3NHRHI2YmVSTThDSm9DZWF0cVZoVWxnSGhVSUxtN2tTdnc5Qzc1bEdpMmtUdXUxdF8?oc=5" target="_blank" rel="noopener noreferrer">3529 力旺 20260814 法說會 站外</a> <span class="news-meta">(BigGo 財經 · 08/13 15:00)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -944,15 +1078,17 @@
             ▲ 85.00 (+5.47%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-down">跌破5MA (1,652.0)</span><span class="ma-pill ma-up">站上20MA (1,554.2)</span><span class="ma-pill ma-down">跌破60MA (1,900.6)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-down">5MA下 (1,652.0)</span><span class="ma-pill ma-subtle-up">20MA上 (1,554.2)</span><span class="ma-pill ma-subtle-down">60MA下 (1,900.6)</span><span class="ma-pill ma-subtle-down">年線下 (1,648.2)</span></div>
           </td>
           <td>
             <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNbm9TTGtnOEtCVEtLcEctcDlfcVdqSGRsVk1KdDJSQWJVdmRqZEx3SG4wZzQ4Wml4WElHMzFIakEzOFhtQ3FSYmtYMFYtd3BxdzcyZ2h6NGFTcmxjUUgwZHNrZ3BxRXZwZ0RibGpyQUpDeWJEMS1OTVpldml0VV81YVdWU211cUs1dS0yUHJn?oc=5" target="_blank" rel="noopener noreferrer">【10:16 即時新聞】緯穎(6669)股價走強，AI伺服器成長動能受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 10:16)</span></li><li><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTE1fZ1hUamYzcm1sbFdSNGY3VHJHS3RScGllNHZuQmVGd3czdEhyamxBd0prZVZLNlZ2V0ZLOFd4NFZiVFNRZmlXWTdTTQ?oc=5" target="_blank" rel="noopener noreferrer">輝達AI伺服器概念股回神！緯穎連2日重挫逾10%後反攻1600元 鴻海、廣達同步翻紅</a> <span class="news-meta">(FTNN新聞 · 12/03 10:01)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE80bm0xMm9FVU5uSGNaQ1Awc1BOUHB1eFNibjFBZk1DLWViUzFHZm81WERHUlFndWNLdTBrR1RoLXQ2dWFIMkxkcGN6THVBblJZNV9GQ3VOaGQ?oc=5" target="_blank" rel="noopener noreferrer">6669 緯穎- 【00992A】12/02 操作日報｜趁大跌砍伺服器，重壓半導體！ - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/02 17:02)</span></li></ul>
-            </div>
+            <div class="advice-text">均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNbm9TTGtnOEtCVEtLcEctcDlfcVdqSGRsVk1KdDJSQWJVdmRqZEx3SG4wZzQ4Wml4WElHMzFIakEzOFhtQ3FSYmtYMFYtd3BxdzcyZ2h6NGFTcmxjUUgwZHNrZ3BxRXZwZ0RibGpyQUpDeWJEMS1OTVpldml0VV81YVdWU211cUs1dS0yUHJn?oc=5" target="_blank" rel="noopener noreferrer">【10:16 即時新聞】緯穎(6669)股價走強，AI伺服器成長動能受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 10:16)</span></li><li><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTE1fZ1hUamYzcm1sbFdSNGY3VHJHS3RScGllNHZuQmVGd3czdEhyamxBd0prZVZLNlZ2V0ZLOFd4NFZiVFNRZmlXWTdTTQ?oc=5" target="_blank" rel="noopener noreferrer">輝達AI伺服器概念股回神！緯穎連2日重挫逾10%後反攻1600元 鴻海、廣達同步翻紅</a> <span class="news-meta">(FTNN新聞 · 12/03 10:01)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE80bm0xMm9FVU5uSGNaQ1Awc1BOUHB1eFNibjFBZk1DLWViUzFHZm81WERHUlFndWNLdTBrR1RoLXQ2dWFIMkxkcGN6THVBblJZNV9GQ3VOaGQ?oc=5" target="_blank" rel="noopener noreferrer">6669 緯穎- 【00992A】12/02 操作日報｜趁大跌砍伺服器，重壓半導體！ - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/02 17:02)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -962,20 +1098,22 @@
             <div class="stock-name">台光電</div>
             <div class="stock-code">2383.TW</div>
           </td>
-          <td class="price-up">
-            4,595.00<br>
+          <td class="price-limit-up">
+            4,595.00<span class="limit-up-badge">漲停</span><br>
             ▲ 415.00 (+9.93%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-up">站上5MA (4,099.0)</span><span class="ma-pill ma-up">站上20MA (3,790.0)</span><span class="ma-pill ma-down">跌破60MA (4,688.0)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-up">5MA上 (4,099.0)</span><span class="ma-pill ma-subtle-up">20MA上 (3,790.0)</span><span class="ma-pill ma-subtle-down">60MA下 (4,688.0)</span><span class="ma-pill ma-subtle-up">年線上 (3,975.3)</span></div>
           </td>
           <td>
-            <span class="badge badge-buy">偏多續抱</span>
-            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQQ2syd3JyYTdVcnN1ckM5b2l1QllZQS0zUmdoM3JHU1M2Tm9KRmdDdFd5WGNBQ2JuQVN4SGRkU3NmN19EdE9oRXZCand5SzUycTZtVi0xdVNZSWx4cExuMWdDTF9ZWHhOQWtXRWgtbXdYR1RlbnVXd0ptSFNtVHNtbk4teUhOMkwyMHlkUGlB?oc=5" target="_blank" rel="noopener noreferrer">【09:50 即時新聞】台光電(2383)亮燈漲停，AI高階CCL題材成盤中焦點</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:50)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE0yU3hiUXNORFhPMzExdTVhZU9EMThDdkE0ZmJFdWxoWlhkc3Z3RnB1QzJQVm02aU1RVWNwZ2pRNmo4ckZVQWJhLVVLUGZmZVhYdkdhNVdocEM?oc=5" target="_blank" rel="noopener noreferrer">2383 台光電- 今天來講一下CCL(銅箔基板)三雄 - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/03 17:33)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxORXFqUEFFVTY5LUlEYW95SmFmSENnVmU1WF9LZGExeDgzRy02Y181cU1OUlIwamRFb00yZ0JXeGJXeGdWai1NNWx5XzJ3THliSDEwNlRsOEZua3locTlwRjJnbkJEU3FWTzRpNUY4LW81MDJqSFBLbEJkZk1MUm1sOXlPOHpLVHl6?oc=5" target="_blank" rel="noopener noreferrer">焦點股：台光電(2383)高階CCL需求續強，股價彈升挑戰季線</a> <span class="news-meta">(富聯網 · 12/03 10:48)</span></li></ul>
-            </div>
+            <span class="badge badge-buy">漲停強勢</span>
+            <div class="advice-text">攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQQ2syd3JyYTdVcnN1ckM5b2l1QllZQS0zUmdoM3JHU1M2Tm9KRmdDdFd5WGNBQ2JuQVN4SGRkU3NmN19EdE9oRXZCand5SzUycTZtVi0xdVNZSWx4cExuMWdDTF9ZWHhOQWtXRWgtbXdYR1RlbnVXd0ptSFNtVHNtbk4teUhOMkwyMHlkUGlB?oc=5" target="_blank" rel="noopener noreferrer">【09:50 即時新聞】台光電(2383)亮燈漲停，AI高階CCL題材成盤中焦點</a> <span class="news-meta">(CMoney投資網誌 · 12/03 09:50)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE0yU3hiUXNORFhPMzExdTVhZU9EMThDdkE0ZmJFdWxoWlhkc3Z3RnB1QzJQVm02aU1RVWNwZ2pRNmo4ckZVQWJhLVVLUGZmZVhYdkdhNVdocEM?oc=5" target="_blank" rel="noopener noreferrer">2383 台光電- 今天來講一下CCL(銅箔基板)三雄 - 股市爆料同學會</a> <span class="news-meta">(CMoney · 12/03 17:33)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQTDhXcWlCWHRuU2xEWGpnYXJfWi12d3pUN0t4aHBKaXZuYUpFUzRsalpfenNuY1I0NDVLQWVCeVNKUXlpZFk1SVhEOGxDTThFNUhBZFFFRzdoQ016dHVtUGI0bDVHV1MxR0pyby1KZzBub3pHZjI5UFRyZDhObjA5c0xFM082S1Fz?oc=5" target="_blank" rel="noopener noreferrer">焦點股：台光電(2383)高階CCL需求續強，股價彈升挑戰季線</a> <span class="news-meta">(富聯網 · 12/03 10:48)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
@@ -990,15 +1128,17 @@
             ▼ 20.00 (-2.74%)
           </td>
           <td>
-            <div class="sc-ma-row"><span class="ma-pill ma-down">跌破5MA (731.8)</span><span class="ma-pill ma-down">跌破20MA (723.2)</span><span class="ma-pill ma-down">跌破60MA (741.5)</span></div>
+            <div class="sc-ma-row"><span class="ma-pill ma-subtle-down">5MA下 (731.8)</span><span class="ma-pill ma-cross-down">⚡剛跌破20MA (723.2)</span><span class="ma-pill ma-subtle-down">60MA下 (741.5)</span><span class="ma-pill ma-subtle-up">年線上 (617.5)</span></div>
           </td>
           <td>
             <span class="badge badge-trim">警戒減碼</span>
-            <div class="advice-text">短線跌幅較重或失守月線，隔日開盤若反彈無力，建議評估減碼控管波動。</div>
-            <div class="sc-news-wrap">
-              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQSXdkdzFPRjAwcDdGRzk2VXNiNmU1LXp1dURsblg5VHhpYkhzZGZsUi1XU3lyU3BWdDhQbXJjWXlQSk5VOTRKTFVYTzB5TmFZVWxOaWtEbTI3UV9kcXVTY0xwQlJ4ZnUzak5zOTNUWEZlQjB5RzlrNTFucEpkR1ZkamhHZElhT0JvVGVaYlRn?oc=5" target="_blank" rel="noopener noreferrer">【11:49 即時新聞】瑞昱(2379)盤中續強，網通與邊緣AI題材受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 11:49)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE9iSDdkZWd1bjdXNGZRdmZOUWhiUm1peTh2S1NGR2UwSVpQTDZwYmhTODZWc0tnclBvTWE0Z0hPQVZDSml6THRNUFJmMktHM25Nd1pKZ09B?oc=5" target="_blank" rel="noopener noreferrer">瑞昱(2379)前三季營收年增15.85%、連兩季創新高！PC出貨衰退，網通規格升級怎麼接棒？</a> <span class="news-meta">(優分析 UAnalyze · 11/20 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBpdFlubUpYX1lqTzQ1Q1pfckZTaG9oNk9LcUxzY0JYaTRhNklNc0w0LXBsREVmNkh6WEJhaHdhaWZkSVRxN3U0OVByV0RIQjRtT0g4ZG1lX0ZpQUdXc1dwTEowQlM?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 瑞昱(2379)8月營收124.59億元年增率高達28.08％</a> <span class="news-meta">(TradingView · 09/06 15:00)</span></li></ul>
-            </div>
+            <div class="advice-text">短線跌幅較重或出現跌破均線訊號，隔日開盤若反彈無力，建議評估減碼控管波動。</div>
+            <details class="news-details">
+              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <div class="news-content">
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQSXdkdzFPRjAwcDdGRzk2VXNiNmU1LXp1dURsblg5VHhpYkhzZGZsUi1XU3lyU3BWdDhQbXJjWXlQSk5VOTRKTFVYTzB5TmFZVWxOaWtEbTI3UV9kcXVTY0xwQlJ4ZnUzak5zOTNUWEZlQjB5RzlrNTFucEpkR1ZkamhHZElhT0JvVGVaYlRn?oc=5" target="_blank" rel="noopener noreferrer">【11:49 即時新聞】瑞昱(2379)盤中續強，網通與邊緣AI題材受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 11:49)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE9iSDdkZWd1bjdXNGZRdmZOUWhiUm1peTh2S1NGR2UwSVpQTDZwYmhTODZWc0tnclBvTWE0Z0hPQVZDSml6THRNUFJmMktHM25Nd1pKZ09B?oc=5" target="_blank" rel="noopener noreferrer">瑞昱(2379)前三季營收年增15.85%、連兩季創新高！PC出貨衰退，網通規格升級怎麼接棒？</a> <span class="news-meta">(優分析 UAnalyze · 11/20 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBpdFlubUpYX1lqTzQ1Q1pfckZTaG9oNk9LcUxzY0JYaTRhNklNc0w0LXBsREVmNkh6WEJhaHdhaWZkSVRxN3U0OVByV0RIQjRtT0g4ZG1lX0ZpQUdXc1dwTEowQlM?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 瑞昱(2379)8月營收124.59億元年增率高達28.08％</a> <span class="news-meta">(TradingView · 09/06 15:00)</span></li></ul>
+              </div>
+            </details>
           </td>
         </tr>
         
