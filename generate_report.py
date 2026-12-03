@@ -1,30 +1,37 @@
 from datetime import datetime, date
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 import pandas as pd
 import yfinance as yf
 
 TZ_TW = ZoneInfo("Asia/Taipei")
+NEWS_CACHE_FILE = "news_cache.json"
 
 # 依投資比重由高至低排列（1～14 名）
 PORTFOLIO = [
-    {"rank": 1, "name": "聯亞", "ticker": "3081.TWO", "note": "矽光需求強勁、大幅擴產；觀察 2027 產能進度與折舊對高毛利影響。"},
-    {"rank": 2, "name": "瑞祺電通", "ticker": "6416.TW", "note": "法說釋出 BB 值 1.36 與 5 年長約利多；留意零組件漲價轉嫁進度。"},
-    {"rank": 3, "name": "雍智科技", "ticker": "6683.TWO", "note": "前三季獲利提前創年度新高，短線震盪放大，嚴守月線與獲利紀律。"},
-    {"rank": 4, "name": "台積電", "ticker": "2330.TW", "note": "營收創高、12/10 除息 7 元（12/9 最後買進日），均線多頭穩健。"},
-    {"rank": 5, "name": "安碁資訊", "ticker": "6690.TWO", "note": "Q4 資安專案驗收傳統旺季，年底營收認列動能明確。"},
-    {"rank": 6, "name": "旺矽", "ticker": "6223.TWO", "note": "明年營收與毛利展望強勁，但外資目標價分歧，留意整數關卡支撐。"},
-    {"rank": 7, "name": "台達電", "ticker": "2308.TW", "note": "Q4 營收與 EPS 拚今年高峰，聚焦高功率電源、液冷與 800V HVDC。"},
-    {"rank": 8, "name": "宏觀", "ticker": "6568.TWO", "note": "光通訊與車用 ASIC 穩健，股價處於近五年評價區間上緣整理。"},
-    {"rank": 9, "name": "久元", "ticker": "6261.TWO", "note": "今明兩年資本支出逾 10 億元擴產，留意高支出對股利配發率影響。"},
-    {"rank": 10, "name": "緯創", "ticker": "3231.TW", "note": "AI 伺服器組裝主力，近期籌碼觀望，觀察季線防守與法人動向。"},
-    {"rank": 11, "name": "力旺", "ticker": "3529.TWO", "note": "加速多廠 2 奈米與安全 IP 驗證，技術面觀察 2,100 元底部支撐。"},
-    {"rank": 12, "name": "緯穎", "ticker": "6669.TW", "note": "高波動伺服器標的，出現長黑或失守月線時須嚴控減碼風險。"},
-    {"rank": 13, "name": "台光電", "ticker": "2383.TW", "note": "高階 CCL 與次世代網通材料業績能見度高，沿短期均線偏多追蹤。"},
-    {"rank": 14, "name": "瑞昱", "ticker": "2379.TW", "note": "網通晶片年底庫存調整期，觀察 720～730 元區間築底與轉強訊號。"},
+    {"rank": 1, "name": "聯亞", "ticker": "3081.TWO", "query": "聯亞 3081 法說 OR 矽光 OR 營收", "note": "矽光擴產題材，觀察 2027 產能進度與折舊對高毛利影響。"},
+    {"rank": 2, "name": "瑞祺電通", "ticker": "6416.TW", "query": "瑞祺電通 6416 法說 OR 資安 OR 訂單", "note": "法說釋出 BB 值與長約利多，留意零組件漲價轉嫁進度。"},
+    {"rank": 3, "name": "雍智科技", "ticker": "6683.TWO", "query": "雍智科技 6683 法說 OR 測試 OR 營收", "note": "獲利創高後短線震盪放大，嚴守月線支撐與獲利紀律。"},
+    {"rank": 4, "name": "台積電", "ticker": "2330.TW", "query": "台積電 2330 法說 OR 除息 OR 營收", "note": "基本面與權值核心，留意除息時程與均線多頭排列。"},
+    {"rank": 5, "name": "安碁資訊", "ticker": "6690.TWO", "query": "安碁資訊 6690 法說 OR 資安 OR 營收", "note": "Q4 資安專案驗收旺季，觀察年底營收認列動能。"},
+    {"rank": 6, "name": "旺矽", "ticker": "6223.TWO", "query": "旺矽 6223 法說 OR 探針卡 OR 營收", "note": "明年成長預期強勁但高價股震盪大，留意整數關卡與月線。"},
+    {"rank": 7, "name": "台達電", "ticker": "2308.TW", "query": "台達電 2308 法說 OR AI 電源 OR 液冷", "note": "AI 電源與散熱中線偏多，觀察 Q4 旺季與關卡支撐。"},
+    {"rank": 8, "name": "宏觀", "ticker": "6568.TWO", "query": "宏觀 6568 法說 OR 光通訊 OR 營收", "note": "光通訊與車用 ASIC 穩健，處於區間震盪整理格局。"},
+    {"rank": 9, "name": "久元", "ticker": "6261.TWO", "note": "半導體設備擴產中，留意資本支出對股利配發率影響。", "query": "久元 6261 法說 OR 設備 OR 營收"},
+    {"rank": 10, "name": "緯創", "ticker": "3231.TW", "query": "緯創 3231 法說 OR AI 伺服器 OR 營收", "note": "AI 伺服器組裝主力，觀察季線防守與法人籌碼流向。"},
+    {"rank": 11, "name": "力旺", "ticker": "3529.TWO", "query": "力旺 3529 法說 OR 2奈米 OR 營收", "note": "先進製程與矽智財驗證推進，觀察波段底部支撐與量能。"},
+    {"rank": 12, "name": "緯穎", "ticker": "6669.TW", "query": "緯穎 6669 法說 OR 伺服器 OR 營收", "note": "高波動伺服器標的，留意長黑或失守月線時的減碼風險。"},
+    {"rank": 13, "name": "台光電", "ticker": "2383.TW", "query": "台光電 2383 法說 OR CCL OR 營收", "note": "高階 CCL 與次世代網通材料焦點，沿短期均線偏多追蹤。"},
+    {"rank": 14, "name": "瑞昱", "ticker": "2379.TW", "query": "瑞昱 2379 法說 OR 網通 OR 營收", "note": "網通晶片年底庫存調整期，觀察區間築底與轉強訊號。"},
 ]
 
 # 國際重大總經大事行事曆（已換算為台灣時間 CST）
-# 每月初或需要時可在此更新當月/次月重要經濟數據公布時程
 MACRO_EVENTS = [
     {
         "date": "2026-12-04",
@@ -54,18 +61,101 @@ MACRO_EVENTS = [
         "impact": "中高",
         "note": "聯準會最重視的核心通膨指標，影響明年初利率政策預期。",
     },
-    {
-        "date": "2027-01-08",
-        "time_tw": "21:30 CST（美東 08:30 EST）",
-        "title": "美國 12 月非農就業報告（NFP）",
-        "impact": "高",
-        "note": "2027 年首份關鍵美國就業數據，決定開年第一季科技股與權值股資金動能。",
-    },
 ]
 
 
+def load_news_cache() -> dict:
+    if os.path.exists(NEWS_CACHE_FILE):
+        try:
+            with open(NEWS_CACHE_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    return data
+        except Exception:
+            pass
+    return {}
+
+
+def save_news_cache(cache: dict) -> None:
+    with open(NEWS_CACHE_FILE, "w", encoding="utf-8") as f:
+        json.dump(cache, f, ensure_ascii=False, indent=2)
+
+
+def clean_title(raw_title: str) -> str:
+    """移除 Google News 標題尾端常見的媒體來源後綴"""
+    title = re.sub(r"\s*-\s*[^-]+$", "", (raw_title or "").strip())
+    return title.strip()
+
+
+def fetch_google_news_rss(query: str, max_items: int = 3) -> list[dict]:
+    """透過 Google News RSS 抓取最新新聞與法說會相關標題"""
+    encoded_q = urllib.parse.quote(query)
+    url = f"https://news.google.com/rss/search?q={encoded_q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; PortfolioBot/1.0)",
+            "Accept-Language": "zh-TW,zh;q=0.9",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        xml_bytes = resp.read()
+
+    root = ET.fromstring(xml_bytes)
+    items = []
+    for item in root.findall(".//item"):
+        title_el = item.find("title")
+        link_el = item.find("link")
+        pub_el = item.find("pubDate")
+        source_el = item.find("source")
+
+        title = clean_title(title_el.text if title_el is not None and title_el.text else "")
+        link = (link_el.text or "").strip() if link_el is not None else ""
+        source = (source_el.text or "").strip() if source_el is not None else ""
+        pub_raw = (pub_el.text or "").strip() if pub_el is not None else ""
+
+        pub_short = pub_raw
+        if pub_raw:
+            try:
+                from email.utils import parsedate_to_datetime
+                dt_tw = parsedate_to_datetime(pub_raw).astimezone(TZ_TW)
+                pub_short = dt_tw.strftime("%m/%d %H:%M")
+            except Exception:
+                pub_short = pub_raw[:16]
+
+        if title:
+            items.append({
+                "title": title,
+                "link": link,
+                "source": source,
+                "pub_date": pub_short,
+            })
+        if len(items) >= max_items:
+            break
+
+    return items
+
+
+def get_stock_news(item: dict, cache: dict, now_str: str) -> list[dict]:
+    """抓取個股最新新聞；若當次網路失敗則回退使用快取"""
+    ticker = item["ticker"]
+    query = item.get("query") or f"{item['name']} 法說 OR 營收"
+    try:
+        fresh = fetch_google_news_rss(query=query, max_items=3)
+        if fresh:
+            cache[ticker] = {
+                "updated_at": now_str,
+                "items": fresh,
+            }
+            return fresh
+    except Exception as exc:
+        print(f"[WARN] 抓取 {item['name']} ({ticker}) 新聞失敗：{exc}")
+
+    cached_entry = cache.get(ticker, {})
+    return cached_entry.get("items", [])
+
+
 def get_upcoming_macro_events(today_tw: date, days_ahead: int = 14) -> list[dict]:
-    """篩選今天起算未來 days_ahead 天內的重大總經事件，並計算倒數天數"""
     upcoming = []
     for ev in MACRO_EVENTS:
         ev_date = date.fromisoformat(ev["date"])
@@ -96,7 +186,6 @@ def get_upcoming_macro_events(today_tw: date, days_ahead: int = 14) -> list[dict
 
 
 def fetch_stock_metrics(ticker: str) -> dict:
-    """抓取近 5 個月日線並計算 5MA / 20MA / 60MA 與當日漲跌"""
     df = yf.download(ticker, period="5mo", interval="1d", auto_adjust=True, progress=False)
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
@@ -124,7 +213,6 @@ def fetch_stock_metrics(ticker: str) -> dict:
             status = "站上" if above else "跌破"
             ma_pills.append(f'<span class="ma-pill {cls}">{status}{label} ({ma_val:,.1f})</span>')
 
-    # 隔日操作建議判斷邏輯
     if change_pct <= -5.0 or (ma20 is not None and latest_price < ma20 and change_pct < -2.0):
         action_label = "警戒減碼"
         action_type = "trim"
@@ -159,6 +247,24 @@ def fetch_stock_metrics(ticker: str) -> dict:
 
 def fmt_price(val: float | None) -> str:
     return f"{val:,.2f}" if val is not None else "-"
+
+
+def build_news_list_html(news_items: list[dict], fallback_note: str) -> str:
+    if not news_items:
+        return f'<div class="news-empty">重點摘要：{fallback_note}</div>'
+
+    lis = []
+    for n in news_items:
+        meta_parts = [p for p in [n.get("source"), n.get("pub_date")] if p]
+        meta_str = f' <span class="news-meta">({" · ".join(meta_parts)})</span>' if meta_parts else ""
+        link = n.get("link") or ""
+        if link:
+            title_html = f'<a href="{link}" target="_blank" rel="noopener noreferrer">{n["title"]}</a>'
+        else:
+            title_html = n["title"]
+        lis.append(f'<li>{title_html}{meta_str}</li>')
+
+    return f'<ul class="news-list">{"".join(lis)}</ul>'
 
 
 def build_macro_html(events: list[dict]) -> str:
@@ -203,15 +309,12 @@ def build_macro_html(events: list[dict]) -> str:
 def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, latest_market_date: str) -> str:
     up_count = sum(1 for r in rows if r["change"] > 0)
     down_count = sum(1 for r in rows if r["change"] < 0)
-    flat_count = len(rows) - up_count - down_count
     alert_stocks = [r["name"] for r in rows if r["action_type"] == "trim"]
     alert_text = "、".join(alert_stocks) if alert_stocks else "無高風險警戒個股"
 
     macro_html = build_macro_html(macro_events)
 
-    # 手機版卡片清單 HTML
     mobile_cards_html = []
-    # 桌面版表格列 HTML
     desktop_rows_html = []
 
     for r in rows:
@@ -220,8 +323,8 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
         arrow = "▲" if is_up else ("▼" if is_down else "▬")
         price_cls = "price-up" if is_up else ("price-down" if is_down else "price-flat")
         top_cls = "rank top" if r["rank"] <= 5 else "rank"
+        news_html = build_news_list_html(r.get("news", []), r.get("note", ""))
 
-        # 1. 手機專屬單手閱讀卡片
         mobile_cards_html.append(f"""
         <article class="stock-card" data-filter="{r['action_type']}">
           <div class="sc-header">
@@ -245,12 +348,14 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
           <div class="sc-action-box">
             <span class="badge {r['badge_class']}">{r['action_label']}</span>
             <p class="sc-advice">{r['advice']}</p>
-            <p class="sc-note">💡 {r['note']}</p>
+            <div class="sc-news-wrap">
+              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
+              {news_html}
+            </div>
           </div>
         </article>
         """)
 
-        # 2. 電腦寬螢幕表格列
         desktop_rows_html.append(f"""
         <tr data-filter="{r['action_type']}">
           <td><span class="{top_cls}">{r['rank']}</span></td>
@@ -268,7 +373,10 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
           <td>
             <span class="badge {r['badge_class']}">{r['action_label']}</span>
             <div class="advice-text">{r['advice']}</div>
-            <div class="note-text">💡 {r['note']}</div>
+            <div class="sc-news-wrap">
+              <div class="sc-news-label">📰 最新新聞 / 法說動態</div>
+              {news_html}
+            </div>
           </td>
         </tr>
         """)
@@ -280,16 +388,16 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>每日持股均線與總經提醒（{latest_market_date}）</title>
+<title>每日持股均線、新聞與總經提醒（{latest_market_date}）</title>
 <style>
   :root {{
     --bg: #f1f5f9;
     --card: #ffffff;
     --primary: #0f172a;
     --accent: #2563eb;
-    --up: #dc2626;      /* 台股紅漲 */
+    --up: #dc2626;
     --up-bg: #fef2f2;
-    --down: #16a34a;    /* 台股綠跌 */
+    --down: #16a34a;
     --down-bg: #f0fdf4;
     --warn: #d97706;
     --warn-bg: #fffbeb;
@@ -306,9 +414,8 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
     padding: 14px 12px 36px;
     font-size: 15px;
   }}
-  .container {{ max-width: 1160px; margin: 0 auto; }}
+  .container {{ max-width: 1180px; margin: 0 auto; }}
 
-  /* 頂部標頭 */
   header {{
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #fff;
@@ -320,7 +427,6 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
   header h1 {{ font-size: 1.28rem; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.3px; }}
   header .meta {{ font-size: 0.82rem; color: #dbeafe; display: flex; flex-wrap: wrap; gap: 6px 14px; }}
 
-  /* 摘要數據列（手機 2 欄並排、電腦 3 欄） */
   .summary-grid {{
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -338,7 +444,6 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
   .stat-card .k {{ font-size: 0.78rem; color: var(--muted); font-weight: 600; }}
   .stat-card .v {{ font-size: 1.15rem; font-weight: 700; color: var(--primary); margin-top: 3px; }}
 
-  /* 國際重大總經提醒區塊 */
   .macro-section {{
     background: #fffbeb;
     border: 1px solid #fcd34d;
@@ -357,74 +462,31 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
   .macro-section.calm .macro-title {{ color: var(--primary); }}
   .macro-sub {{ display: block; font-size: 0.8rem; color: #78350f; margin-top: 2px; }}
   .macro-section.calm .macro-sub {{ color: var(--muted); }}
-  .macro-grid {{
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }}
-  .macro-card {{
-    background: #ffffff;
-    border: 1px solid #fde68a;
-    border-radius: 10px;
-    padding: 12px;
-  }}
-  .macro-card.urgent {{
-    border-color: #fca5a5;
-    background: #fef2f2;
-  }}
-  .macro-card-top {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-  }}
-  .macro-countdown {{
-    background: #d97706;
-    color: #fff;
-    font-size: 0.76rem;
-    font-weight: 700;
-    padding: 2px 9px;
-    border-radius: 999px;
-  }}
+  .macro-grid {{ display: grid; grid-template-columns: 1fr; gap: 10px; }}
+  .macro-card {{ background: #ffffff; border: 1px solid #fde68a; border-radius: 10px; padding: 12px; }}
+  .macro-card.urgent {{ border-color: #fca5a5; background: #fef2f2; }}
+  .macro-card-top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }}
+  .macro-countdown {{ background: #d97706; color: #fff; font-size: 0.76rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }}
   .macro-card.urgent .macro-countdown {{ background: #dc2626; }}
   .macro-impact {{ font-size: 0.76rem; font-weight: 700; color: #b91c1c; }}
   .macro-name {{ font-weight: 700; font-size: 0.96rem; color: var(--primary); margin-bottom: 3px; }}
   .macro-time {{ font-size: 0.8rem; color: #475569; font-weight: 600; margin-bottom: 5px; }}
   .macro-note {{ font-size: 0.83rem; color: #334155; }}
 
-  /* 快速篩選列（適合手機大拇指點擊） */
   .filter-bar {{
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    margin-bottom: 12px;
-    scrollbar-width: none;
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none;
   }}
   .filter-bar::-webkit-scrollbar {{ display: none; }}
   .filter-btn {{
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    padding: 7px 14px;
-    border-radius: 999px;
-    font-size: 0.84rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; white-space: nowrap; cursor: pointer;
   }}
-  .filter-btn.active {{
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-  }}
+  .filter-btn.active {{ background: var(--primary); color: #fff; border-color: var(--primary); }}
 
-  /* 通用元件：排名、漲跌色、均線膠囊、建議標籤 */
   .rank {{
     display: inline-flex; align-items: center; justify-content: center;
     width: 26px; height: 26px; border-radius: 50%;
-    background: #e2e8f0; color: var(--primary);
-    font-weight: 700; font-size: 0.82rem; flex-shrink: 0;
+    background: #e2e8f0; color: var(--primary); font-weight: 700; font-size: 0.82rem; flex-shrink: 0;
   }}
   .rank.top {{ background: #1d4ed8; color: #fff; }}
   .price-up {{ color: var(--up); font-weight: 700; }}
@@ -433,8 +495,7 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
 
   .sc-ma-row {{ display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }}
   .ma-pill {{
-    font-size: 0.76rem; font-weight: 600;
-    padding: 3px 8px; border-radius: 6px;
+    font-size: 0.76rem; font-weight: 600; padding: 3px 8px; border-radius: 6px;
     background: #f1f5f9; color: #475569;
   }}
   .ma-pill.ma-up {{ background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }}
@@ -448,40 +509,38 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
   .badge-trim {{ background: var(--down-bg); color: var(--down); border: 1px solid #bbf7d0; }}
   .badge-watch {{ background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }}
 
-  /* 手機版卡片清單（預設顯示） */
+  .sc-news-wrap {{
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1;
+  }}
+  .sc-news-label {{
+    font-size: 0.78rem; font-weight: 700; color: #334155; margin-bottom: 4px;
+  }}
+  .news-list {{
+    padding-left: 18px; font-size: 0.83rem; color: #1e293b;
+  }}
+  .news-list li {{ margin-bottom: 4px; }}
+  .news-list a {{ color: #1d4ed8; text-decoration: none; font-weight: 600; }}
+  .news-list a:hover {{ text-decoration: underline; }}
+  .news-meta {{ font-size: 0.75rem; color: var(--muted); font-weight: 400; }}
+  .news-empty {{ font-size: 0.82rem; color: var(--muted); }}
+
   .mobile-list {{ display: flex; flex-direction: column; gap: 12px; }}
   .stock-card {{
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 15px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
   }}
-  .sc-header {{
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }}
+  .sc-header {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
   .sc-title-group {{ display: flex; align-items: center; gap: 10px; }}
   .sc-name {{ display: block; font-size: 1.06rem; font-weight: 700; color: var(--primary); }}
   .sc-code {{ display: block; font-size: 0.78rem; color: var(--muted); }}
   .sc-price-group {{ text-align: right; }}
   .sc-price {{ font-size: 1.12rem; line-height: 1.2; }}
   .sc-chg {{ font-size: 0.82rem; margin-top: 2px; }}
-  .sc-action-box {{
-    background: #f8fafc;
-    border-radius: 10px;
-    padding: 10px 12px;
-    border: 1px solid #edf2f7;
-  }}
-  .sc-advice {{ font-size: 0.88rem; color: var(--text); margin-bottom: 5px; }}
-  .sc-note {{ font-size: 0.8rem; color: var(--muted); }}
+  .sc-action-box {{ background: #f8fafc; border-radius: 10px; padding: 10px 12px; border: 1px solid #edf2f7; }}
+  .sc-advice {{ font-size: 0.88rem; color: var(--text); margin-bottom: 4px; }}
 
-  /* 桌面版表格（手機隱藏，螢幕 >= 860px 顯示） */
   .desktop-table-wrap {{ display: none; }}
-
-  footer {{
-    margin-top: 20px; text-align: center;
-    font-size: 0.78rem; color: var(--muted); padding: 0 8px;
-  }}
+  footer {{ margin-top: 20px; text-align: center; font-size: 0.78rem; color: var(--muted); padding: 0 8px; }}
 
   @media (min-width: 860px) {{
     body {{ padding: 24px 20px; }}
@@ -492,11 +551,8 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
     .macro-grid {{ grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }}
     .mobile-list {{ display: none; }}
     .desktop-table-wrap {{
-      display: block;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow-x: auto;
+      display: block; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; overflow-x: auto;
     }}
     table {{ width: 100%; border-collapse: collapse; font-size: 0.92rem; }}
     th, td {{ padding: 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
@@ -506,14 +562,13 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
     .stock-code {{ font-size: 0.8rem; color: var(--muted); }}
     .sc-ma-row {{ margin: 0; }}
     .advice-text {{ font-size: 0.88rem; margin-bottom: 4px; }}
-    .note-text {{ font-size: 0.8rem; color: var(--muted); }}
   }}
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>📊 每日持股追蹤與隔日操作建議</h1>
+    <h1>📊 每日持股追蹤、新聞動態與隔日建議</h1>
     <div class="meta">
       <span>📅 交易日：{latest_market_date}</span>
       <span>🕒 更新：{generated_at}（CST）</span>
@@ -545,12 +600,10 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
     <button class="filter-btn" onclick="filterStocks('watch', this)">👀 區間觀察 ({sum(1 for r in rows if r['action_type']=='watch')})</button>
   </div>
 
-  <!-- 手機直向單手閱讀卡片區 -->
   <section class="mobile-list" id="mobileList">
     {''.join(mobile_cards_html)}
   </section>
 
-  <!-- 電腦寬螢幕表格區 -->
   <section class="desktop-table-wrap">
     <table>
       <thead>
@@ -558,8 +611,8 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
           <th style="width:60px;">比重</th>
           <th style="width:120px;">股名/代號</th>
           <th style="width:125px;">收盤/漲跌</th>
-          <th style="width:270px;">均線站上/跌破狀態</th>
-          <th>隔日操作建議與重點</th>
+          <th style="width:250px;">均線站上/跌破狀態</th>
+          <th>隔日操作建議、新聞與法說動態</th>
         </tr>
       </thead>
       <tbody id="desktopTableBody">
@@ -569,7 +622,7 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
   </section>
 
   <footer>
-    免責聲明：本頁面由自動化腳本抓取公開行情產出，僅供個人投資追蹤與研究參考，不構成任何買賣建議。
+    免責聲明：本頁面由自動化腳本抓取公開行情與新聞 RSS 產出，僅供個人投資追蹤與研究參考，不構成任何買賣建議。
   </footer>
 </div>
 
@@ -595,11 +648,16 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
 def main() -> None:
     now_tw = datetime.now(TZ_TW)
     generated_at = now_tw.strftime("%Y-%m-%d %H:%M:%S")
+    news_cache = load_news_cache()
 
     results = []
     for item in PORTFOLIO:
         metrics = fetch_stock_metrics(item["ticker"])
-        results.append({**item, **metrics})
+        news_items = get_stock_news(item, cache=news_cache, now_str=generated_at)
+        results.append({**item, **metrics, "news": news_items})
+        time.sleep(0.25)
+
+    save_news_cache(news_cache)
 
     latest_market_date = results[0]["trade_date"] if results else now_tw.strftime("%Y-%m-%d")
     upcoming_events = get_upcoming_macro_events(now_tw.date(), days_ahead=14)
@@ -613,7 +671,7 @@ def main() -> None:
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
 
-    print(f"Generated mobile-friendly index.html for market date {latest_market_date}")
+    print(f"Generated index.html with live news for market date {latest_market_date}")
 
 
 if __name__ == "__main__":
