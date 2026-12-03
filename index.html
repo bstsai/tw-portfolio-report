@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日持股均線與操作建議（2026-12-03）</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #ffffff; --primary: #0f172a; --accent: #2563eb;
+    --up: #dc2626; --up-bg: #fef2f2; --down: #16a34a; --down-bg: #f0fdf4;
+    --warn: #d97706; --warn-bg: #fffbeb; --border: #e2e8f0; --text: #334155; --muted: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); padding: 20px 14px; line-height: 1.55; }
+  .container { max-width: 1180px; margin: 0 auto; }
+  header { background: linear-gradient(135deg, #0f172a, #1d4ed8); color: #fff; padding: 24px 28px; border-radius: 12px; margin-bottom: 20px; }
+  header h1 { font-size: 1.5rem; margin-bottom: 6px; }
+  header .meta { font-size: 0.88rem; color: #dbeafe; display: flex; flex-wrap: wrap; gap: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .card .k { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+  .card .v { font-size: 1.35rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
+  .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 880px; font-size: 0.9rem; }
+  th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: #f8fafc; color: var(--primary); font-weight: 700; white-space: nowrap; }
+  tr:hover { background: #f8fafc; }
+  .rank { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: #e2e8f0; font-weight: 700; font-size: 0.8rem; }
+  .rank.top { background: #1d4ed8; color: #fff; }
+  .stock-name { font-weight: 700; color: var(--primary); font-size: 0.96rem; }
+  .stock-code { font-size: 0.78rem; color: var(--muted); }
+  .price-up { color: var(--up); font-weight: 700; white-space: nowrap; }
+  .price-down { color: var(--down); font-weight: 700; white-space: nowrap; }
+  .ma-badge { font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .ma-detail { font-size: 0.8rem; color: var(--muted); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; margin-bottom: 5px; }
+  .badge-buy { background: var(--up-bg); color: var(--up); border: 1px solid #fecaca; }
+  .badge-trim { background: var(--down-bg); color: var(--down); border: 1px solid #bbf7d0; }
+  .badge-watch { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+  .advice-text { font-size: 0.88rem; margin-bottom: 4px; }
+  .note-text { font-size: 0.8rem; color: var(--muted); }
+  footer { margin-top: 18px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>📊 每日持股均線追蹤與隔日操作建議</h1>
+    <div class="meta">
+      <span>最新交易日：2026-12-03</span>
+      <span>報告產生時間：2026-12-03 21:59:57（CST）</span>
+      <span>持股檔數：14 檔（依比重排序）</span>
+    </div>
+  </header>
+  <div class="cards">
+    <div class="card"><div class="k">持股漲跌分布</div><div class="v"><span style="color:var(--up)">13 漲</span> / <span style="color:var(--down)">1 跌</span></div></div>
+    <div class="card"><div class="k">隔日警戒減碼名單</div><div class="v" style="font-size:1.05rem;color:var(--warn)">瑞昱</div></div>
+    <div class="card"><div class="k">追蹤均線週期</div><div class="v">5MA / 20MA / 60MA</div></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:58px;">比重</th>
+          <th style="width:115px;">股名/代號</th>
+          <th style="width:115px;">收盤/漲跌</th>
+          <th style="width:230px;">均線站上/跌破狀態</th>
+          <th>隔日操作建議與重點</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td><span class="rank top">1</span></td>
+          <td>
+            <div class="stock-name">聯亞</div>
+            <div class="stock-code">3081.TWO</div>
+          </td>
+          <td class="price-up">
+            1,830.00<br>
+            ▲ 165.00 (+9.91%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 跌破60MA</div>
+            <div class="ma-detail">5MA: 1,620.00｜20MA: 1,718.25｜60MA: 2,358.33</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：矽光擴產題材，觀察 2027 產能進度與高毛利折舊影響。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank top">2</span></td>
+          <td>
+            <div class="stock-name">瑞祺電通</div>
+            <div class="stock-code">6416.TW</div>
+          </td>
+          <td class="price-up">
+            122.00<br>
+            ▲ 7.00 (+6.09%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 站上60MA</div>
+            <div class="ma-detail">5MA: 112.80｜20MA: 108.62｜60MA: 114.09</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：法說釋出 BB 值與長約利多，留意零組件成本轉嫁進度。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank top">3</span></td>
+          <td>
+            <div class="stock-name">雍智科技</div>
+            <div class="stock-code">6683.TWO</div>
+          </td>
+          <td class="price-up">
+            869.00<br>
+            ▲ 79.00 (+10.00%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 跌破60MA</div>
+            <div class="ma-detail">5MA: 792.80｜20MA: 808.40｜60MA: 1,169.45</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：獲利創高後短線震盪放大，嚴守月線支撐與獲利了結紀律。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank top">4</span></td>
+          <td>
+            <div class="stock-name">台積電</div>
+            <div class="stock-code">2330.TW</div>
+          </td>
+          <td class="price-up">
+            2,315.00<br>
+            ▲ 5.00 (+0.22%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 跌破60MA</div>
+            <div class="ma-detail">5MA: 2,273.00｜20MA: 2,216.00｜60MA: 2,364.33</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：基本面與權值核心，留意除息時程與均線多頭排列。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank top">5</span></td>
+          <td>
+            <div class="stock-name">安碁資訊</div>
+            <div class="stock-code">6690.TWO</div>
+          </td>
+          <td class="price-up">
+            255.00<br>
+            ▲ 23.00 (+9.91%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 站上60MA</div>
+            <div class="ma-detail">5MA: 222.70｜20MA: 202.25｜60MA: 187.48</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：Q4 資安專案驗收旺季，觀察年底營收認列動能。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank">6</span></td>
+          <td>
+            <div class="stock-name">旺矽</div>
+            <div class="stock-code">6223.TWO</div>
+          </td>
+          <td class="price-up">
+            5,060.00<br>
+            ▲ 460.00 (+10.00%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 站上60MA</div>
+            <div class="ma-detail">5MA: 4,532.00｜20MA: 4,188.50｜60MA: 4,901.75</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：明年成長預期強勁但高價股震盪大，留意整數關卡與月線。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank">7</span></td>
+          <td>
+            <div class="stock-name">台達電</div>
+            <div class="stock-code">2308.TW</div>
+          </td>
+          <td class="price-up">
+            1,235.00<br>
+            ▲ 110.00 (+9.78%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 跌破60MA</div>
+            <div class="ma-detail">5MA: 1,163.00｜20MA: 1,123.25｜60MA: 1,505.08</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：AI 電源與散熱中線偏多，觀察 Q4 旺季與關卡支撐。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank">8</span></td>
+          <td>
+            <div class="stock-name">宏觀</div>
+            <div class="stock-code">6568.TWO</div>
+          </td>
+          <td class="price-up">
+            108.50<br>
+            ▲ 1.50 (+1.40%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 跌破60MA</div>
+            <div class="ma-detail">5MA: 106.20｜20MA: 104.12｜60MA: 123.86</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：光通訊與車用 ASIC 穩健，處於區間震盪整理格局。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank">9</span></td>
+          <td>
+            <div class="stock-name">久元</div>
+            <div class="stock-code">6261.TWO</div>
+          </td>
+          <td class="price-up">
+            62.40<br>
+            ▲ 1.10 (+1.79%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 跌破60MA</div>
+            <div class="ma-detail">5MA: 61.36｜20MA: 61.62｜60MA: 71.54</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：半導體設備擴產中，留意資本支出對股利配發率影響。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank">10</span></td>
+          <td>
+            <div class="stock-name">緯創</div>
+            <div class="stock-code">3231.TW</div>
+          </td>
+          <td class="price-up">
+            167.00<br>
+            ▲ 2.00 (+1.21%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 跌破60MA</div>
+            <div class="ma-detail">5MA: 165.60｜20MA: 162.72｜60MA: 177.89</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：AI 伺服器組裝主力，觀察季線防守與法人籌碼流向。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank">11</span></td>
+          <td>
+            <div class="stock-name">力旺</div>
+            <div class="stock-code">3529.TWO</div>
+          </td>
+          <td class="price-up">
+            2,360.00<br>
+            ▲ 190.00 (+8.76%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 跌破60MA</div>
+            <div class="ma-detail">5MA: 2,140.00｜20MA: 2,084.75｜60MA: 2,538.00</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：先進製程與矽智財驗證推進，觀察波段底部支撐與量能。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank">12</span></td>
+          <td>
+            <div class="stock-name">緯穎</div>
+            <div class="stock-code">6669.TW</div>
+          </td>
+          <td class="price-up">
+            1,640.00<br>
+            ▲ 85.00 (+5.47%)
+          </td>
+          <td>
+            <div class="ma-badge">跌破5MA / 站上20MA / 跌破60MA</div>
+            <div class="ma-detail">5MA: 1,652.00｜20MA: 1,554.25｜60MA: 1,900.58</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：高波動伺服器標的，留意長黑或破月線時的減碼風險控管。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank">13</span></td>
+          <td>
+            <div class="stock-name">台光電</div>
+            <div class="stock-code">2383.TW</div>
+          </td>
+          <td class="price-up">
+            4,595.00<br>
+            ▲ 415.00 (+9.93%)
+          </td>
+          <td>
+            <div class="ma-badge">站上5MA / 站上20MA / 跌破60MA</div>
+            <div class="ma-detail">5MA: 4,099.00｜20MA: 3,790.00｜60MA: 4,688.00</div>
+          </td>
+          <td>
+            <span class="badge badge-buy">偏多續抱</span>
+            <div class="advice-text">站穩 20MA 且走勢抗跌，沿短期均線偏多續抱，留意追高乖離。</div>
+            <div class="note-text">基本面重點：高階 CCL 與網通材料焦點，沿短期均線偏多追蹤。</div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><span class="rank">14</span></td>
+          <td>
+            <div class="stock-name">瑞昱</div>
+            <div class="stock-code">2379.TW</div>
+          </td>
+          <td class="price-down">
+            709.00<br>
+            ▼ 20.00 (-2.74%)
+          </td>
+          <td>
+            <div class="ma-badge">跌破5MA / 跌破20MA / 跌破60MA</div>
+            <div class="ma-detail">5MA: 731.80｜20MA: 723.25｜60MA: 741.47</div>
+          </td>
+          <td>
+            <span class="badge badge-trim">警戒減碼</span>
+            <div class="advice-text">短線跌幅較大或失守月線，隔日開盤若反彈無力，建議評估減碼控管波動。</div>
+            <div class="note-text">基本面重點：網通晶片年底庫存調整期，觀察區間築底與轉強訊號。</div>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+  <footer>免責聲明：本頁面由自動化腳本抓取公開行情產出，僅供個人研究與持股追蹤參考，不構成投資建議。</footer>
+</div>
+</body>
+</html>
