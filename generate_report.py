@@ -152,6 +152,135 @@ def get_stock_news(item: dict, cache: dict, now_str: str) -> list[dict]:
     return cached_entry.get("items", [])
 
 
+def fetch_institutional_flows(trade_date_str: str) -> dict[str, dict]:
+    """
+    抓取指定交易日（若當日尚未公布或休市則自動往前嘗試最近 5 天）的上市/上櫃三大法人買賣超（張）
+    回傳：{股票代號(4碼): {"foreign": int, "trust": int, "dealer": int, "total": int, "date": str}}
+    """
+    base_dt = datetime.strptime(trade_date_str, "%Y-%m-%d").date()
+
+    for offset in range(6):
+        target_dt = date.fromordinal(base_dt.toordinal() - offset)
+        if target_dt.weekday() >= 5:
+            continue
+
+        ymd_twse = target_dt.strftime("%Y%m%d")
+        roc_year = target_dt.year - 1911
+        ymd_tpex = f"{roc_year}/{target_dt.strftime('%m/%d')}"
+        flows: dict[str, dict] = {}
+
+        # 1. 上市 TWSE T86
+        try:
+            twse_url = f"https://www.twse.com.tw/rwd/zh/fund/T86?date={ymd_twse}&selectType=ALLBUT0999&response=json"
+            req = urllib.request.Request(twse_url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            if data.get("stat") == "OK" and data.get("data"):
+                for row in data["data"]:
+                    code = str(row[0]).strip()
+                    if len(code) != 4:
+                        continue
+                    def parse_lots(val_str: str) -> int:
+                        s = str(val_str).replace(",", "").strip()
+                        return int(round(float(s) / 1000.0)) if s and s != "--" else 0
+                    f_net = parse_lots(row[4])   # 外陸資買賣超股數(不含外資自營商)
+                    t_net = parse_lots(row[10])  # 投信買賣超股數
+                    d_net = parse_lots(row[11])  # 自營商買賣超股數(合計)
+                    tot = parse_lots(row[-1])    # 三大法人買賣超股數
+                    flows[code] = {
+                        "foreign": f_net,
+                        "trust": t_net,
+                        "dealer": d_net,
+                        "total": tot,
+                        "date": target_dt.strftime("%Y-%m-%d"),
+                    }
+        except Exception as exc:
+            print(f"[WARN] TWSE T86 ({ymd_twse}) 抓取失敗：{exc}")
+
+        # 2. 上櫃 TPEx 三大法人買賣明細
+        try:
+            tpex_url = (
+                "https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php"
+                f"?l=zh-tw&o=json&se=EW&t=D&d={ymd_tpex}&s=0,asc"
+            )
+            req = urllib.request.Request(tpex_url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            tables = data.get("tables", [])
+            rows_tpex = tables[0].get("data", []) if tables else data.get("aaData", [])
+            for row in rows_tpex:
+                code = str(row[0]).strip()
+                if len(code) != 4:
+                    continue
+                def parse_lots_tpex(val_str: str) -> int:
+                    s = str(val_str).replace(",", "").strip()
+                    return int(round(float(s) / 1000.0)) if s and s != "--" else 0
+                # 櫃買欄位：row[4]外資及陸資(不含自營商)買賣超、row[13]投信買賣超、row[22]自營商合計買賣超、row[-1]三大法人合計
+                f_net = parse_lots_tpex(row[4]) if len(row) > 4 else 0
+                t_net = parse_lots_tpex(row[13]) if len(row) > 13 else 0
+                d_net = parse_lots_tpex(row[22]) if len(row) > 22 else 0
+                tot = parse_lots_tpex(row[-1]) if len(row) > 0 else (f_net + t_net + d_net)
+                flows[code] = {
+                    "foreign": f_net,
+                    "trust": t_net,
+                    "dealer": d_net,
+                    "total": tot,
+                    "date": target_dt.strftime("%Y-%m-%d"),
+                }
+        except Exception as exc:
+            print(f"[WARN] TPEx ({ymd_tpex}) 抓取失敗：{exc}")
+
+        if len(flows) > 100:
+            print(f"[INFO] 成功取得 {target_dt.strftime('%Y-%m-%d')} 三大法人買賣超共 {len(flows)} 檔")
+            return flows
+
+    return {}
+
+
+def format_inst_summary(flow: dict | None) -> tuple[str, str]:
+    """回傳 (法人 HTML 膠囊字串, 供隔日建議使用的文字描述)"""
+    if not flow:
+        return (
+            '<span class="inst-pill inst-na">法人籌碼：盤後更新中</span>',
+            "三大法人買賣超尚未更新，操作以均線與量價結構為主。",
+        )
+
+    f_net = flow["foreign"]
+    t_net = flow["trust"]
+    tot = flow["total"]
+
+    def chip_tag(label: str, val: int) -> str:
+        if val > 0:
+            return f'<span class="inst-pill inst-buy">{label} +{val:,}張</span>'
+        if val < 0:
+            return f'<span class="inst-pill inst-sell">{label} {val:,}張</span>'
+        return f'<span class="inst-pill inst-flat">{label} 0張</span>'
+
+    pills_html = (
+        chip_tag("外資", f_net)
+        + chip_tag("投信", t_net)
+        + chip_tag("三大法人", tot)
+    )
+
+    # 籌碼動向判讀句
+    if f_net > 0 and t_net > 0:
+        flow_comment = f"外資(+{f_net:,}張)與投信(+{t_net:,}張)同步買超，籌碼偏多支撐。"
+    elif f_net < 0 and t_net < 0:
+        flow_comment = f"外資({f_net:,}張)與投信({t_net:,}張)同步調節，留意上檔賣壓。"
+    elif t_net > 0 and f_net <= 0:
+        flow_comment = f"投信逆勢買超(+{t_net:,}張)護盤，但外資調節({f_net:,}張)，觀察土洋對作後方向。"
+    elif f_net > 0 and t_net <= 0:
+        flow_comment = f"外資偏多買超(+{f_net:,}張)，投信小幅調整({t_net:,}張)，籌碼相對穩定。"
+    elif tot > 0:
+        flow_comment = f"三大法人合計買超 +{tot:,} 張，短線籌碼偏正面。"
+    elif tot < 0:
+        flow_comment = f"三大法人合計賣超 {tot:,} 張，留意追高風險。"
+    else:
+        flow_comment = "三大法人進出持平，觀察隔日量能表態。"
+
+    return pills_html, flow_comment
+
+
 def get_upcoming_macro_events(today_tw: date, days_ahead: int = 14) -> list[dict]:
     upcoming = []
     for ev in MACRO_EVENTS:
@@ -182,15 +311,14 @@ def get_upcoming_macro_events(today_tw: date, days_ahead: int = 14) -> list[dict
     return upcoming
 
 
-def is_limit_up(latest_price: float, prev_price: float, change_pct: float) -> bool:
-    """台股一般漲停約 +10%（考量四捨五入與 tick 跳動，以 >= 9.6% 作為漲停判定門檻）"""
+def is_limit_up(prev_price: float, change_pct: float) -> bool:
     if prev_price <= 0:
         return False
     return change_pct >= 9.6
 
 
-def fetch_stock_metrics(ticker: str) -> dict:
-    """抓取近 1.5 年日線並計算 5MA / 20MA / 60MA / 240MA（年線）與當日交叉均線訊號"""
+def fetch_stock_metrics(ticker: str, inst_flow: dict | None) -> dict:
+    """抓取近 1.5 年日線並計算 5MA / 20MA / 60MA / 240MA、當日突破/跌破與整合法人動向的隔日建議"""
     df = yf.download(ticker, period="18mo", interval="1d", auto_adjust=True, progress=False)
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
@@ -204,18 +332,18 @@ def fetch_stock_metrics(ticker: str) -> dict:
     prev_price = float(close.iloc[-2])
     change = latest_price - prev_price
     change_pct = (change / prev_price) * 100 if prev_price else 0.0
-    limit_up = is_limit_up(latest_price, prev_price, change_pct)
+    limit_up = is_limit_up(prev_price, change_pct)
     trade_date = df.index[-1].strftime("%Y-%m-%d")
 
     ma_specs = [
         ("5MA", 5),
         ("20MA", 20),
         ("60MA", 60),
-        ("年線", 240),
+        ("240MA", 240),
     ]
 
     ma_pills = []
-    cross_events = []  # 記錄「當天剛站上或跌破」的均線
+    cross_events = []
 
     for label, win in ma_specs:
         if len(close) >= win:
@@ -236,7 +364,6 @@ def fetch_stock_metrics(ticker: str) -> dict:
                 pill_cls = "ma-pill ma-cross-down"
                 status_text = f"⚡剛跌破{label} ({curr_ma:,.1f})"
             else:
-                # 其他均線僅稍微標示
                 pill_cls = "ma-pill ma-subtle-up" if above_now else "ma-pill ma-subtle-down"
                 dir_word = "上" if above_now else "下"
                 status_text = f"{label}{dir_word} ({curr_ma:,.1f})"
@@ -249,27 +376,32 @@ def fetch_stock_metrics(ticker: str) -> dict:
     has_cross_down = any("跌破" in c for c in cross_events)
     has_cross_up = any("站上" in c for c in cross_events)
 
-    # 隔日操作建議判斷邏輯
+    inst_pills_html, flow_comment = format_inst_summary(inst_flow)
+    inst_total = inst_flow["total"] if inst_flow else 0
+
+    # 結合技術面 + 法人動向的隔日操作建議
     if limit_up:
         action_label = "漲停強勢"
         action_type = "buy"
         badge_class = "badge-buy"
-        advice = "攻上漲停顯示買盤強勁，隔日留意開盤追價風險與量能是否續航。"
+        tech_advice = "攻上漲停買盤強勁，隔日留意開盤鎖單與量能續航。"
     elif change_pct <= -5.0 or has_cross_down or (ma20 is not None and latest_price < ma20 and change_pct < -2.0):
         action_label = "警戒減碼"
         action_type = "trim"
         badge_class = "badge-trim"
-        advice = "短線跌幅較重或出現跌破均線訊號，隔日開盤若反彈無力，建議評估減碼控管波動。"
-    elif has_cross_up or (ma20 is not None and latest_price >= ma20 and change_pct >= 0):
+        tech_advice = "短線跌幅較重或失守關鍵均線，隔日反彈無力建議減碼控管風險。"
+    elif has_cross_up or (ma20 is not None and latest_price >= ma20 and (change_pct >= 0 or inst_total > 0)):
         action_label = "偏多續抱"
         action_type = "buy"
         badge_class = "badge-buy"
-        advice = "均線結構偏多或出現站上均線訊號，沿短期均線續抱並留意追高乖離。"
+        tech_advice = "站穩月線或出現突破訊號，沿短期均線偏多續抱、不盲目追高。"
     else:
         action_label = "區間觀察"
         action_type = "watch"
         badge_class = "badge-watch"
-        advice = "處於均線整理或震盪消化階段，觀察量縮止穩與關鍵支撐防守。"
+        tech_advice = "處於均線整理消化階段，觀察量縮止穩與關鍵支撐防守。"
+
+    combined_advice = f"{tech_advice} {flow_comment}"
 
     return {
         "trade_date": trade_date,
@@ -279,10 +411,11 @@ def fetch_stock_metrics(ticker: str) -> dict:
         "is_limit_up": limit_up,
         "cross_events": cross_events,
         "ma_pills_html": "".join(ma_pills),
+        "inst_pills_html": inst_pills_html,
         "action_label": action_label,
         "action_type": action_type,
         "badge_class": badge_class,
-        "advice": advice,
+        "advice": combined_advice,
     }
 
 
@@ -309,7 +442,6 @@ def build_news_list_html(news_items: list[dict], fallback_note: str) -> str:
 
 
 def build_macro_html(events: list[dict]) -> str:
-    """可收折的國際重大總經大事提醒區塊"""
     if not events:
         body_inner = '<div class="macro-empty">未來 14 天內無表列高衝擊事件</div>'
         badge_text = "0 筆提醒"
@@ -342,9 +474,12 @@ def build_macro_html(events: list[dict]) -> str:
       <summary class="macro-summary">
         <div class="summary-left">
           <span class="macro-title">🌐 國際重大總經大事提醒</span>
-          <span class="macro-sub">已換算台灣時間（CST），點此可展開或收合</span>
+          <span class="macro-sub">已換算台灣時間（CST），點擊展開 / 收合</span>
         </div>
-        <span class="summary-pill">{badge_text}</span>
+        <div class="summary-right">
+          <span class="summary-pill">{badge_text}</span>
+          <span class="chevron">▾</span>
+        </div>
       </summary>
       <div class="macro-body">
         {body_inner}
@@ -353,7 +488,13 @@ def build_macro_html(events: list[dict]) -> str:
     """
 
 
-def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, latest_market_date: str) -> str:
+def build_html(
+    rows: list[dict],
+    macro_events: list[dict],
+    generated_at: str,
+    latest_market_date: str,
+    inst_date: str,
+) -> str:
     up_count = sum(1 for r in rows if r["change"] > 0)
     down_count = sum(1 for r in rows if r["change"] < 0)
     limit_up_stocks = [r["name"] for r in rows if r["is_limit_up"]]
@@ -371,13 +512,13 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
         is_up = r["change"] > 0
         is_down = r["change"] < 0
         arrow = "▲" if is_up else ("▼" if is_down else "▬")
+        chg_cls = "price-up" if is_up else ("price-down" if is_down else "price-flat")
 
+        # 僅「漲停的股價數字本身」用紅底，漲跌幅維持清晰紅字
         if r["is_limit_up"]:
-            price_cls = "price-limit-up"
-            limit_tag = '<span class="limit-up-badge">漲停</span>'
+            price_num_html = f'<span class="limit-up-price">{fmt_price(r["price"])}</span>'
         else:
-            price_cls = "price-up" if is_up else ("price-down" if is_down else "price-flat")
-            limit_tag = ""
+            price_num_html = f'<span class="{chg_cls}">{fmt_price(r["price"])}</span>'
 
         top_cls = "rank top" if r["rank"] <= 5 else "rank"
         news_html = build_news_list_html(r.get("news", []), r.get("note", ""))
@@ -392,9 +533,9 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
                 <span class="sc-code">{r['ticker']}</span>
               </div>
             </div>
-            <div class="sc-price-group {price_cls}">
-              <div class="sc-price">{fmt_price(r['price'])}{limit_tag}</div>
-              <div class="sc-chg">{arrow} {abs(r['change']):.2f} ({r['change_pct']:+.2f}%)</div>
+            <div class="sc-price-group">
+              <div class="sc-price">{price_num_html}</div>
+              <div class="sc-chg {chg_cls}">{arrow} {abs(r['change']):.2f} ({r['change_pct']:+.2f}%)</div>
             </div>
           </div>
 
@@ -403,10 +544,16 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
           </div>
 
           <div class="sc-action-box">
-            <span class="badge {r['badge_class']}">{r['action_label']}</span>
+            <div class="action-head">
+              <span class="badge {r['badge_class']}">{r['action_label']}</span>
+              <div class="inst-row">{r['inst_pills_html']}</div>
+            </div>
             <p class="sc-advice">{r['advice']}</p>
             <details class="news-details">
-              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <summary class="news-summary">
+                <span>📰 個股新聞 / 法說動態</span>
+                <span class="chevron-sm">▾</span>
+              </summary>
               <div class="news-content">
                 {news_html}
               </div>
@@ -422,18 +569,24 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
             <div class="stock-name">{r['name']}</div>
             <div class="stock-code">{r['ticker']}</div>
           </td>
-          <td class="{price_cls}">
-            {fmt_price(r['price'])}{limit_tag}<br>
-            {arrow} {abs(r['change']):.2f} ({r['change_pct']:+.2f}%)
+          <td>
+            <div class="td-price">{price_num_html}</div>
+            <div class="td-chg {chg_cls}">{arrow} {abs(r['change']):.2f} ({r['change_pct']:+.2f}%)</div>
           </td>
           <td>
             <div class="sc-ma-row">{r['ma_pills_html']}</div>
           </td>
           <td>
-            <span class="badge {r['badge_class']}">{r['action_label']}</span>
+            <div class="action-head">
+              <span class="badge {r['badge_class']}">{r['action_label']}</span>
+              <div class="inst-row">{r['inst_pills_html']}</div>
+            </div>
             <div class="advice-text">{r['advice']}</div>
             <details class="news-details">
-              <summary class="news-summary">📰 個股新聞 / 法說動態（點此展開/收合）</summary>
+              <summary class="news-summary">
+                <span>📰 個股新聞 / 法說動態</span>
+                <span class="chevron-sm">▾</span>
+              </summary>
               <div class="news-content">
                 {news_html}
               </div>
@@ -449,7 +602,7 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>每日持股均線、新聞與總經提醒（{latest_market_date}）</title>
+<title>每日持股追蹤、法人籌碼與總經提醒（{latest_market_date}）</title>
 <style>
   :root {{
     --bg: #f1f5f9;
@@ -458,7 +611,6 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
     --accent: #2563eb;
     --up: #dc2626;
     --up-bg: #fef2f2;
-    --limit-up-bg: #dc2626;
     --down: #16a34a;
     --down-bg: #f0fdf4;
     --warn: #d97706;
@@ -473,7 +625,7 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
-    padding: 14px 12px 36px;
+    padding: 14px 12px 40px;
     font-size: 15px;
   }}
   .container {{ max-width: 1200px; margin: 0 auto; }}
@@ -482,12 +634,12 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #fff;
     padding: 20px 18px;
-    border-radius: 14px;
+    border-radius: 16px;
     margin-bottom: 14px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
   }}
-  header h1 {{ font-size: 1.28rem; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.3px; }}
-  header .meta {{ font-size: 0.82rem; color: #dbeafe; display: flex; flex-wrap: wrap; gap: 6px 14px; }}
+  header h1 {{ font-size: 1.26rem; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.3px; }}
+  header .meta {{ font-size: 0.81rem; color: #dbeafe; display: flex; flex-wrap: wrap; gap: 5px 14px; }}
 
   .summary-grid {{
     display: grid;
@@ -498,20 +650,20 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
   .stat-card {{
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 13px;
     padding: 12px 14px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
   }}
   .stat-card.full-mobile {{ grid-column: span 2; }}
-  .stat-card .k {{ font-size: 0.78rem; color: var(--muted); font-weight: 600; }}
-  .stat-card .v {{ font-size: 1.12rem; font-weight: 700; color: var(--primary); margin-top: 3px; }}
+  .stat-card .k {{ font-size: 0.77rem; color: var(--muted); font-weight: 600; }}
+  .stat-card .v {{ font-size: 1.08rem; font-weight: 700; color: var(--primary); margin-top: 3px; }}
 
   /* 可收折的國際總經區塊 */
   .macro-details {{
     background: #fffbeb;
     border: 1px solid #fcd34d;
     border-left: 5px solid #d97706;
-    border-radius: 12px;
+    border-radius: 13px;
     margin-bottom: 16px;
     overflow: hidden;
   }}
@@ -525,13 +677,16 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
     gap: 10px;
   }}
   .macro-summary::-webkit-details-marker {{ display: none; }}
+  .summary-right {{ display: flex; align-items: center; gap: 8px; }}
+  .chevron {{ font-size: 0.95rem; color: #92400e; transition: transform 0.2s ease; }}
+  details[open] > .macro-summary .chevron {{ transform: rotate(180deg); }}
   .macro-title {{ display: block; font-weight: 700; font-size: 1rem; color: #92400e; }}
   .macro-sub {{ display: block; font-size: 0.78rem; color: #78350f; margin-top: 2px; }}
   .summary-pill {{
     background: #fef3c7;
     color: #92400e;
     border: 1px solid #f59e0b;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 3px 9px;
     border-radius: 999px;
@@ -543,25 +698,26 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
   .macro-card {{ background: #ffffff; border: 1px solid #fde68a; border-radius: 10px; padding: 12px; }}
   .macro-card.urgent {{ border-color: #fca5a5; background: #fef2f2; }}
   .macro-card-top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }}
-  .macro-countdown {{ background: #d97706; color: #fff; font-size: 0.76rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }}
+  .macro-countdown {{ background: #d97706; color: #fff; font-size: 0.75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }}
   .macro-card.urgent .macro-countdown {{ background: #dc2626; }}
-  .macro-impact {{ font-size: 0.76rem; font-weight: 700; color: #b91c1c; }}
-  .macro-name {{ font-weight: 700; font-size: 0.96rem; color: var(--primary); margin-bottom: 3px; }}
-  .macro-time {{ font-size: 0.8rem; color: #475569; font-weight: 600; margin-bottom: 5px; }}
-  .macro-note {{ font-size: 0.83rem; color: #334155; }}
+  .macro-impact {{ font-size: 0.75rem; font-weight: 700; color: #b91c1c; }}
+  .macro-name {{ font-weight: 700; font-size: 0.95rem; color: var(--primary); margin-bottom: 3px; }}
+  .macro-time {{ font-size: 0.79rem; color: #475569; font-weight: 600; margin-bottom: 5px; }}
+  .macro-note {{ font-size: 0.82rem; color: #334155; }}
 
-  /* 篩選列 */
+  /* 快速篩選列 */
   .filter-bar {{
     display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none;
   }}
   .filter-bar::-webkit-scrollbar {{ display: none; }}
   .filter-btn {{
     border: 1px solid var(--border); background: var(--card); color: var(--text);
-    padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+    padding: 7px 14px; border-radius: 999px; font-size: 0.83rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+    transition: all 0.15s ease;
   }}
-  .filter-btn.active {{ background: var(--primary); color: #fff; border-color: var(--primary); }}
+  .filter-btn.active {{ background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 6px rgba(15,23,42,0.16); }}
 
-  /* 排名與漲跌樣式 */
+  /* 排名與股價樣式 */
   .rank {{
     display: inline-flex; align-items: center; justify-content: center;
     width: 26px; height: 26px; border-radius: 50%;
@@ -572,31 +728,21 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
   .price-down {{ color: var(--down); font-weight: 700; }}
   .price-flat {{ color: var(--muted); font-weight: 700; }}
 
-  /* 漲停紅底醒目樣式 */
-  .price-limit-up {{
-    background-color: var(--limit-up-bg);
-    color: #ffffff !important;
-    padding: 6px 8px;
-    border-radius: 8px;
-    font-weight: 800;
+  /* 僅漲停的股價數字用紅底 */
+  .limit-up-price {{
     display: inline-block;
-  }}
-  .limit-up-badge {{
-    display: inline-block;
-    margin-left: 5px;
-    padding: 1px 6px;
-    font-size: 0.72rem;
+    background-color: #dc2626;
+    color: #ffffff;
     font-weight: 800;
-    background: #ffffff;
-    color: var(--limit-up-bg);
-    border-radius: 4px;
-    vertical-align: middle;
+    padding: 2px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.2px;
   }}
 
-  /* 均線膠囊：當天剛站上/跌破特別醒目，其他均線稍微標示 */
-  .sc-ma-row {{ display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }}
+  /* 均線膠囊 */
+  .sc-ma-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }}
   .ma-pill {{
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     padding: 2px 7px;
     border-radius: 6px;
     line-height: 1.4;
@@ -616,30 +762,49 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
   .ma-cross-up {{
     background: #dc2626;
     color: #ffffff;
-    border: 2px solid #991b1b;
+    border: 1.5px solid #991b1b;
     font-weight: 800;
-    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28);
+    box-shadow: 0 2px 5px rgba(220, 38, 38, 0.25);
   }}
   .ma-cross-down {{
     background: #15803d;
     color: #ffffff;
-    border: 2px solid #14532d;
+    border: 1.5px solid #14532d;
     font-weight: 800;
-    box-shadow: 0 2px 6px rgba(21, 128, 61, 0.28);
+    box-shadow: 0 2px 5px rgba(21, 128, 61, 0.25);
   }}
   .ma-na {{
     background: #f1f5f9;
     color: var(--muted);
-    font-weight: 400;
   }}
 
+  /* 建議標籤與三大法人籌碼膠囊 */
+  .action-head {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }}
   .badge {{
-    display: inline-block; padding: 3px 9px; border-radius: 6px;
-    font-size: 0.78rem; font-weight: 700; margin-bottom: 6px;
+    display: inline-block; padding: 2px 9px; border-radius: 6px;
+    font-size: 0.77rem; font-weight: 700;
   }}
   .badge-buy {{ background: var(--up-bg); color: var(--up); border: 1px solid #fecaca; }}
   .badge-trim {{ background: var(--down-bg); color: var(--down); border: 1px solid #bbf7d0; }}
   .badge-watch {{ background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }}
+
+  .inst-row {{ display: flex; flex-wrap: wrap; gap: 4px; }}
+  .inst-pill {{
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 5px;
+  }}
+  .inst-buy {{ background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }}
+  .inst-sell {{ background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }}
+  .inst-flat {{ background: #f1f5f9; color: #475569; }}
+  .inst-na {{ background: #f1f5f9; color: var(--muted); font-weight: 500; }}
 
   /* 個股新聞可收折區塊 */
   .news-details {{
@@ -648,88 +813,94 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
     border-top: 1px dashed #cbd5e1;
   }}
   .news-summary {{
+    list-style: none;
     cursor: pointer;
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     font-weight: 700;
     color: #1e3a8a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     user-select: none;
   }}
-  .news-content {{
-    margin-top: 6px;
-  }}
-  .news-list {{
-    padding-left: 18px; font-size: 0.83rem; color: #1e293b;
-  }}
+  .news-summary::-webkit-details-marker {{ display: none; }}
+  .chevron-sm {{ font-size: 0.85rem; transition: transform 0.2s ease; }}
+  details[open] > .news-summary .chevron-sm {{ transform: rotate(180deg); }}
+  .news-content {{ margin-top: 6px; }}
+  .news-list {{ padding-left: 18px; font-size: 0.82rem; color: #1e293b; }}
   .news-list li {{ margin-bottom: 4px; }}
   .news-list a {{ color: #1d4ed8; text-decoration: none; font-weight: 600; }}
   .news-list a:hover {{ text-decoration: underline; }}
-  .news-meta {{ font-size: 0.75rem; color: var(--muted); font-weight: 400; }}
-  .news-empty {{ font-size: 0.82rem; color: var(--muted); }}
+  .news-meta {{ font-size: 0.74rem; color: var(--muted); font-weight: 400; }}
+  .news-empty {{ font-size: 0.81rem; color: var(--muted); }}
 
+  /* 手機版卡片清單 */
   .mobile-list {{ display: flex; flex-direction: column; gap: 12px; }}
   .stock-card {{
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 14px 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+    padding: 14px 15px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   }}
   .sc-header {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
   .sc-title-group {{ display: flex; align-items: center; gap: 10px; }}
   .sc-name {{ display: block; font-size: 1.06rem; font-weight: 700; color: var(--primary); }}
-  .sc-code {{ display: block; font-size: 0.78rem; color: var(--muted); }}
+  .sc-code {{ display: block; font-size: 0.77rem; color: var(--muted); }}
   .sc-price-group {{ text-align: right; }}
   .sc-price {{ font-size: 1.12rem; line-height: 1.25; }}
-  .sc-chg {{ font-size: 0.82rem; margin-top: 2px; }}
-  .sc-action-box {{ background: #f8fafc; border-radius: 10px; padding: 10px 12px; border: 1px solid #edf2f7; }}
-  .sc-advice {{ font-size: 0.88rem; color: var(--text); margin-bottom: 4px; }}
+  .sc-chg {{ font-size: 0.81rem; margin-top: 3px; }}
+  .sc-action-box {{ background: #f8fafc; border-radius: 11px; padding: 10px 12px; border: 1px solid #e2e8f0; }}
+  .sc-advice {{ font-size: 0.87rem; color: var(--text); }}
 
   .desktop-table-wrap {{ display: none; }}
-  footer {{ margin-top: 20px; text-align: center; font-size: 0.78rem; color: var(--muted); padding: 0 8px; }}
+  footer {{ margin-top: 22px; text-align: center; font-size: 0.77rem; color: var(--muted); padding: 0 8px; }}
 
   @media (min-width: 860px) {{
     body {{ padding: 24px 20px; }}
     header {{ padding: 26px 30px; }}
-    header h1 {{ font-size: 1.55rem; }}
+    header h1 {{ font-size: 1.52rem; }}
     .summary-grid {{ grid-template-columns: repeat(3, 1fr); gap: 14px; }}
     .stat-card.full-mobile {{ grid-column: auto; }}
     .macro-grid {{ grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }}
     .mobile-list {{ display: none; }}
     .desktop-table-wrap {{
       display: block; background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; overflow-x: auto;
+      border-radius: 14px; overflow-x: auto; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 0.92rem; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 0.91rem; }}
     th, td {{ padding: 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
     th {{ background: #f8fafc; color: var(--primary); font-weight: 700; white-space: nowrap; }}
     tr:hover {{ background: #f8fafc; }}
     .stock-name {{ font-weight: 700; font-size: 0.98rem; color: var(--primary); }}
-    .stock-code {{ font-size: 0.8rem; color: var(--muted); }}
+    .stock-code {{ font-size: 0.79rem; color: var(--muted); }}
+    .td-price {{ font-size: 1rem; }}
+    .td-chg {{ font-size: 0.82rem; margin-top: 3px; }}
     .sc-ma-row {{ margin: 0; }}
-    .advice-text {{ font-size: 0.88rem; margin-bottom: 4px; }}
+    .advice-text {{ font-size: 0.88rem; }}
   }}
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>📊 每日持股追蹤、新聞動態與隔日建議</h1>
+    <h1>📊 每日持股追蹤、法人籌碼與隔日建議</h1>
     <div class="meta">
-      <span>📅 交易日：{latest_market_date}</span>
+      <span>📅 行情日：{latest_market_date}</span>
+      <span>🏦 法人籌碼日：{inst_date}</span>
       <span>🕒 更新：{generated_at}（CST）</span>
-      <span>💼 持股：{len(rows)} 檔（依比重排序）</span>
     </div>
   </header>
 
   <div class="summary-grid">
     <div class="stat-card">
-      <div class="k">持股漲跌分布</div>
+      <div class="k">持股漲跌分布（共 {len(rows)} 檔）</div>
       <div class="v"><span style="color:var(--up)">{up_count} 漲</span> / <span style="color:var(--down)">{down_count} 跌</span></div>
     </div>
     <div class="stat-card">
       <div class="k">追蹤均線週期</div>
-      <div class="v">5MA / 20MA / 60MA / 年線</div>
+      <div class="v">5MA / 20MA / 60MA / 240MA</div>
     </div>
     <div class="stat-card full-mobile">
       <div class="k">重點提醒 / 警戒名單</div>
-      <div class="v" style="font-size:1rem;color:var(--warn)">{alert_text}</div>
+      <div class="v" style="font-size:0.98rem;color:var(--warn)">{alert_text}</div>
     </div>
   </div>
 
@@ -750,11 +921,11 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
     <table>
       <thead>
         <tr>
-          <th style="width:60px;">比重</th>
-          <th style="width:120px;">股名/代號</th>
-          <th style="width:135px;">收盤/漲跌</th>
-          <th style="width:270px;">均線狀態與當日突破/跌破</th>
-          <th>隔日操作建議、新聞與法說動態</th>
+          <th style="width:58px;">比重</th>
+          <th style="width:118px;">股名/代號</th>
+          <th style="width:130px;">收盤/漲跌</th>
+          <th style="width:265px;">均線狀態（5/20/60/240MA）</th>
+          <th>隔日操作建議、法人動向與新聞動態</th>
         </tr>
       </thead>
       <tbody id="desktopTableBody">
@@ -764,7 +935,7 @@ def build_html(rows: list[dict], macro_events: list[dict], generated_at: str, la
   </section>
 
   <footer>
-    免責聲明：本頁面由自動化腳本抓取公開行情與新聞 RSS 產出，僅供個人投資追蹤與研究參考，不構成任何買賣建議。
+    免責聲明：本頁面由自動化腳本抓取公開行情、證交所／櫃買中心法人籌碼與新聞 RSS 產出，僅供個人投資追蹤參考，不構成買賣建議。
   </footer>
 </div>
 
@@ -792,28 +963,39 @@ def main() -> None:
     generated_at = now_tw.strftime("%Y-%m-%d %H:%M:%S")
     news_cache = load_news_cache()
 
+    # 先抓取首檔取得最新交易日，再抓取對應交易日的上市/上櫃三大法人買賣超
+    first_df = yf.download(PORTFOLIO[0]["ticker"], period="5d", interval="1d", auto_adjust=True, progress=False)
+    if isinstance(first_df.columns, pd.MultiIndex):
+        first_df.columns = first_df.columns.get_level_values(0)
+    latest_market_date = first_df.dropna(subset=["Close"]).index[-1].strftime("%Y-%m-%d")
+
+    inst_flows = fetch_institutional_flows(latest_market_date)
+    inst_date = next(iter(inst_flows.values()))["date"] if inst_flows else "尚未更新"
+
     results = []
     for item in PORTFOLIO:
-        metrics = fetch_stock_metrics(item["ticker"])
+        stock_code = item["ticker"].split(".")[0]
+        flow = inst_flows.get(stock_code)
+        metrics = fetch_stock_metrics(item["ticker"], inst_flow=flow)
         news_items = get_stock_news(item, cache=news_cache, now_str=generated_at)
         results.append({**item, **metrics, "news": news_items})
-        time.sleep(0.25)
+        time.sleep(0.2)
 
     save_news_cache(news_cache)
 
-    latest_market_date = results[0]["trade_date"] if results else now_tw.strftime("%Y-%m-%d")
     upcoming_events = get_upcoming_macro_events(now_tw.date(), days_ahead=14)
     html = build_html(
         results,
         macro_events=upcoming_events,
         generated_at=generated_at,
         latest_market_date=latest_market_date,
+        inst_date=inst_date,
     )
 
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
 
-    print(f"Generated index.html for market date {latest_market_date}")
+    print(f"Generated index.html for market date {latest_market_date} (inst date: {inst_date})")
 
 
 if __name__ == "__main__":
