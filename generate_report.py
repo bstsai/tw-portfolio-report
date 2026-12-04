@@ -357,14 +357,14 @@ def fetch_stock_metrics(ticker: str, inst_flow: dict | None) -> dict:
 
             if crossed_up:
                 cross_events.append(f"剛站上{label}")
-                pill_cls = "ma-pill ma-cross-up"
+                pill_cls = "ma-pill ma-cross"
                 status_text = f"⚡剛站上{label} ({curr_ma:,.1f})"
             elif crossed_down:
                 cross_events.append(f"剛跌破{label}")
-                pill_cls = "ma-pill ma-cross-down"
+                pill_cls = "ma-pill ma-cross"
                 status_text = f"⚡剛跌破{label} ({curr_ma:,.1f})"
             else:
-                pill_cls = "ma-pill ma-subtle-up" if above_now else "ma-pill ma-subtle-down"
+                pill_cls = "ma-pill ma-neutral"
                 dir_word = "上" if above_now else "下"
                 status_text = f"{label}{dir_word} ({curr_ma:,.1f})"
 
@@ -467,14 +467,14 @@ def build_macro_html(events: list[dict]) -> str:
             """)
         body_inner = f'<div class="macro-grid">{"".join(cards)}</div>'
         badge_text = f"{len(events)} 筆（{urgent_cnt} 筆近期）" if urgent_cnt else f"{len(events)} 筆"
-        open_attr = " open"
+        open_attr = ""
 
     return f"""
     <details class="macro-details"{open_attr}>
       <summary class="macro-summary">
         <div class="summary-left">
           <span class="macro-title">🌐 國際重大總經大事提醒</span>
-          <span class="macro-sub">已換算台灣時間（CST），點擊展開 / 收合</span>
+          <span class="macro-sub">台灣時間（CST），點此展開/收合</span>
         </div>
         <div class="summary-right">
           <span class="summary-pill">{badge_text}</span>
@@ -633,13 +633,13 @@ def build_html(
   header {{
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #fff;
-    padding: 20px 18px;
-    border-radius: 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+    padding: 16px 16px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
   }}
-  header h1 {{ font-size: 1.26rem; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.3px; }}
-  header .meta {{ font-size: 0.81rem; color: #dbeafe; display: flex; flex-wrap: wrap; gap: 5px 14px; }}
+  header h1 {{ font-size: 1.12rem; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.2px; }}
+  header .meta {{ font-size: 0.76rem; color: #dbeafe; display: flex; flex-wrap: wrap; gap: 4px 12px; }}
 
   .summary-grid {{
     display: grid;
@@ -650,13 +650,13 @@ def build_html(
   .stat-card {{
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 12px 14px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
   }}
   .stat-card.full-mobile {{ grid-column: span 2; }}
-  .stat-card .k {{ font-size: 0.77rem; color: var(--muted); font-weight: 600; }}
-  .stat-card .v {{ font-size: 1.08rem; font-weight: 700; color: var(--primary); margin-top: 3px; }}
+  .stat-card .k {{ font-size: 0.74rem; color: var(--muted); font-weight: 600; }}
+  .stat-card .v {{ font-size: 0.96rem; font-weight: 700; color: var(--primary); margin-top: 2px; line-height: 1.35; }}
 
   /* 可收折的國際總經區塊 */
   .macro-details {{
@@ -739,43 +739,28 @@ def build_html(
     letter-spacing: 0.2px;
   }}
 
-  /* 均線膠囊 */
+  /* 均線膠囊：中性底色，無紅底綠底 */
   .sc-ma-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }}
   .ma-pill {{
     font-size: 0.74rem;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 6px;
     line-height: 1.4;
-  }}
-  .ma-subtle-up {{
-    background: #fff5f5;
-    color: #991b1b;
-    border: 1px solid #fee2e2;
+    background: #f8fafc;
+    color: #475569;
+    border: 1px solid #e2e8f0;
     font-weight: 500;
   }}
-  .ma-subtle-down {{
-    background: #f6fef9;
-    color: #166534;
-    border: 1px solid #dcfce7;
-    font-weight: 500;
-  }}
-  .ma-cross-up {{
-    background: #dc2626;
-    color: #ffffff;
-    border: 1.5px solid #991b1b;
-    font-weight: 800;
-    box-shadow: 0 2px 5px rgba(220, 38, 38, 0.25);
-  }}
-  .ma-cross-down {{
-    background: #15803d;
-    color: #ffffff;
-    border: 1.5px solid #14532d;
-    font-weight: 800;
-    box-shadow: 0 2px 5px rgba(21, 128, 61, 0.25);
+  .ma-cross {{
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1.5px solid #334155;
+    font-weight: 700;
   }}
   .ma-na {{
-    background: #f1f5f9;
-    color: var(--muted);
+    background: #f8fafc;
+    color: #94a3b8;
+    border: 1px dashed #e2e8f0;
   }}
 
   /* 建議標籤與三大法人籌碼膠囊 */
@@ -896,7 +881,7 @@ def build_html(
     </div>
     <div class="stat-card">
       <div class="k">追蹤均線週期</div>
-      <div class="v">5MA / 20MA / 60MA / 240MA</div>
+      <div class="v" style="font-size:0.86rem;">5/20/60/240MA</div>
     </div>
     <div class="stat-card full-mobile">
       <div class="k">重點提醒 / 警戒名單</div>
