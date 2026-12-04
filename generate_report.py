@@ -444,6 +444,108 @@ def get_upcoming_macro_events(today_tw: date, days_ahead: int = 14) -> list[dict
     return upcoming
 
 
+
+SVG_ICONS = {
+    "radar": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/><circle cx="12" cy="12" r="2"/></svg>',
+    "calendar": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    "revenue": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+    "globe": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    "layers": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    "news": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>',
+    "tech": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+    "flow": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>',
+    "fund": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg>',
+    "target": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+}
+
+def ico(name: str) -> str:
+    return SVG_ICONS.get(name, "")
+
+
+EVENT_KEYWORDS = [
+    ("法說會", "法說會"),
+    ("法說", "法說會"),
+    ("除息", "除息時程"),
+    ("除權", "除權時程"),
+    ("股東會", "股東會"),
+    ("董事會", "董事會"),
+    ("展覽", "產業展會"),
+    ("COMPUTEX", "COMPUTEX"),
+    ("SEMICON", "SEMICON"),
+    ("GTC", "GTC 活動"),
+    ("新廠", "擴產進度"),
+    ("擴產", "擴產動態"),
+    ("量產", "量產時程"),
+    ("掛牌", "掛牌／上市櫃"),
+]
+
+REVENUE_PATTERNS = [
+    r"(?:月增|MoM)\s*[+\-]?\d+(?:\.\d+)?%",
+    r"(?:年增|YoY)\s*[+\-]?\d+(?:\.\d+)?%",
+    r"(?:單月|月)?營收\s*(?:創下|改寫|衝上|達|為)?\s*\d+(?:,\d{3})*(?:\.\d+)?\s*(?:億元|百萬元|萬元)",
+    r"歷年(?:同期)?(?:新高|次高)",
+    r"單月(?:新高|次高)",
+    r"年減\s*\d+(?:\.\d+)?%",
+    r"月減\s*\d+(?:\.\d+)?%",
+]
+
+def extract_stock_catalysts(item: dict, news_items: list[dict]) -> dict:
+    titles = [n.get("title", "") for n in news_items if n.get("title")]
+    combined = " ｜ ".join(titles)
+
+    upcoming_events = []
+    for kw, label in EVENT_KEYWORDS:
+        for t in titles:
+            if kw in t:
+                short_t = t if len(t) <= 34 else t[:32] + "…"
+                upcoming_events.append(f"{label}：{short_t}")
+                break
+        if len(upcoming_events) >= 2:
+            break
+
+    if not upcoming_events:
+        fallback_ev_map = {
+            "聯亞": "追蹤焦點：矽光擴產與 2027 產能節奏",
+            "瑞祺電通": "追蹤焦點：法說長約與 BB 值驗證",
+            "雍智科技": "追蹤焦點：高階測試介面驗證進度",
+            "台積電": "追蹤焦點：先進製程／CoWoS 與除息節奏",
+            "台達電": "追蹤焦點：AI 電源與液冷出貨旺季",
+            "旺矽": "追蹤焦點：探針卡產能與高階測試需求",
+            "力旺": "追蹤焦點：先進製程矽智財授權進度",
+            "台光電": "追蹤焦點：高階 CCL 規格升級與交貨",
+            "宏觀": "追蹤焦點：光通訊與車用 ASIC 接單",
+            "久元": "追蹤焦點：挑揀設備擴產與股利政策",
+            "緯創": "追蹤焦點：AI 伺服器整機出貨與毛利",
+            "緯穎": "追蹤焦點：CSP 資料中心拉貨節奏",
+            "安碁資訊": "追蹤焦點：Q4 資安專案認列高峰",
+            "瑞昱": "追蹤焦點：網通庫存去化與新平台導入",
+            "穎崴": "追蹤焦點：AI／HPC 測試座拉貨動能",
+        }
+        upcoming_events.append(fallback_ev_map.get(item["name"], "追蹤焦點：法說與營運動態"))
+
+    rev_hits = []
+    for pat in REVENUE_PATTERNS:
+        m = re.search(pat, combined)
+        if m:
+            snippet = m.group(0).strip()
+            if snippet not in rev_hits:
+                rev_hits.append(snippet)
+        if len(rev_hits) >= 2:
+            break
+
+    if rev_hits:
+        revenue_status = "／".join(rev_hits)
+        revenue_tone = "pos" if any(k in revenue_status for k in ["增", "新高", "次高", "旺季", "高峰"]) and "年減" not in revenue_status and "月減" not in revenue_status else "neu"
+    else:
+        revenue_status = "最新月營收尚未揭露／待公告"
+        revenue_tone = "muted"
+
+    return {
+        "upcoming_events": upcoming_events,
+        "revenue_status": revenue_status,
+        "revenue_tone": revenue_tone,
+    }
+
 def is_limit_up(prev_price: float, change_pct: float) -> bool:
     if prev_price <= 0:
         return False
@@ -637,7 +739,7 @@ def build_macro_html(events: list[dict]) -> str:
     <details class="macro-details"{open_attr}>
       <summary class="macro-summary">
         <div class="summary-left">
-          <span class="macro-title">🌐 國際重大總經大事提醒</span>
+          <span class="macro-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> 國際重大總經大事提醒</span>
           <span class="macro-sub">台灣時間（CST），點此展開/收合</span>
         </div>
         <div class="summary-right">
@@ -715,24 +817,40 @@ def build_alert_banner_html(rows: list[dict]) -> str:
 
 
 def build_dimension_grid_html(r: dict) -> str:
-    """將技術面、籌碼面、基本面與隔日操作策略拆分為四個獨立清晰區塊"""
+    """將即將發生事件、剛公布營收、技術面、籌碼面、基本面與隔日操作策略以清晰卡片層次呈現"""
+    ev_chips = "".join(
+        f'<span class="ev-chip">{ev}</span>' for ev in r.get("upcoming_events", [])
+    )
+    rev_tone = r.get("revenue_tone", "muted")
+    rev_status = r.get("revenue_status", "最新月營收尚未揭露／待公告")
+
     return f"""
+    <div class="catalyst-strip">
+      <div class="cat-box cat-event">
+        <span class="cat-title">{ico("calendar")} 即將事件／焦點</span>
+        <div class="cat-body">{ev_chips}</div>
+      </div>
+      <div class="cat-box cat-rev cat-rev-{rev_tone}">
+        <span class="cat-title">{ico("revenue")} 營收動態</span>
+        <span class="cat-rev-val">{rev_status}</span>
+      </div>
+    </div>
     <div class="dim-grid">
       <div class="dim-item dim-tech">
-        <span class="dim-label">📈 技術面</span>
+        <span class="dim-label">{ico("tech")} 技術面</span>
         <span class="dim-val">{r['tech_text']}</span>
       </div>
       <div class="dim-item dim-flow">
-        <span class="dim-label">🏦 籌碼面</span>
+        <span class="dim-label">{ico("flow")} 籌碼面</span>
         <span class="dim-val">{r['flow_text']}</span>
       </div>
       <div class="dim-item dim-fund">
-        <span class="dim-label">🏢 基本面</span>
+        <span class="dim-label">{ico("fund")} 基本面</span>
         <span class="dim-val">{r['fund_text']}</span>
       </div>
     </div>
     <div class="strategy-callout strategy-{r['action_type']}">
-      <span class="st-label">🎯 隔日操作</span>
+      <span class="st-label">{ico("target")} 隔日操作</span>
       <span class="st-val">{r['strategy_text']}</span>
     </div>
     """
@@ -804,7 +922,7 @@ def build_html(
             {dim_html}
             <details class="news-details">
               <summary class="news-summary">
-                <span>📰 個股新聞 / 法說動態</span>
+                <span><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</span>
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
@@ -838,7 +956,7 @@ def build_html(
             {dim_html}
             <details class="news-details">
               <summary class="news-summary">
-                <span>📰 個股新聞 / 法說動態</span>
+                <span><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</span>
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
@@ -1416,12 +1534,100 @@ def build_html(
     .dim-item {{ font-size: 0.83rem; padding: 5px 9px; }}
     .strategy-callout {{ font-size: 0.84rem; padding: 6px 10px; }}
   }}
+
+  .ui-ico {{
+    width: 15px;
+    height: 15px;
+    display: inline-block;
+    vertical-align: -2.5px;
+    flex-shrink: 0;
+  }}
+  header .ui-ico {{
+    width: 20px;
+    height: 20px;
+    vertical-align: -3px;
+    margin-right: 4px;
+  }}
+  .dim-label .ui-ico, .st-label .ui-ico, .cat-title .ui-ico {{
+    width: 13px;
+    height: 13px;
+    vertical-align: -2px;
+    margin-right: 2px;
+  }}
+
+  .catalyst-strip {{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-bottom: 7px;
+  }}
+  @media (min-width: 680px) {{
+    .catalyst-strip {{
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
+    }}
+  }}
+  .cat-box {{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 6px 9px;
+  }}
+  .cat-event {{
+    border-left: 3px solid #0284c7;
+    background: #f0f9ff;
+  }}
+  .cat-title {{
+    font-size: 0.71rem;
+    font-weight: 800;
+    color: #0369a1;
+    letter-spacing: 0.2px;
+  }}
+  .cat-body {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }}
+  .ev-chip {{
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #0f172a;
+    background: #ffffff;
+    border: 1px solid #bae6fd;
+    padding: 2px 7px;
+    border-radius: 6px;
+    line-height: 1.35;
+  }}
+  .cat-rev {{
+    border-left: 3px solid #64748b;
+    background: #f8fafc;
+  }}
+  .cat-rev-pos {{
+    border-left-color: #dc2626;
+    background: #fef2f2;
+  }}
+  .cat-rev-pos .cat-title {{
+    color: #b91c1c;
+  }}
+  .cat-rev-neu .cat-title {{
+    color: #b45309;
+  }}
+  .cat-rev-val {{
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.35;
+  }}
+
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>📊 每日持股追蹤、法人籌碼與隔日建議</h1>
+    <h1><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/><circle cx="12" cy="12" r="2"/></svg> 每日持股追蹤、法人籌碼與隔日建議</h1>
     <div class="meta">
       <span>📅 行情日：{latest_market_date}</span>
       <span>🏦 法人籌碼日：{inst_date}</span>
@@ -1446,7 +1652,7 @@ def build_html(
 
   <section class="sector-panel" aria-label="持股族群分布統計">
     <div class="sector-panel-head">
-      <span class="sector-panel-title">🏷️ 持股族群分布（共 {len(sector_list)} 大族群 / {len(rows)} 檔）</span>
+      <span class="sector-panel-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> 持股族群分布（共 {len(sector_list)} 大族群 / {len(rows)} 檔）</span>
       <span class="sector-panel-hint">點選族群可快速篩選（再點一次取消）</span>
     </div>
     <div class="sector-grid">
@@ -1544,7 +1750,8 @@ def main() -> None:
         flow = inst_flows.get(stock_code)
         metrics = fetch_stock_metrics(item, inst_flow=flow)
         news_items = get_stock_news(item, cache=news_cache, now_str=generated_at)
-        results.append({**item, **metrics, "news": news_items})
+        catalysts = extract_stock_catalysts(item, news_items)
+        results.append({**item, **metrics, **catalysts, "news": news_items})
         time.sleep(0.2)
 
     save_news_cache(news_cache)
