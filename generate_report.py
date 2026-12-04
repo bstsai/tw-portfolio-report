@@ -13,22 +13,23 @@ import yfinance as yf
 TZ_TW = ZoneInfo("Asia/Taipei")
 NEWS_CACHE_FILE = "news_cache.json"
 
-# 依投資比重由高至低排列（1～14 名）
+# 依投資比重由高至低排列（1～15 名，對應最新持股清單）
 PORTFOLIO = [
     {"rank": 1, "name": "聯亞", "ticker": "3081.TWO", "query": "聯亞 3081 法說 OR 矽光 OR 營收", "note": "矽光擴產題材，觀察 2027 產能進度與折舊對高毛利影響。"},
     {"rank": 2, "name": "瑞祺電通", "ticker": "6416.TW", "query": "瑞祺電通 6416 法說 OR 資安 OR 訂單", "note": "法說釋出 BB 值與長約利多，留意零組件漲價轉嫁進度。"},
     {"rank": 3, "name": "雍智科技", "ticker": "6683.TWO", "query": "雍智科技 6683 法說 OR 測試 OR 營收", "note": "獲利創高後短線震盪放大，嚴守月線支撐與獲利紀律。"},
     {"rank": 4, "name": "台積電", "ticker": "2330.TW", "query": "台積電 2330 法說 OR 除息 OR 營收", "note": "基本面與權值核心，留意除息時程與均線多頭排列。"},
-    {"rank": 5, "name": "安碁資訊", "ticker": "6690.TWO", "query": "安碁資訊 6690 法說 OR 資安 OR 營收", "note": "Q4 資安專案驗收旺季，觀察年底營收認列動能。"},
+    {"rank": 5, "name": "台達電", "ticker": "2308.TW", "query": "台達電 2308 法說 OR AI 電源 OR 液冷", "note": "AI 電源與散熱中線偏多，觀察 Q4 旺季與關卡支撐。"},
     {"rank": 6, "name": "旺矽", "ticker": "6223.TWO", "query": "旺矽 6223 法說 OR 探針卡 OR 營收", "note": "明年成長預期強勁但高價股震盪大，留意整數關卡與月線。"},
-    {"rank": 7, "name": "台達電", "ticker": "2308.TW", "query": "台達電 2308 法說 OR AI 電源 OR 液冷", "note": "AI 電源與散熱中線偏多，觀察 Q4 旺季與關卡支撐。"},
-    {"rank": 8, "name": "宏觀", "ticker": "6568.TWO", "query": "宏觀 6568 法說 OR 光通訊 OR 營收", "note": "光通訊與車用 ASIC 穩健，處於區間震盪整理格局。"},
-    {"rank": 9, "name": "久元", "ticker": "6261.TWO", "query": "久元 6261 法說 OR 設備 OR 營收", "note": "半導體設備擴產中，留意資本支出對股利配發率影響。"},
-    {"rank": 10, "name": "緯創", "ticker": "3231.TW", "query": "緯創 3231 法說 OR AI 伺服器 OR 營收", "note": "AI 伺服器組裝主力，觀察季線防守與法人籌碼流向。"},
-    {"rank": 11, "name": "力旺", "ticker": "3529.TWO", "query": "力旺 3529 法說 OR 2奈米 OR 營收", "note": "先進製程與矽智財驗證推進，觀察波段底部支撐與量能。"},
+    {"rank": 7, "name": "力旺", "ticker": "3529.TWO", "query": "力旺 3529 法說 OR 2奈米 OR 營收", "note": "先進製程與矽智財驗證推進，觀察波段底部支撐與量能。"},
+    {"rank": 8, "name": "台光電", "ticker": "2383.TW", "query": "台光電 2383 法說 OR CCL OR 營收", "note": "高階 CCL 與次世代網通材料焦點，沿短期均線偏多追蹤。"},
+    {"rank": 9, "name": "宏觀", "ticker": "6568.TWO", "query": "宏觀 6568 法說 OR 光通訊 OR 營收", "note": "光通訊與車用 ASIC 穩健，處於區間震盪整理格局。"},
+    {"rank": 10, "name": "久元", "ticker": "6261.TWO", "query": "久元 6261 法說 OR 設備 OR 營收", "note": "半導體設備擴產中，留意資本支出對股利配發率影響。"},
+    {"rank": 11, "name": "緯創", "ticker": "3231.TW", "query": "緯創 3231 法說 OR AI 伺服器 OR 營收", "note": "AI 伺服器組裝主力，觀察季線防守與法人籌碼流向。"},
     {"rank": 12, "name": "緯穎", "ticker": "6669.TW", "query": "緯穎 6669 法說 OR 伺服器 OR 營收", "note": "高波動伺服器標的，留意長黑或失守月線時的減碼風險。"},
-    {"rank": 13, "name": "台光電", "ticker": "2383.TW", "query": "台光電 2383 法說 OR CCL OR 營收", "note": "高階 CCL 與次世代網通材料焦點，沿短期均線偏多追蹤。"},
+    {"rank": 13, "name": "安碁資訊", "ticker": "6690.TWO", "query": "安碁資訊 6690 法說 OR 資安 OR 營收", "note": "Q4 資安專案驗收旺季，觀察年底營收認列動能。"},
     {"rank": 14, "name": "瑞昱", "ticker": "2379.TW", "query": "瑞昱 2379 法說 OR 網通 OR 營收", "note": "網通晶片年底庫存調整期，觀察區間築底與轉強訊號。"},
+    {"rank": 15, "name": "穎崴", "ticker": "6515.TW", "query": "穎崴 6515 法說 OR 測試座 OR 營收", "note": "高階 AI 晶片測試座題材，觀察高價股均線支撐與量能變化。"},
 ]
 
 # 國際重大總經大事行事曆（已換算為台灣時間 CST）
@@ -155,7 +156,6 @@ def get_stock_news(item: dict, cache: dict, now_str: str) -> list[dict]:
 def fetch_institutional_flows(trade_date_str: str) -> dict[str, dict]:
     """
     抓取指定交易日（若當日尚未公布或休市則自動往前嘗試最近 5 天）的上市/上櫃三大法人買賣超（張）
-    回傳：{股票代號(4碼): {"foreign": int, "trust": int, "dealer": int, "total": int, "date": str}}
     """
     base_dt = datetime.strptime(trade_date_str, "%Y-%m-%d").date()
 
@@ -183,10 +183,10 @@ def fetch_institutional_flows(trade_date_str: str) -> dict[str, dict]:
                     def parse_lots(val_str: str) -> int:
                         s = str(val_str).replace(",", "").strip()
                         return int(round(float(s) / 1000.0)) if s and s != "--" else 0
-                    f_net = parse_lots(row[4])   # 外陸資買賣超股數(不含外資自營商)
-                    t_net = parse_lots(row[10])  # 投信買賣超股數
-                    d_net = parse_lots(row[11])  # 自營商買賣超股數(合計)
-                    tot = parse_lots(row[-1])    # 三大法人買賣超股數
+                    f_net = parse_lots(row[4])
+                    t_net = parse_lots(row[10])
+                    d_net = parse_lots(row[11])
+                    tot = parse_lots(row[-1])
                     flows[code] = {
                         "foreign": f_net,
                         "trust": t_net,
@@ -215,7 +215,6 @@ def fetch_institutional_flows(trade_date_str: str) -> dict[str, dict]:
                 def parse_lots_tpex(val_str: str) -> int:
                     s = str(val_str).replace(",", "").strip()
                     return int(round(float(s) / 1000.0)) if s and s != "--" else 0
-                # 櫃買欄位：row[4]外資及陸資(不含自營商)買賣超、row[13]投信買賣超、row[22]自營商合計買賣超、row[-1]三大法人合計
                 f_net = parse_lots_tpex(row[4]) if len(row) > 4 else 0
                 t_net = parse_lots_tpex(row[13]) if len(row) > 13 else 0
                 d_net = parse_lots_tpex(row[22]) if len(row) > 22 else 0
@@ -262,7 +261,6 @@ def format_inst_summary(flow: dict | None) -> tuple[str, str]:
         + chip_tag("三大法人", tot)
     )
 
-    # 籌碼動向判讀句
     if f_net > 0 and t_net > 0:
         flow_comment = f"外資(+{f_net:,}張)與投信(+{t_net:,}張)同步買超，籌碼偏多支撐。"
     elif f_net < 0 and t_net < 0:
@@ -318,7 +316,7 @@ def is_limit_up(prev_price: float, change_pct: float) -> bool:
 
 
 def fetch_stock_metrics(ticker: str, inst_flow: dict | None) -> dict:
-    """抓取近 1.5 年日線並計算 5MA / 20MA / 60MA / 240MA、當日突破/跌破與整合法人動向的隔日建議"""
+    """抓取近 1.5 年日線並計算 5MA / 20MA / 60MA / 240MA、均線紅綠字與整合法人動向的隔日建議"""
     df = yf.download(ticker, period="18mo", interval="1d", auto_adjust=True, progress=False)
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
@@ -355,16 +353,17 @@ def fetch_stock_metrics(ticker: str, inst_flow: dict | None) -> dict:
             crossed_up = (prev_ma is not None) and (prev_price < prev_ma) and (latest_price >= curr_ma)
             crossed_down = (prev_ma is not None) and (prev_price >= prev_ma) and (latest_price < curr_ma)
 
+            # 均線狀態保留紅字（站上/剛站上）與綠字（跌破/剛跌破），底色維持中性淺色
             if crossed_up:
                 cross_events.append(f"剛站上{label}")
-                pill_cls = "ma-pill ma-cross"
+                pill_cls = "ma-pill ma-cross-up"
                 status_text = f"⚡剛站上{label} ({curr_ma:,.1f})"
             elif crossed_down:
                 cross_events.append(f"剛跌破{label}")
-                pill_cls = "ma-pill ma-cross"
+                pill_cls = "ma-pill ma-cross-down"
                 status_text = f"⚡剛跌破{label} ({curr_ma:,.1f})"
             else:
-                pill_cls = "ma-pill ma-neutral"
+                pill_cls = "ma-pill ma-txt-up" if above_now else "ma-pill ma-txt-down"
                 dir_word = "上" if above_now else "下"
                 status_text = f"{label}{dir_word} ({curr_ma:,.1f})"
 
@@ -379,7 +378,6 @@ def fetch_stock_metrics(ticker: str, inst_flow: dict | None) -> dict:
     inst_pills_html, flow_comment = format_inst_summary(inst_flow)
     inst_total = inst_flow["total"] if inst_flow else 0
 
-    # 結合技術面 + 法人動向的隔日操作建議
     if limit_up:
         action_label = "漲停強勢"
         action_type = "buy"
@@ -514,7 +512,7 @@ def build_html(
         arrow = "▲" if is_up else ("▼" if is_down else "▬")
         chg_cls = "price-up" if is_up else ("price-down" if is_down else "price-flat")
 
-        # 僅「漲停的股價數字本身」用紅底，漲跌幅維持清晰紅字
+        # 僅「漲停的股價數字本身」用紅底
         if r["is_limit_up"]:
             price_num_html = f'<span class="limit-up-price">{fmt_price(r["price"])}</span>'
         else:
@@ -528,7 +526,7 @@ def build_html(
           <div class="sc-header">
             <div class="sc-title-group">
               <span class="{top_cls}">{r['rank']}</span>
-              <div>
+              <div class="sc-title-text">
                 <span class="sc-name">{r['name']}</span>
                 <span class="sc-code">{r['ticker']}</span>
               </div>
@@ -539,6 +537,7 @@ def build_html(
             </div>
           </div>
 
+          <div class="sc-section-label">均線狀態</div>
           <div class="sc-ma-row">
             {r['ma_pills_html']}
           </div>
@@ -625,7 +624,7 @@ def build_html(
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
-    padding: 14px 12px 40px;
+    padding: 12px 12px 44px;
     font-size: 15px;
   }}
   .container {{ max-width: 1200px; margin: 0 auto; }}
@@ -644,8 +643,8 @@ def build_html(
   .summary-grid {{
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 9px;
+    margin-bottom: 12px;
   }}
   .stat-card {{
     background: var(--card);
@@ -655,22 +654,22 @@ def build_html(
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
   }}
   .stat-card.full-mobile {{ grid-column: span 2; }}
-  .stat-card .k {{ font-size: 0.74rem; color: var(--muted); font-weight: 600; }}
+  .stat-card .k {{ font-size: 0.73rem; color: var(--muted); font-weight: 600; }}
   .stat-card .v {{ font-size: 0.96rem; font-weight: 700; color: var(--primary); margin-top: 2px; line-height: 1.35; }}
 
   /* 可收折的國際總經區塊 */
   .macro-details {{
     background: #fffbeb;
     border: 1px solid #fcd34d;
-    border-left: 5px solid #d97706;
-    border-radius: 13px;
-    margin-bottom: 16px;
+    border-left: 4px solid #d97706;
+    border-radius: 12px;
+    margin-bottom: 12px;
     overflow: hidden;
   }}
   .macro-summary {{
     list-style: none;
     cursor: pointer;
-    padding: 13px 15px;
+    padding: 11px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -678,50 +677,50 @@ def build_html(
   }}
   .macro-summary::-webkit-details-marker {{ display: none; }}
   .summary-right {{ display: flex; align-items: center; gap: 8px; }}
-  .chevron {{ font-size: 0.95rem; color: #92400e; transition: transform 0.2s ease; }}
+  .chevron {{ font-size: 0.9rem; color: #92400e; transition: transform 0.2s ease; }}
   details[open] > .macro-summary .chevron {{ transform: rotate(180deg); }}
-  .macro-title {{ display: block; font-weight: 700; font-size: 1rem; color: #92400e; }}
-  .macro-sub {{ display: block; font-size: 0.78rem; color: #78350f; margin-top: 2px; }}
+  .macro-title {{ display: block; font-weight: 700; font-size: 0.95rem; color: #92400e; }}
+  .macro-sub {{ display: block; font-size: 0.74rem; color: #78350f; margin-top: 1px; }}
   .summary-pill {{
     background: #fef3c7;
     color: #92400e;
     border: 1px solid #f59e0b;
-    font-size: 0.75rem;
+    font-size: 0.73rem;
     font-weight: 700;
-    padding: 3px 9px;
+    padding: 2px 8px;
     border-radius: 999px;
     white-space: nowrap;
   }}
-  .macro-body {{ padding: 0 14px 14px; }}
-  .macro-empty {{ font-size: 0.85rem; color: var(--muted); }}
-  .macro-grid {{ display: grid; grid-template-columns: 1fr; gap: 10px; }}
-  .macro-card {{ background: #ffffff; border: 1px solid #fde68a; border-radius: 10px; padding: 12px; }}
+  .macro-body {{ padding: 0 12px 12px; }}
+  .macro-empty {{ font-size: 0.84rem; color: var(--muted); }}
+  .macro-grid {{ display: grid; grid-template-columns: 1fr; gap: 8px; }}
+  .macro-card {{ background: #ffffff; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 12px; }}
   .macro-card.urgent {{ border-color: #fca5a5; background: #fef2f2; }}
-  .macro-card-top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }}
-  .macro-countdown {{ background: #d97706; color: #fff; font-size: 0.75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }}
+  .macro-card-top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }}
+  .macro-countdown {{ background: #d97706; color: #fff; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }}
   .macro-card.urgent .macro-countdown {{ background: #dc2626; }}
-  .macro-impact {{ font-size: 0.75rem; font-weight: 700; color: #b91c1c; }}
-  .macro-name {{ font-weight: 700; font-size: 0.95rem; color: var(--primary); margin-bottom: 3px; }}
-  .macro-time {{ font-size: 0.79rem; color: #475569; font-weight: 600; margin-bottom: 5px; }}
-  .macro-note {{ font-size: 0.82rem; color: #334155; }}
+  .macro-impact {{ font-size: 0.72rem; font-weight: 700; color: #b91c1c; }}
+  .macro-name {{ font-weight: 700; font-size: 0.92rem; color: var(--primary); margin-bottom: 2px; }}
+  .macro-time {{ font-size: 0.76rem; color: #475569; font-weight: 600; margin-bottom: 4px; }}
+  .macro-note {{ font-size: 0.8rem; color: #334155; }}
 
   /* 快速篩選列 */
   .filter-bar {{
-    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none;
+    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none;
   }}
   .filter-bar::-webkit-scrollbar {{ display: none; }}
   .filter-btn {{
     border: 1px solid var(--border); background: var(--card); color: var(--text);
-    padding: 7px 14px; border-radius: 999px; font-size: 0.83rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+    padding: 6px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; cursor: pointer;
     transition: all 0.15s ease;
   }}
-  .filter-btn.active {{ background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 6px rgba(15,23,42,0.16); }}
+  .filter-btn.active {{ background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 6px rgba(15,23,42,0.14); }}
 
   /* 排名與股價樣式 */
   .rank {{
     display: inline-flex; align-items: center; justify-content: center;
-    width: 26px; height: 26px; border-radius: 50%;
-    background: #e2e8f0; color: var(--primary); font-weight: 700; font-size: 0.82rem; flex-shrink: 0;
+    width: 25px; height: 25px; border-radius: 50%;
+    background: #e2e8f0; color: var(--primary); font-weight: 700; font-size: 0.8rem; flex-shrink: 0;
   }}
   .rank.top {{ background: #1d4ed8; color: #fff; }}
   .price-up {{ color: var(--up); font-weight: 700; }}
@@ -734,28 +733,50 @@ def build_html(
     background-color: #dc2626;
     color: #ffffff;
     font-weight: 800;
-    padding: 2px 8px;
+    padding: 1px 7px;
     border-radius: 6px;
     letter-spacing: 0.2px;
   }}
 
-  /* 均線膠囊：中性底色，無紅底綠底 */
-  .sc-ma-row {{ display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }}
-  .ma-pill {{
-    font-size: 0.74rem;
-    padding: 2px 8px;
-    border-radius: 6px;
-    line-height: 1.4;
-    background: #f8fafc;
-    color: #475569;
-    border: 1px solid #e2e8f0;
-    font-weight: 500;
-  }}
-  .ma-cross {{
-    background: #f1f5f9;
-    color: #0f172a;
-    border: 1.5px solid #334155;
+  /* 均線膠囊：保留紅字 / 綠字，維持中性淺色底 */
+  .sc-section-label {{
+    font-size: 0.7rem;
     font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.4px;
+    margin-top: 8px;
+  }}
+  .sc-ma-row {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin: 4px 0 9px; }}
+  .ma-pill {{
+    font-size: 0.73rem;
+    padding: 3px 7px;
+    border-radius: 6px;
+    line-height: 1.35;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }}
+  .ma-txt-up {{
+    color: #dc2626;
+    font-weight: 600;
+  }}
+  .ma-txt-down {{
+    color: #16a34a;
+    font-weight: 600;
+  }}
+  .ma-cross-up {{
+    background: #fff5f5;
+    color: #b91c1c;
+    border: 1.5px solid #fca5a5;
+    font-weight: 800;
+  }}
+  .ma-cross-down {{
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1.5px solid #86efac;
+    font-weight: 800;
   }}
   .ma-na {{
     background: #f8fafc;
@@ -768,12 +789,12 @@ def build_html(
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     margin-bottom: 6px;
   }}
   .badge {{
-    display: inline-block; padding: 2px 9px; border-radius: 6px;
-    font-size: 0.77rem; font-weight: 700;
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    font-size: 0.75rem; font-weight: 700;
   }}
   .badge-buy {{ background: var(--up-bg); color: var(--up); border: 1px solid #fecaca; }}
   .badge-trim {{ background: var(--down-bg); color: var(--down); border: 1px solid #bbf7d0; }}
@@ -781,7 +802,7 @@ def build_html(
 
   .inst-row {{ display: flex; flex-wrap: wrap; gap: 4px; }}
   .inst-pill {{
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     font-weight: 600;
     padding: 2px 6px;
     border-radius: 5px;
@@ -794,13 +815,13 @@ def build_html(
   /* 個股新聞可收折區塊 */
   .news-details {{
     margin-top: 8px;
-    padding-top: 8px;
+    padding-top: 7px;
     border-top: 1px dashed #cbd5e1;
   }}
   .news-summary {{
     list-style: none;
     cursor: pointer;
-    font-size: 0.79rem;
+    font-size: 0.77rem;
     font-weight: 700;
     color: #1e3a8a;
     display: flex;
@@ -809,39 +830,43 @@ def build_html(
     user-select: none;
   }}
   .news-summary::-webkit-details-marker {{ display: none; }}
-  .chevron-sm {{ font-size: 0.85rem; transition: transform 0.2s ease; }}
+  .chevron-sm {{ font-size: 0.82rem; transition: transform 0.2s ease; }}
   details[open] > .news-summary .chevron-sm {{ transform: rotate(180deg); }}
   .news-content {{ margin-top: 6px; }}
-  .news-list {{ padding-left: 18px; font-size: 0.82rem; color: #1e293b; }}
+  .news-list {{ padding-left: 16px; font-size: 0.8rem; color: #1e293b; }}
   .news-list li {{ margin-bottom: 4px; }}
   .news-list a {{ color: #1d4ed8; text-decoration: none; font-weight: 600; }}
   .news-list a:hover {{ text-decoration: underline; }}
-  .news-meta {{ font-size: 0.74rem; color: var(--muted); font-weight: 400; }}
-  .news-empty {{ font-size: 0.81rem; color: var(--muted); }}
+  .news-meta {{ font-size: 0.72rem; color: var(--muted); font-weight: 400; }}
+  .news-empty {{ font-size: 0.79rem; color: var(--muted); }}
 
   /* 手機版卡片清單 */
-  .mobile-list {{ display: flex; flex-direction: column; gap: 12px; }}
+  .mobile-list {{ display: flex; flex-direction: column; gap: 10px; }}
   .stock-card {{
-    background: var(--card); border: 1px solid var(--border); border-radius: 15px;
-    padding: 14px 15px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
   }}
-  .sc-header {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
-  .sc-title-group {{ display: flex; align-items: center; gap: 10px; }}
-  .sc-name {{ display: block; font-size: 1.06rem; font-weight: 700; color: var(--primary); }}
-  .sc-code {{ display: block; font-size: 0.77rem; color: var(--muted); }}
-  .sc-price-group {{ text-align: right; }}
-  .sc-price {{ font-size: 1.12rem; line-height: 1.25; }}
-  .sc-chg {{ font-size: 0.81rem; margin-top: 3px; }}
-  .sc-action-box {{ background: #f8fafc; border-radius: 11px; padding: 10px 12px; border: 1px solid #e2e8f0; }}
-  .sc-advice {{ font-size: 0.87rem; color: var(--text); }}
+  .sc-header {{
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid #f1f5f9;
+  }}
+  .sc-title-group {{ display: flex; align-items: center; gap: 9px; min-width: 0; }}
+  .sc-title-text {{ min-width: 0; }}
+  .sc-name {{ display: block; font-size: 1.03rem; font-weight: 700; color: var(--primary); line-height: 1.25; }}
+  .sc-code {{ display: block; font-size: 0.74rem; color: var(--muted); margin-top: 1px; }}
+  .sc-price-group {{ text-align: right; flex-shrink: 0; }}
+  .sc-price {{ font-size: 1.08rem; line-height: 1.25; }}
+  .sc-chg {{ font-size: 0.79rem; margin-top: 2px; }}
+  .sc-action-box {{ background: #f8fafc; border-radius: 10px; padding: 9px 11px; border: 1px solid #e2e8f0; }}
+  .sc-advice {{ font-size: 0.84rem; color: var(--text); line-height: 1.48; }}
 
   .desktop-table-wrap {{ display: none; }}
-  footer {{ margin-top: 22px; text-align: center; font-size: 0.77rem; color: var(--muted); padding: 0 8px; }}
+  footer {{ margin-top: 20px; text-align: center; font-size: 0.75rem; color: var(--muted); padding: 0 8px; }}
 
   @media (min-width: 860px) {{
     body {{ padding: 24px 20px; }}
-    header {{ padding: 26px 30px; }}
-    header h1 {{ font-size: 1.52rem; }}
+    header {{ padding: 24px 28px; }}
+    header h1 {{ font-size: 1.48rem; }}
     .summary-grid {{ grid-template-columns: repeat(3, 1fr); gap: 14px; }}
     .stat-card.full-mobile {{ grid-column: auto; }}
     .macro-grid {{ grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }}
@@ -850,16 +875,16 @@ def build_html(
       display: block; background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; overflow-x: auto; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 0.91rem; }}
-    th, td {{ padding: 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 0.9rem; }}
+    th, td {{ padding: 13px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
     th {{ background: #f8fafc; color: var(--primary); font-weight: 700; white-space: nowrap; }}
     tr:hover {{ background: #f8fafc; }}
-    .stock-name {{ font-weight: 700; font-size: 0.98rem; color: var(--primary); }}
-    .stock-code {{ font-size: 0.79rem; color: var(--muted); }}
-    .td-price {{ font-size: 1rem; }}
-    .td-chg {{ font-size: 0.82rem; margin-top: 3px; }}
-    .sc-ma-row {{ margin: 0; }}
-    .advice-text {{ font-size: 0.88rem; }}
+    .stock-name {{ font-weight: 700; font-size: 0.97rem; color: var(--primary); }}
+    .stock-code {{ font-size: 0.78rem; color: var(--muted); }}
+    .td-price {{ font-size: 0.98rem; }}
+    .td-chg {{ font-size: 0.81rem; margin-top: 2px; }}
+    .sc-ma-row {{ grid-template-columns: repeat(2, minmax(115px, 1fr)); margin: 0; }}
+    .advice-text {{ font-size: 0.87rem; }}
   }}
 </style>
 </head>
@@ -885,7 +910,7 @@ def build_html(
     </div>
     <div class="stat-card full-mobile">
       <div class="k">重點提醒 / 警戒名單</div>
-      <div class="v" style="font-size:0.98rem;color:var(--warn)">{alert_text}</div>
+      <div class="v" style="font-size:0.96rem;color:var(--warn)">{alert_text}</div>
     </div>
   </div>
 
@@ -899,22 +924,22 @@ def build_html(
   </div>
 
   <section class="mobile-list" id="mobileList">
-    {''.join(mobile_cards_html)}
+    {"".join(mobile_cards_html)}
   </section>
 
   <section class="desktop-table-wrap">
     <table>
       <thead>
         <tr>
-          <th style="width:58px;">比重</th>
-          <th style="width:118px;">股名/代號</th>
-          <th style="width:130px;">收盤/漲跌</th>
-          <th style="width:265px;">均線狀態（5/20/60/240MA）</th>
+          <th style="width:56px;">比重</th>
+          <th style="width:116px;">股名/代號</th>
+          <th style="width:128px;">收盤/漲跌</th>
+          <th style="width:270px;">均線狀態（5/20/60/240MA）</th>
           <th>隔日操作建議、法人動向與新聞動態</th>
         </tr>
       </thead>
       <tbody id="desktopTableBody">
-        {''.join(desktop_rows_html)}
+        {"".join(desktop_rows_html)}
       </tbody>
     </table>
   </section>
@@ -948,7 +973,6 @@ def main() -> None:
     generated_at = now_tw.strftime("%Y-%m-%d %H:%M:%S")
     news_cache = load_news_cache()
 
-    # 先抓取首檔取得最新交易日，再抓取對應交易日的上市/上櫃三大法人買賣超
     first_df = yf.download(PORTFOLIO[0]["ticker"], period="5d", interval="1d", auto_adjust=True, progress=False)
     if isinstance(first_df.columns, pd.MultiIndex):
         first_df.columns = first_df.columns.get_level_values(0)
