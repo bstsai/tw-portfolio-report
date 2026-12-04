@@ -322,18 +322,31 @@
   .sc-ma-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-    margin: 4px 0 9px;
+    gap: 6px;
+    margin: 5px 0 10px;
   }
   .ma-pill {
-    font-size: 0.72rem;
-    padding: 3px 7px;
-    border-radius: 6px;
-    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.74rem;
+    padding: 5px 8px;
+    border-radius: 7px;
+    line-height: 1.25;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    white-space: nowrap;
     font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }
+  .ma-tag {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ma-val {
+    font-weight: 700;
+    white-space: nowrap;
+    text-align: right;
   }
   .ma-txt-up { color: #dc2626; font-weight: 600; }
   .ma-txt-down { color: #16a34a; font-weight: 600; }
@@ -484,7 +497,10 @@
   .mobile-list { display: flex; flex-direction: column; gap: 10px; }
   .stock-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 12px 14px; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+    padding: 14px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  @media (max-width: 380px) {
+    .sc-ma-row { grid-template-columns: 1fr; }
   }
   .sc-header {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -520,25 +536,28 @@
       border-radius: 14px; overflow-x: auto; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }
     table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
-    th, td { padding: 13px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th, td { padding: 15px 16px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
     th { background: #f8fafc; color: var(--primary); font-weight: 700; white-space: nowrap; }
-    tr:hover { background: #f8fafc; }
-    .col-rank { width: 54px; }
-    .col-stock { width: 136px; }
-    .col-price { width: 122px; font-variant-numeric: tabular-nums; }
-    .col-ma { width: 310px; }
-    .stock-name { font-weight: 700; font-size: 0.96rem; color: var(--primary); }
-    .stock-code { font-size: 0.77rem; color: var(--muted); margin-bottom: 4px; }
-    .td-price { font-size: 0.98rem; }
-    .td-chg { font-size: 0.8rem; margin-top: 2px; }
+    tbody tr { transition: background-color 0.15s ease; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr + tr td { border-top: 1px solid #e2e8f0; }
+    .col-rank { width: 58px; text-align: center; }
+    .col-rank .rank { margin-top: 2px; }
+    .col-stock { width: 146px; }
+    .col-price { width: 132px; font-variant-numeric: tabular-nums; }
+    .col-ma { width: 364px; }
+    .stock-name { font-weight: 700; font-size: 0.98rem; color: var(--primary); margin-bottom: 1px; }
+    .stock-code { font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; }
+    .td-price { font-size: 1.02rem; }
+    .td-chg { font-size: 0.81rem; margin-top: 3px; }
     .desktop-ma-grid {
-      grid-template-columns: repeat(2, minmax(140px, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(2, minmax(156px, 1fr));
+      gap: 8px;
       margin: 0;
     }
     .desktop-ma-grid .ma-pill {
-      font-size: 0.74rem;
-      padding: 4px 8px;
+      font-size: 0.75rem;
+      padding: 6px 9px;
     }
     /* 電腦版三維度維持垂直條列或清楚分層，閱讀掃描最順眼 */
     .dim-item { font-size: 0.83rem; padding: 5px 9px; }
@@ -553,7 +572,7 @@
     <div class="meta">
       <span>📅 行情日：2026-12-04</span>
       <span>🏦 法人籌碼日：2026-12-04</span>
-      <span>🕒 更新：2026-12-04 22:41:47（CST）</span>
+      <span>🕒 更新：2026-12-04 23:25:22（CST）</span>
     </div>
   </header>
 
@@ -729,7 +748,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-cross-down">⚡剛跌破5MA 1,675.0</span><span class="ma-pill ma-cross-down">⚡剛跌破20MA 1,714.2</span><span class="ma-pill ma-txt-down">60MA下 2,335.0</span><span class="ma-pill ma-txt-down">240MA下 1,892.2</span>
+            <span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">1,675.0</span></span><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破20MA</span><span class="ma-val">1,714.2</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">2,335.0</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">1,892.2</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -789,7 +808,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-txt-up">5MA上 118.7</span><span class="ma-pill ma-txt-up">20MA上 110.5</span><span class="ma-pill ma-txt-up">60MA上 114.7</span><span class="ma-pill ma-txt-up">240MA上 92.8</span>
+            <span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">118.7</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">110.5</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">60MA上</span><span class="ma-val">114.7</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">92.8</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -823,7 +842,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOY1pqMjA1SnpQTVo1QzdhdmhPekRaa0hxNmRTVlhleUZOQklJck5ZbDNfMWpDeVJuQzNxbEl3OTJabFVQNUt3R2oyZ0lOWVM3OF9XdjFmSzM0akZkd0tseWttOTVfeDFINXZzRHBNY0FDQzdIZ3Q1X3g4c0ZDWGd5azF5VDNsbWZuY1QwV2l3?oc=5" target="_blank" rel="noopener noreferrer">【10:29 即時新聞】瑞祺電通(6416)亮燈漲停，資安網通題材續吸金</a> <span class="news-meta">(CMoney投資網誌 · 12/04 10:31)</span></li><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBxa2Jncy1HQ1k2VjB6Z1llOXpvaU5KZ1AyQ3dlejJYbWppd2l6VU1HMjBVcmxxR2tUd1lJaFRZNTgxQWMxcHozaDVjSE14cy1WSnVHcVFuX01Vb2RqNjkwWTZLZ0liemVYN2dPZG1kVQ?oc=5" target="_blank" rel="noopener noreferrer">瑞祺電通（6416）：資安平台擴張，2027 年成長看新專案落地</a> <span class="news-meta">(理財周刊 · 12/01 14:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTFA4a19sM1BJTDY1SGRxRGdsLW51OGR4MkJUcGV0a0lqSV9oSkNEXzZnYVZXODdicDBpM2NxTWNzVlUtbi1PMFpNUkZYREZFckdMWUw3NG53MHZWWXQzZnc?oc=5" target="_blank" rel="noopener noreferrer">瑞祺電通（6416）2027資安題材來了－熱門話題｜股市爆料同學會</a> <span class="news-meta">(CMoney · 12/04 03:21)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOY1pqMjA1SnpQTVo1QzdhdmhPekRaa0hxNmRTVlhleUZOQklJck5ZbDNfMWpDeVJuQzNxbEl3OTJabFVQNUt3R2oyZ0lOWVM3OF9XdjFmSzM0akZkd0tseWttOTVfeDFINXZzRHBNY0FDQzdIZ3Q1X3g4c0ZDWGd5azF5VDNsbWZuY1QwV2l3?oc=5" target="_blank" rel="noopener noreferrer">【10:29 即時新聞】瑞祺電通(6416)亮燈漲停，資安網通題材續吸金</a> <span class="news-meta">(CMoney投資網誌 · 12/04 10:31)</span></li><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBxa2Jncy1HQ1k2VjB6Z1llOXpvaU5KZ1AyQ3dlejJYbWppd2l6VU1HMjBVcmxxR2tUd1lJaFRZNTgxQWMxcHozaDVjSE14cy1WSnVHcVFuX01Vb2RqNjkwWTZLZ0liemVYN2dPZG1kVQ?oc=5" target="_blank" rel="noopener noreferrer">瑞祺電通（6416）：資安平台擴張，2027 年成長看新專案落地</a> <span class="news-meta">(理財周刊 · 12/01 14:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxOeXlDNnR6OG1zalJ5RE9HdTRKVUdDT3JzTG5uRUVnTGNFMEJuQVRIMkNhRHlWNDZvaTdKR3RrZG5aNUQzVHNib0d6dWozQmVUX2R0TkZYTlc1UVlVUmZFc0NTenVHaENvalVidXhaVm1sa0tyWExDWTFWc0RzdTRFNXQxdzVoQUNXbEFadGZHclJiZw?oc=5" target="_blank" rel="noopener noreferrer">駭客攻擊頻傳，瑞祺電通獲日系客戶追加訂單- 新聞</a> <span class="news-meta">(MoneyDJ · 12/04 11:08)</span></li></ul>
               </div>
             </details>
           </div>
@@ -849,7 +868,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-cross-down">⚡剛跌破5MA 816.2</span><span class="ma-pill ma-txt-up">20MA上 810.0</span><span class="ma-pill ma-txt-down">60MA下 1,159.5</span><span class="ma-pill ma-txt-down">240MA下 1,209.4</span>
+            <span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">816.2</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">810.0</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">1,159.5</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">1,209.4</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -909,7 +928,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-cross-down">⚡剛跌破5MA 2,289.0</span><span class="ma-pill ma-txt-up">20MA上 2,222.2</span><span class="ma-pill ma-txt-down">60MA下 2,361.1</span><span class="ma-pill ma-txt-up">240MA上 2,140.1</span>
+            <span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">2,289.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">2,222.2</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">2,361.1</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">2,140.1</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -969,7 +988,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-txt-up">5MA上 1,178.0</span><span class="ma-pill ma-txt-up">20MA上 1,130.5</span><span class="ma-pill ma-txt-down">60MA下 1,494.2</span><span class="ma-pill ma-txt-down">240MA下 1,607.3</span>
+            <span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">1,178.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">1,130.5</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">1,494.2</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">1,607.3</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -1029,7 +1048,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-txt-up">5MA上 4,737.0</span><span class="ma-pill ma-txt-up">20MA上 4,264.0</span><span class="ma-pill ma-txt-up">60MA上 4,892.8</span><span class="ma-pill ma-txt-up">240MA上 4,600.1</span>
+            <span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">4,737.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">4,264.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">60MA上</span><span class="ma-val">4,892.8</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">4,600.1</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -1089,7 +1108,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-txt-up">5MA上 2,286.0</span><span class="ma-pill ma-txt-up">20MA上 2,120.2</span><span class="ma-pill ma-cross-up">⚡剛站上60MA 2,538.4</span><span class="ma-pill ma-txt-down">240MA下 2,624.8</span>
+            <span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">2,286.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">2,120.2</span></span><span class="ma-pill ma-cross-up"><span class="ma-tag">⚡站上60MA</span><span class="ma-val">2,538.4</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">2,624.8</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -1123,7 +1142,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBLR1dOd3BPaTBIS0wwTTJyUGlIejFPS1lMVDRUSmktM2lkWVVkTkcwWWsxelg3OS01REp6OVpIbFl0ZkwyWVlMeXlrbThYYlRNM2RseWQ2eG0wdkVoVFBJcERTN3kwalNGY1YyRlN6WQ?oc=5" target="_blank" rel="noopener noreferrer">力旺（3529）搶攻 AI 時代硬體資安 Security IP 營收年增逾兩倍、後量子密碼布局領先</a> <span class="news-meta">(理財周刊 · 12/04 10:23)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxPMXVsRTc0cGYyamFCcl9iS1FqczhMQkZjWEJPQTdmTHA0a2hyX0lqYWVGeW1RUmMtdjdIVzd6OHlFUHdEU0dYNVY0dkN1eUNOUXc1T1doMUEtZlBKS0owWkVocHQwcTBFRWhFLWRaQlFBVzVDOXByajZpVFlrVWJUb0txcXJwQmhwTjcyMllaVnQ?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】力旺受惠先進製程與AI安全需求，法人看好2027年IP產值攀升！</a> <span class="news-meta">(CMoney投資網誌 · 12/04 14:58)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQYTZlSlFPaVlhUUs2T0o0WVlVUVVGeTAtODRuR2VBRHF6LUpGNHFoU1RYYTRFZWJXeGNyUmNuOEY2ZFczZTBWVE1MRjNucnVJVmRuQWtTUEhzcEtlT212UE5qN1p3aXpnUUhNTzQ4Tk5IWWpOZ0otTmtKWUF5b3lEbnltNmdlTm9O?oc=5" target="_blank" rel="noopener noreferrer">焦點股：力旺(3529)3奈米量產、2奈米明年導入，股價跳空漲停</a> <span class="news-meta">(富聯網 · 12/04 10:29)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBLR1dOd3BPaTBIS0wwTTJyUGlIejFPS1lMVDRUSmktM2lkWVVkTkcwWWsxelg3OS01REp6OVpIbFl0ZkwyWVlMeXlrbThYYlRNM2RseWQ2eG0wdkVoVFBJcERTN3kwalNGY1YyRlN6WQ?oc=5" target="_blank" rel="noopener noreferrer">力旺（3529）搶攻 AI 時代硬體資安 Security IP 營收年增逾兩倍、後量子密碼布局領先</a> <span class="news-meta">(理財周刊 · 12/04 10:23)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQOHVQNkVUUWRrb1lDSUJjekJDbXpEZWwwaWEzbFNjTzFlNkxxelBVbFZ3NEw0ZU5nRFJxUTl1M1JFcGY1UVdVcTlTUmNhTlIyQlZMX0pmdHJLWVFuY3E0R3M1WEcxRGc5Z0lsUF9vYVdQZGNESlhSOTE1cVJYOHkxaU1OS3l2VzdWdFpDc1M0R1E?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】力旺本周股價強勢反彈大漲39.14%，躋身台股漲幅前十名排行榜！</a> <span class="news-meta">(CMoney投資網誌 · 12/04 22:55)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQYTZlSlFPaVlhUUs2T0o0WVlVUVVGeTAtODRuR2VBRHF6LUpGNHFoU1RYYTRFZWJXeGNyUmNuOEY2ZFczZTBWVE1MRjNucnVJVmRuQWtTUEhzcEtlT212UE5qN1p3aXpnUUhNTzQ4Tk5IWWpOZ0otTmtKWUF5b3lEbnltNmdlTm9O?oc=5" target="_blank" rel="noopener noreferrer">焦點股：力旺(3529)3奈米量產、2奈米明年導入，股價跳空漲停</a> <span class="news-meta">(富聯網 · 12/04 10:29)</span></li></ul>
               </div>
             </details>
           </div>
@@ -1149,7 +1168,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-txt-up">5MA上 4,272.0</span><span class="ma-pill ma-txt-up">20MA上 3,822.5</span><span class="ma-pill ma-txt-down">60MA下 4,670.9</span><span class="ma-pill ma-txt-up">240MA上 3,987.8</span>
+            <span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">4,272.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">3,822.5</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">4,670.9</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">3,987.8</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -1209,7 +1228,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-cross-down">⚡剛跌破5MA 106.8</span><span class="ma-pill ma-cross-down">⚡剛跌破20MA 104.2</span><span class="ma-pill ma-txt-down">60MA下 123.3</span><span class="ma-pill ma-txt-down">240MA下 157.7</span>
+            <span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">106.8</span></span><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破20MA</span><span class="ma-val">104.2</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">123.3</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">157.7</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -1243,7 +1262,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE92Y0FmZU9reHVhbWtfbVpjaF9QNGYtdUJEbWYxVHJEOWU0YkpPWERwSW5yY2xxMndRRmFnNkJPalhXcDd2SmZuSGU4bkJYVDM2ZEp3?oc=5" target="_blank" rel="noopener noreferrer">宏觀(6568) 個股概覽 | 個股 - 股市</a> <span class="news-meta">(CMoney · 11/24 09:38)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pVXdIcTU3cUhVc0ktU011aE11ZzcxYTdfem9aUHdiNU1rSURWdUNKdnFweWxMUmpVb0dXelA5bjFHSXJKYlpNQ1JESTZDT1E?oc=5" target="_blank" rel="noopener noreferrer">宏觀推「光電複合」技術 搶長距離傳輸商機</a> <span class="news-meta">(鉅亨網 · 05/26 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxOYnp3TjdOel9ZZHZWSWM0dFh3Zkoza1lmbVhveF9Ga0NUQnNLaHYwVnN2dWFvejJ4VFkwZXd1SkNUSjhGX1VhOUtJU3RjSHQyRXhIVjd6TG1DZU1TNHhHUDNBX3hUM2UwVWlma25WR3RTR3F4aFJuU3RyR3dBTksxT3VBYXJaQzRjY1E?oc=5" target="_blank" rel="noopener noreferrer">【26Q2財報公告】宏觀(6568) Q2 營收3.1346億元，季減 9.21%、年成長 8.07%-CMoney 小編</a> <span class="news-meta">(CMoney投資網誌 · 08/05 15:00)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE92Y0FmZU9reHVhbWtfbVpjaF9QNGYtdUJEbWYxVHJEOWU0YkpPWERwSW5yY2xxMndRRmFnNkJPalhXcDd2SmZuSGU4bkJYVDM2ZEp3?oc=5" target="_blank" rel="noopener noreferrer">宏觀(6568) 個股概覽 | 個股 - 股市</a> <span class="news-meta">(CMoney · 11/24 09:38)</span></li><li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxOYnp3TjdOel9ZZHZWSWM0dFh3Zkoza1lmbVhveF9Ga0NUQnNLaHYwVnN2dWFvejJ4VFkwZXd1SkNUSjhGX1VhOUtJU3RjSHQyRXhIVjd6TG1DZU1TNHhHUDNBX3hUM2UwVWlma25WR3RTR3F4aFJuU3RyR3dBTksxT3VBYXJaQzRjY1E?oc=5" target="_blank" rel="noopener noreferrer">【26Q2財報公告】宏觀(6568) Q2 營收3.1346億元，季減 9.21%、年成長 8.07%-CMoney 小編</a> <span class="news-meta">(CMoney投資網誌 · 08/05 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pVXdIcTU3cUhVc0ktU011aE11ZzcxYTdfem9aUHdiNU1rSURWdUNKdnFweWxMUmpVb0dXelA5bjFHSXJKYlpNQ1JESTZDT1E?oc=5" target="_blank" rel="noopener noreferrer">宏觀推「光電複合」技術 搶長距離傳輸商機</a> <span class="news-meta">(鉅亨網 · 05/26 15:00)</span></li></ul>
               </div>
             </details>
           </div>
@@ -1269,7 +1288,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-cross-down">⚡剛跌破5MA 61.7</span><span class="ma-pill ma-txt-up">20MA上 61.6</span><span class="ma-pill ma-txt-down">60MA下 71.2</span><span class="ma-pill ma-txt-down">240MA下 78.8</span>
+            <span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">61.7</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">61.6</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">71.2</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">78.8</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -1303,7 +1322,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE81V3NZRC04S3ZPQTBVaEExVDdwZGNQT1k5UWdnN0xBYU9SbmxjaXY0OHFOQnFjQ085TmdPZHZmZVJkMWY1aEU4eXhqc0NNQ0U?oc=5" target="_blank" rel="noopener noreferrer">久元(6261)法說拋擴產訊號！今明年每年資本支出逾10億元，CPO測試設備已進入研發</a> <span class="news-meta">(鉅亨網 · 09/17 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9GOHdfazZmekZ6czgyUVhNVjhJQWN1ZWNBR1Z1S2puSHdHQzVTWWx0b2U4OXR1OTNwb2d1cnVSYlowYVNTY2doTjFiemRDaGF0QnRwcFp6SHhENTJaaTBOX0N2aUg5VDMzVVhxa01FSUVVODlGU2c?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 久元(6261)9月營收4.30億元年增率高達40.66％｜新聞快訊｜豐雲學堂</a> <span class="news-meta">(永豐金證券 · 10/08 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxOMU5iZmwyTGY1V3ZueGxzd0NKem1yVzlPMHdrbG81TEw5YlFFdGttUkw4OEVzeU11NDkyTWt6aW9OVi1xcWRLb2t4Wk1NaU9wREpJZXJtWEpjMTlnWWxmeFFYalV0U0cwdkRJQTdkYzJIal9hYXVPU2pkVV8yZHkxSnZpQ0M?oc=5" target="_blank" rel="noopener noreferrer">久元 2026-09-16 法說會</a> <span class="news-meta">(BigGo 財經 · 09/16 15:00)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE81V3NZRC04S3ZPQTBVaEExVDdwZGNQT1k5UWdnN0xBYU9SbmxjaXY0OHFOQnFjQ085TmdPZHZmZVJkMWY1aEU4eXhqc0NNQ0U?oc=5" target="_blank" rel="noopener noreferrer">久元(6261)法說拋擴產訊號！今明年每年資本支出逾10億元，CPO測試設備已進入研發</a> <span class="news-meta">(鉅亨網 · 09/17 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9GOHdfazZmekZ6czgyUVhNVjhJQWN1ZWNBR1Z1S2puSHdHQzVTWWx0b2U4OXR1OTNwb2d1cnVSYlowYVNTY2doTjFiemRDaGF0QnRwcFp6SHhENTJaaTBOX0N2aUg5VDMzVVhxa01FSUVVODlGU2c?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 久元(6261)9月營收4.30億元年增率高達40.66％｜新聞快訊｜豐雲學堂</a> <span class="news-meta">(永豐金證券 · 10/08 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxQeDFWcklKcHhEbFE4SDRWSDlvSXlqTHluMUlfRnhSaERZaEFrQTBCUkExVTBpanFrQ3ZZWVhzNnd1eWhiSFV3T3l1T1psWlJ1NEVTdEVRQ0hJRGFmUW9scWw3eG1PaGpJWXcxNzBaUDhaZ05wZ3hiUGJEMnVwbzNGV0JXbWxhU1B2V3BYMUhacVpXUQ?oc=5" target="_blank" rel="noopener noreferrer">雙引擎驅動久元下半年有望優於上半年- 新聞</a> <span class="news-meta">(MoneyDJ · 09/29 15:00)</span></li></ul>
               </div>
             </details>
           </div>
@@ -1329,7 +1348,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-cross-down">⚡剛跌破5MA 166.0</span><span class="ma-pill ma-txt-up">20MA上 162.9</span><span class="ma-pill ma-txt-down">60MA下 177.3</span><span class="ma-pill ma-txt-up">240MA上 154.1</span>
+            <span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">166.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">162.9</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">177.3</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">154.1</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -1363,7 +1382,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE9RRldhdXRzVGROX1ptRmkzWGVfVk10M3F5Sm9Rb2d6Z1g3ZEppaXd2eWhNTHpXTWFhX2NteFFpZG04anFIUkNLVmlwdzNfaXdVRXE5akthcWxLMUlBVm04WEhvZzhwWTNXb2c?oc=5" target="_blank" rel="noopener noreferrer">鴻海、廣達、緯穎營運模式將改變！法人揭AI代工廠「自救」新招：營收成長恐不再是關鍵- 上市櫃</a> <span class="news-meta">(旺得富理財網 · 12/04 06:51)</span></li><li><a href="https://news.google.com/rss/articles/CBMiggRBVV95cUxOTlcyRFh6cDJJY1VsMmNzWk5pbGJPUDRnX05Bb0RHSXlYaHRPa1pyNDNuNzRDVTlvc0UyMFNVRmxqRml4aXFKa0JfLWZCMF9CM0FEVUtEOHhtRTZQXzFzLW1QNDlTRlVOYXlfNVJNS3Z1WjExOFFTVmJBZDRySG1wTzFHZUw1anpWMHVGeEhBTDlnLU03d3VwNFlUZ1FkTm5vVmtEdk00Q2pCZ25kS2t3MVpLZDJfM1MxM0VnUXB6WVhRUXdpQ1FpMVQ3UTVhaWJLXzdnaEFidHE2UEVDYVB2aThvc1BWS3JPQWJYV0RYWWtvQUpJejZaMEMyUk5BclV1UmtkNmFYelJlZ1pnOGtEMG9YVGVOWEc4VnZqdUZTaFM0dTNuOTdVQWhxX1A4a1FGRVh6UUZYVFh2dG1qZm9MTWR3U1lJRlFVZ1lxUjR5cGpTeVR4Q2U0UU1uWmpMT3dkd20wN2FJc0JFRGo5b3hVel9GZnBFanctempHa21HRC1hczdDbkRsZTYwUG8yVXhXaUJPb29pVlR5MDlvd05ld0I3WVBCR1pGd0J1ZWNORThLbzlRQmRBdXdYTkdocDBqa1E2emxDX2JHLW1PanJqdnlJV0FkRkxxcnV4Y3I3b2lLSWlIT1RCM1RkQjUzWTctYnZMNms5R0VnLXdSbS02bEFn?oc=5" target="_blank" rel="noopener noreferrer">鴻海(2317) AI伺服器市占衝50%，緯創(3231)等供應鏈受惠？機櫃、資料中心成新戰場｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/09 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE40dUoyRi1HaWlraEMweWpySWVnOUlwNmoxX2hTMTdNZkVXXzhqNWViaEhqTFZ1UEdvUGlGQ3RENnluZXJIUTJHVUFhbWgzYXM?oc=5" target="_blank" rel="noopener noreferrer">緯創(3231)第三季營收首破兆元！AI伺服器占比衝上83%，2027年出貨續增</a> <span class="news-meta">(鉅亨網 · 11/18 16:00)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE9RRldhdXRzVGROX1ptRmkzWGVfVk10M3F5Sm9Rb2d6Z1g3ZEppaXd2eWhNTHpXTWFhX2NteFFpZG04anFIUkNLVmlwdzNfaXdVRXE5akthcWxLMUlBVm04WEhvZzhwWTNXb2c?oc=5" target="_blank" rel="noopener noreferrer">鴻海、廣達、緯穎營運模式將改變！法人揭AI代工廠「自救」新招：營收成長恐不再是關鍵- 上市櫃</a> <span class="news-meta">(旺得富理財網 · 12/04 06:51)</span></li><li><a href="https://news.google.com/rss/articles/CBMiggRBVV95cUxOTlcyRFh6cDJJY1VsMmNzWk5pbGJPUDRnX05Bb0RHSXlYaHRPa1pyNDNuNzRDVTlvc0UyMFNVRmxqRml4aXFKa0JfLWZCMF9CM0FEVUtEOHhtRTZQXzFzLW1QNDlTRlVOYXlfNVJNS3Z1WjExOFFTVmJBZDRySG1wTzFHZUw1anpWMHVGeEhBTDlnLU03d3VwNFlUZ1FkTm5vVmtEdk00Q2pCZ25kS2t3MVpLZDJfM1MxM0VnUXB6WVhRUXdpQ1FpMVQ3UTVhaWJLXzdnaEFidHE2UEVDYVB2aThvc1BWS3JPQWJYV0RYWWtvQUpJejZaMEMyUk5BclV1UmtkNmFYelJlZ1pnOGtEMG9YVGVOWEc4VnZqdUZTaFM0dTNuOTdVQWhxX1A4a1FGRVh6UUZYVFh2dG1qZm9MTWR3U1lJRlFVZ1lxUjR5cGpTeVR4Q2U0UU1uWmpMT3dkd20wN2FJc0JFRGo5b3hVel9GZnBFanctempHa21HRC1hczdDbkRsZTYwUG8yVXhXaUJPb29pVlR5MDlvd05ld0I3WVBCR1pGd0J1ZWNORThLbzlRQmRBdXdYTkdocDBqa1E2emxDX2JHLW1PanJqdnlJV0FkRkxxcnV4Y3I3b2lLSWlIT1RCM1RkQjUzWTctYnZMNms5R0VnLXdSbS02bEFn?oc=5" target="_blank" rel="noopener noreferrer">鴻海(2317) AI伺服器市占衝50%，緯創(3231)等供應鏈受惠？機櫃、資料中心成新戰場｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/09 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPWG5yZ1RUYS1CQUc4OUdFRU81cUNHZ3NqbC1qVld0VzBxaFotbGpyem9Hb1hyLVV3US1LRFVLdGh4MzRWRTNqLUVoR3FsTDlyd2xMUmJtRlRObmV0akpiVl8xWE1vRndxSnlRa1NTS0N3OFZ4ZWgybml1M3pXUTNzb3BMd01MY1drcXFmLUdB?oc=5" target="_blank" rel="noopener noreferrer">【13:03 即時新聞】緯創(3231)盤中走強，市場聚焦AI伺服器訂單動能</a> <span class="news-meta">(CMoney投資網誌 · 11/18 16:00)</span></li></ul>
               </div>
             </details>
           </div>
@@ -1389,7 +1408,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-txt-down">5MA下 1,628.0</span><span class="ma-pill ma-cross-down">⚡剛跌破20MA 1,554.0</span><span class="ma-pill ma-txt-down">60MA下 1,884.9</span><span class="ma-pill ma-txt-down">240MA下 1,648.3</span>
+            <span class="ma-pill ma-txt-down"><span class="ma-tag">5MA下</span><span class="ma-val">1,628.0</span></span><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破20MA</span><span class="ma-val">1,554.0</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">1,884.9</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">1,648.3</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -1449,7 +1468,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-txt-up">5MA上 240.4</span><span class="ma-pill ma-txt-up">20MA上 207.1</span><span class="ma-pill ma-txt-up">60MA上 189.4</span><span class="ma-pill ma-txt-up">240MA上 168.4</span>
+            <span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">240.4</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">207.1</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">60MA上</span><span class="ma-val">189.4</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">168.4</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -1483,7 +1502,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxNTkJhYWhTY1pEcFRkdjczcWwxZGxqVUxYSXlFNmxnQlZmckQwcmVEZ2ZDRnpUS28yUzY5dzc2QUlaZWdtZzlENlZLUjc0RmNNM2szUW55dGVhWWdpbm5fVGlBVXJCelNnclVnR0F3NlpZZC1DM1hnUC1TblZ1NXhPb3ZsTGw1c3Q4d2ZXSlJFNm8?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】6690安碁資訊營收創歷史新高，外資轉買強攻漲停還能追？</a> <span class="news-meta">(CMoney投資網誌 · 12/04 10:41)</span></li><li><a href="https://news.google.com/rss/articles/CBMinAFBVV95cUxOcnZHdWlidzVfdGtRLUw1ZG5fUWpmZG54QnNtS0Q1Q2tWcUxHRjNnVnpSOU9qQkFvS2VsaTFDWEE5QUJRSG9HeVRhU21yV0RHQVgzWUlicFEyQUMwZVJLRDl0UmdhOWpSemxodVJhanBBWThDVkNadGd5Yl9wQlJWR2dkVVZkRU91dmkzdkxIcEdiWU1iS2k2R2JDdnA?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊11月營收創高/月增39% 累計值寫年度新猷</a> <span class="news-meta">(台視全球資訊網 · 12/04 10:48)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE85SlRyMTRPTkprRERQbEpFdEdsZDJLR3Y3bUFod0tEamhpWEVOUHhjWVYwMjcxMU0xQTdTTzNYSGx2OGNIVjAtVUZrMGtEWHNpVFY4M19BbWtEZFBXQ0FFNG5YWHU?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 安碁資訊(6690)股價拉至漲停，漲停價280.5元，成交232張</a> <span class="news-meta">(TradingView · 12/04 11:02)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxNTkJhYWhTY1pEcFRkdjczcWwxZGxqVUxYSXlFNmxnQlZmckQwcmVEZ2ZDRnpUS28yUzY5dzc2QUlaZWdtZzlENlZLUjc0RmNNM2szUW55dGVhWWdpbm5fVGlBVXJCelNnclVnR0F3NlpZZC1DM1hnUC1TblZ1NXhPb3ZsTGw1c3Q4d2ZXSlJFNm8?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】6690安碁資訊營收創歷史新高，外資轉買強攻漲停還能追？</a> <span class="news-meta">(CMoney投資網誌 · 12/04 10:41)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNcUw0d1FXenBkY1VaMEt5ZC1LVWhGa2YyTGQ4S3gxTEg2SVRJNWlGRm1TLWx6OUozbjJNdFZHaHNxZFJyeWtvajFhQVZ3RDZQbzN6Q1ZzV1ZmSkt4QUwzZnNHQ2F5WWF2VUR1V19QZlFHRkpydGJBWWZGajdzQmY2UjVwX2NRZzZfMHNfLTRhVlZRZw?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊11月營收創高/月增39% 累計值寫年度新猷</a> <span class="news-meta">(台視全球資訊網 · 12/04 10:51)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE85SlRyMTRPTkprRERQbEpFdEdsZDJLR3Y3bUFod0tEamhpWEVOUHhjWVYwMjcxMU0xQTdTTzNYSGx2OGNIVjAtVUZrMGtEWHNpVFY4M19BbWtEZFBXQ0FFNG5YWHU?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 安碁資訊(6690)股價拉至漲停，漲停價280.5元，成交232張</a> <span class="news-meta">(TradingView · 12/04 11:02)</span></li></ul>
               </div>
             </details>
           </div>
@@ -1509,7 +1528,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-txt-down">5MA下 720.0</span><span class="ma-pill ma-txt-down">20MA下 722.6</span><span class="ma-pill ma-txt-down">60MA下 741.3</span><span class="ma-pill ma-txt-up">240MA上 618.2</span>
+            <span class="ma-pill ma-txt-down"><span class="ma-tag">5MA下</span><span class="ma-val">720.0</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">20MA下</span><span class="ma-val">722.6</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">741.3</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">618.2</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -1543,7 +1562,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQSXdkdzFPRjAwcDdGRzk2VXNiNmU1LXp1dURsblg5VHhpYkhzZGZsUi1XU3lyU3BWdDhQbXJjWXlQSk5VOTRKTFVYTzB5TmFZVWxOaWtEbTI3UV9kcXVTY0xwQlJ4ZnUzak5zOTNUWEZlQjB5RzlrNTFucEpkR1ZkamhHZElhT0JvVGVaYlRn?oc=5" target="_blank" rel="noopener noreferrer">【11:49 即時新聞】瑞昱(2379)盤中續強，網通與邊緣AI題材受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 11:49)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE9iSDdkZWd1bjdXNGZRdmZOUWhiUm1peTh2S1NGR2UwSVpQTDZwYmhTODZWc0tnclBvTWE0Z0hPQVZDSml6THRNUFJmMktHM25Nd1pKZ09B?oc=5" target="_blank" rel="noopener noreferrer">瑞昱(2379)前三季營收年增15.85%、連兩季創新高！PC出貨衰退，網通規格升級怎麼接棒？</a> <span class="news-meta">(優分析 UAnalyze · 11/20 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBpdFlubUpYX1lqTzQ1Q1pfckZTaG9oNk9LcUxzY0JYaTRhNklNc0w0LXBsREVmNkh6WEJhaHdhaWZkSVRxN3U0OVByV0RIQjRtT0g4ZG1lX0ZpQUdXc1dwTEowQlM?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 瑞昱(2379)8月營收124.59億元年增率高達28.08％</a> <span class="news-meta">(TradingView · 09/06 15:00)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQSXdkdzFPRjAwcDdGRzk2VXNiNmU1LXp1dURsblg5VHhpYkhzZGZsUi1XU3lyU3BWdDhQbXJjWXlQSk5VOTRKTFVYTzB5TmFZVWxOaWtEbTI3UV9kcXVTY0xwQlJ4ZnUzak5zOTNUWEZlQjB5RzlrNTFucEpkR1ZkamhHZElhT0JvVGVaYlRn?oc=5" target="_blank" rel="noopener noreferrer">【11:49 即時新聞】瑞昱(2379)盤中續強，網通與邊緣AI題材受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 11:49)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxPNHprY3pKTnpBRVVuS1RDdXp2Q1BtdnRReGZ5NGhSSFZjbFAyeEF4SjRORFBtNDBGc21UNWZ2aGNRV1BlaE4wOXBEZ3VxU24ydG9zb05Idkc3eElEMTRyaWVmOUFSN05aUEJkOTlhY0FqNTJGcEk5M3RiNDJTNlhSd2doclY2dmQxbWExSjlnMk9Cdw?oc=5" target="_blank" rel="noopener noreferrer">瑞昱 2379 2026Q3 法說會重點：Q3營收年增28%！Q4淡季還會下滑嗎？</a> <span class="news-meta">(StockFeel 股感 · 10/30 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE9iSDdkZWd1bjdXNGZRdmZOUWhiUm1peTh2S1NGR2UwSVpQTDZwYmhTODZWc0tnclBvTWE0Z0hPQVZDSml6THRNUFJmMktHM25Nd1pKZ09B?oc=5" target="_blank" rel="noopener noreferrer">瑞昱(2379)前三季營收年增15.85%、連兩季創新高！PC出貨衰退，網通規格升級怎麼接棒？</a> <span class="news-meta">(優分析 UAnalyze · 11/20 16:00)</span></li></ul>
               </div>
             </details>
           </div>
@@ -1569,7 +1588,7 @@
 
           <div class="sc-section-label">均線狀態（5 / 20 / 60 / 240MA）</div>
           <div class="sc-ma-row">
-            <span class="ma-pill ma-txt-up">5MA上 3,829.0</span><span class="ma-pill ma-txt-up">20MA上 3,555.5</span><span class="ma-pill ma-txt-down">60MA下 4,880.5</span><span class="ma-pill ma-txt-down">240MA下 6,229.9</span>
+            <span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">3,829.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">3,555.5</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">4,880.5</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">6,229.9</span></span>
           </div>
 
           <div class="sc-action-box">
@@ -1636,7 +1655,7 @@
             <div class="td-chg price-down">▼ 160.00 (-8.74%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down">⚡剛跌破5MA 1,675.0</span><span class="ma-pill ma-cross-down">⚡剛跌破20MA 1,714.2</span><span class="ma-pill ma-txt-down">60MA下 2,335.0</span><span class="ma-pill ma-txt-down">240MA下 1,892.2</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">1,675.0</span></span><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破20MA</span><span class="ma-val">1,714.2</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">2,335.0</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">1,892.2</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -1687,7 +1706,7 @@
             <div class="td-chg price-up">▲ 12.00 (+9.84%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up">5MA上 118.7</span><span class="ma-pill ma-txt-up">20MA上 110.5</span><span class="ma-pill ma-txt-up">60MA上 114.7</span><span class="ma-pill ma-txt-up">240MA上 92.8</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">118.7</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">110.5</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">60MA上</span><span class="ma-val">114.7</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">92.8</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -1720,7 +1739,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOY1pqMjA1SnpQTVo1QzdhdmhPekRaa0hxNmRTVlhleUZOQklJck5ZbDNfMWpDeVJuQzNxbEl3OTJabFVQNUt3R2oyZ0lOWVM3OF9XdjFmSzM0akZkd0tseWttOTVfeDFINXZzRHBNY0FDQzdIZ3Q1X3g4c0ZDWGd5azF5VDNsbWZuY1QwV2l3?oc=5" target="_blank" rel="noopener noreferrer">【10:29 即時新聞】瑞祺電通(6416)亮燈漲停，資安網通題材續吸金</a> <span class="news-meta">(CMoney投資網誌 · 12/04 10:31)</span></li><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBxa2Jncy1HQ1k2VjB6Z1llOXpvaU5KZ1AyQ3dlejJYbWppd2l6VU1HMjBVcmxxR2tUd1lJaFRZNTgxQWMxcHozaDVjSE14cy1WSnVHcVFuX01Vb2RqNjkwWTZLZ0liemVYN2dPZG1kVQ?oc=5" target="_blank" rel="noopener noreferrer">瑞祺電通（6416）：資安平台擴張，2027 年成長看新專案落地</a> <span class="news-meta">(理財周刊 · 12/01 14:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTFA4a19sM1BJTDY1SGRxRGdsLW51OGR4MkJUcGV0a0lqSV9oSkNEXzZnYVZXODdicDBpM2NxTWNzVlUtbi1PMFpNUkZYREZFckdMWUw3NG53MHZWWXQzZnc?oc=5" target="_blank" rel="noopener noreferrer">瑞祺電通（6416）2027資安題材來了－熱門話題｜股市爆料同學會</a> <span class="news-meta">(CMoney · 12/04 03:21)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOY1pqMjA1SnpQTVo1QzdhdmhPekRaa0hxNmRTVlhleUZOQklJck5ZbDNfMWpDeVJuQzNxbEl3OTJabFVQNUt3R2oyZ0lOWVM3OF9XdjFmSzM0akZkd0tseWttOTVfeDFINXZzRHBNY0FDQzdIZ3Q1X3g4c0ZDWGd5azF5VDNsbWZuY1QwV2l3?oc=5" target="_blank" rel="noopener noreferrer">【10:29 即時新聞】瑞祺電通(6416)亮燈漲停，資安網通題材續吸金</a> <span class="news-meta">(CMoney投資網誌 · 12/04 10:31)</span></li><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBxa2Jncy1HQ1k2VjB6Z1llOXpvaU5KZ1AyQ3dlejJYbWppd2l6VU1HMjBVcmxxR2tUd1lJaFRZNTgxQWMxcHozaDVjSE14cy1WSnVHcVFuX01Vb2RqNjkwWTZLZ0liemVYN2dPZG1kVQ?oc=5" target="_blank" rel="noopener noreferrer">瑞祺電通（6416）：資安平台擴張，2027 年成長看新專案落地</a> <span class="news-meta">(理財周刊 · 12/01 14:57)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxOeXlDNnR6OG1zalJ5RE9HdTRKVUdDT3JzTG5uRUVnTGNFMEJuQVRIMkNhRHlWNDZvaTdKR3RrZG5aNUQzVHNib0d6dWozQmVUX2R0TkZYTlc1UVlVUmZFc0NTenVHaENvalVidXhaVm1sa0tyWExDWTFWc0RzdTRFNXQxdzVoQUNXbEFadGZHclJiZw?oc=5" target="_blank" rel="noopener noreferrer">駭客攻擊頻傳，瑞祺電通獲日系客戶追加訂單- 新聞</a> <span class="news-meta">(MoneyDJ · 12/04 11:08)</span></li></ul>
               </div>
             </details>
           </td>
@@ -1738,7 +1757,7 @@
             <div class="td-chg price-down">▼ 55.00 (-6.33%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down">⚡剛跌破5MA 816.2</span><span class="ma-pill ma-txt-up">20MA上 810.0</span><span class="ma-pill ma-txt-down">60MA下 1,159.5</span><span class="ma-pill ma-txt-down">240MA下 1,209.4</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">816.2</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">810.0</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">1,159.5</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">1,209.4</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -1789,7 +1808,7 @@
             <div class="td-chg price-down">▼ 55.00 (-2.38%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down">⚡剛跌破5MA 2,289.0</span><span class="ma-pill ma-txt-up">20MA上 2,222.2</span><span class="ma-pill ma-txt-down">60MA下 2,361.1</span><span class="ma-pill ma-txt-up">240MA上 2,140.1</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">2,289.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">2,222.2</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">2,361.1</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">2,140.1</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -1840,7 +1859,7 @@
             <div class="td-chg price-down">▼ 35.00 (-2.83%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up">5MA上 1,178.0</span><span class="ma-pill ma-txt-up">20MA上 1,130.5</span><span class="ma-pill ma-txt-down">60MA下 1,494.2</span><span class="ma-pill ma-txt-down">240MA下 1,607.3</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">1,178.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">1,130.5</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">1,494.2</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">1,607.3</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -1891,7 +1910,7 @@
             <div class="td-chg price-down">▼ 105.00 (-2.08%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up">5MA上 4,737.0</span><span class="ma-pill ma-txt-up">20MA上 4,264.0</span><span class="ma-pill ma-txt-up">60MA上 4,892.8</span><span class="ma-pill ma-txt-up">240MA上 4,600.1</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">4,737.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">4,264.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">60MA上</span><span class="ma-val">4,892.8</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">4,600.1</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -1942,7 +1961,7 @@
             <div class="td-chg price-up">▲ 235.00 (+9.96%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up">5MA上 2,286.0</span><span class="ma-pill ma-txt-up">20MA上 2,120.2</span><span class="ma-pill ma-cross-up">⚡剛站上60MA 2,538.4</span><span class="ma-pill ma-txt-down">240MA下 2,624.8</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">2,286.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">2,120.2</span></span><span class="ma-pill ma-cross-up"><span class="ma-tag">⚡站上60MA</span><span class="ma-val">2,538.4</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">2,624.8</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -1975,7 +1994,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBLR1dOd3BPaTBIS0wwTTJyUGlIejFPS1lMVDRUSmktM2lkWVVkTkcwWWsxelg3OS01REp6OVpIbFl0ZkwyWVlMeXlrbThYYlRNM2RseWQ2eG0wdkVoVFBJcERTN3kwalNGY1YyRlN6WQ?oc=5" target="_blank" rel="noopener noreferrer">力旺（3529）搶攻 AI 時代硬體資安 Security IP 營收年增逾兩倍、後量子密碼布局領先</a> <span class="news-meta">(理財周刊 · 12/04 10:23)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxPMXVsRTc0cGYyamFCcl9iS1FqczhMQkZjWEJPQTdmTHA0a2hyX0lqYWVGeW1RUmMtdjdIVzd6OHlFUHdEU0dYNVY0dkN1eUNOUXc1T1doMUEtZlBKS0owWkVocHQwcTBFRWhFLWRaQlFBVzVDOXByajZpVFlrVWJUb0txcXJwQmhwTjcyMllaVnQ?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】力旺受惠先進製程與AI安全需求，法人看好2027年IP產值攀升！</a> <span class="news-meta">(CMoney投資網誌 · 12/04 14:58)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQYTZlSlFPaVlhUUs2T0o0WVlVUVVGeTAtODRuR2VBRHF6LUpGNHFoU1RYYTRFZWJXeGNyUmNuOEY2ZFczZTBWVE1MRjNucnVJVmRuQWtTUEhzcEtlT212UE5qN1p3aXpnUUhNTzQ4Tk5IWWpOZ0otTmtKWUF5b3lEbnltNmdlTm9O?oc=5" target="_blank" rel="noopener noreferrer">焦點股：力旺(3529)3奈米量產、2奈米明年導入，股價跳空漲停</a> <span class="news-meta">(富聯網 · 12/04 10:29)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBLR1dOd3BPaTBIS0wwTTJyUGlIejFPS1lMVDRUSmktM2lkWVVkTkcwWWsxelg3OS01REp6OVpIbFl0ZkwyWVlMeXlrbThYYlRNM2RseWQ2eG0wdkVoVFBJcERTN3kwalNGY1YyRlN6WQ?oc=5" target="_blank" rel="noopener noreferrer">力旺（3529）搶攻 AI 時代硬體資安 Security IP 營收年增逾兩倍、後量子密碼布局領先</a> <span class="news-meta">(理財周刊 · 12/04 10:23)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQOHVQNkVUUWRrb1lDSUJjekJDbXpEZWwwaWEzbFNjTzFlNkxxelBVbFZ3NEw0ZU5nRFJxUTl1M1JFcGY1UVdVcTlTUmNhTlIyQlZMX0pmdHJLWVFuY3E0R3M1WEcxRGc5Z0lsUF9vYVdQZGNESlhSOTE1cVJYOHkxaU1OS3l2VzdWdFpDc1M0R1E?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】力旺本周股價強勢反彈大漲39.14%，躋身台股漲幅前十名排行榜！</a> <span class="news-meta">(CMoney投資網誌 · 12/04 22:55)</span></li><li><a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxQYTZlSlFPaVlhUUs2T0o0WVlVUVVGeTAtODRuR2VBRHF6LUpGNHFoU1RYYTRFZWJXeGNyUmNuOEY2ZFczZTBWVE1MRjNucnVJVmRuQWtTUEhzcEtlT212UE5qN1p3aXpnUUhNTzQ4Tk5IWWpOZ0otTmtKWUF5b3lEbnltNmdlTm9O?oc=5" target="_blank" rel="noopener noreferrer">焦點股：力旺(3529)3奈米量產、2奈米明年導入，股價跳空漲停</a> <span class="news-meta">(富聯網 · 12/04 10:29)</span></li></ul>
               </div>
             </details>
           </td>
@@ -1993,7 +2012,7 @@
             <div class="td-chg price-down">▼ 125.00 (-2.72%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up">5MA上 4,272.0</span><span class="ma-pill ma-txt-up">20MA上 3,822.5</span><span class="ma-pill ma-txt-down">60MA下 4,670.9</span><span class="ma-pill ma-txt-up">240MA上 3,987.8</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">4,272.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">3,822.5</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">4,670.9</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">3,987.8</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -2044,7 +2063,7 @@
             <div class="td-chg price-down">▼ 5.00 (-4.61%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down">⚡剛跌破5MA 106.8</span><span class="ma-pill ma-cross-down">⚡剛跌破20MA 104.2</span><span class="ma-pill ma-txt-down">60MA下 123.3</span><span class="ma-pill ma-txt-down">240MA下 157.7</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">106.8</span></span><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破20MA</span><span class="ma-val">104.2</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">123.3</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">157.7</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -2077,7 +2096,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE92Y0FmZU9reHVhbWtfbVpjaF9QNGYtdUJEbWYxVHJEOWU0YkpPWERwSW5yY2xxMndRRmFnNkJPalhXcDd2SmZuSGU4bkJYVDM2ZEp3?oc=5" target="_blank" rel="noopener noreferrer">宏觀(6568) 個股概覽 | 個股 - 股市</a> <span class="news-meta">(CMoney · 11/24 09:38)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pVXdIcTU3cUhVc0ktU011aE11ZzcxYTdfem9aUHdiNU1rSURWdUNKdnFweWxMUmpVb0dXelA5bjFHSXJKYlpNQ1JESTZDT1E?oc=5" target="_blank" rel="noopener noreferrer">宏觀推「光電複合」技術 搶長距離傳輸商機</a> <span class="news-meta">(鉅亨網 · 05/26 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxOYnp3TjdOel9ZZHZWSWM0dFh3Zkoza1lmbVhveF9Ga0NUQnNLaHYwVnN2dWFvejJ4VFkwZXd1SkNUSjhGX1VhOUtJU3RjSHQyRXhIVjd6TG1DZU1TNHhHUDNBX3hUM2UwVWlma25WR3RTR3F4aFJuU3RyR3dBTksxT3VBYXJaQzRjY1E?oc=5" target="_blank" rel="noopener noreferrer">【26Q2財報公告】宏觀(6568) Q2 營收3.1346億元，季減 9.21%、年成長 8.07%-CMoney 小編</a> <span class="news-meta">(CMoney投資網誌 · 08/05 15:00)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE92Y0FmZU9reHVhbWtfbVpjaF9QNGYtdUJEbWYxVHJEOWU0YkpPWERwSW5yY2xxMndRRmFnNkJPalhXcDd2SmZuSGU4bkJYVDM2ZEp3?oc=5" target="_blank" rel="noopener noreferrer">宏觀(6568) 個股概覽 | 個股 - 股市</a> <span class="news-meta">(CMoney · 11/24 09:38)</span></li><li><a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxOYnp3TjdOel9ZZHZWSWM0dFh3Zkoza1lmbVhveF9Ga0NUQnNLaHYwVnN2dWFvejJ4VFkwZXd1SkNUSjhGX1VhOUtJU3RjSHQyRXhIVjd6TG1DZU1TNHhHUDNBX3hUM2UwVWlma25WR3RTR3F4aFJuU3RyR3dBTksxT3VBYXJaQzRjY1E?oc=5" target="_blank" rel="noopener noreferrer">【26Q2財報公告】宏觀(6568) Q2 營收3.1346億元，季減 9.21%、年成長 8.07%-CMoney 小編</a> <span class="news-meta">(CMoney投資網誌 · 08/05 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE9pVXdIcTU3cUhVc0ktU011aE11ZzcxYTdfem9aUHdiNU1rSURWdUNKdnFweWxMUmpVb0dXelA5bjFHSXJKYlpNQ1JESTZDT1E?oc=5" target="_blank" rel="noopener noreferrer">宏觀推「光電複合」技術 搶長距離傳輸商機</a> <span class="news-meta">(鉅亨網 · 05/26 15:00)</span></li></ul>
               </div>
             </details>
           </td>
@@ -2095,7 +2114,7 @@
             <div class="td-chg price-down">▼ 0.80 (-1.28%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down">⚡剛跌破5MA 61.7</span><span class="ma-pill ma-txt-up">20MA上 61.6</span><span class="ma-pill ma-txt-down">60MA下 71.2</span><span class="ma-pill ma-txt-down">240MA下 78.8</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">61.7</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">61.6</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">71.2</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">78.8</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -2128,7 +2147,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE81V3NZRC04S3ZPQTBVaEExVDdwZGNQT1k5UWdnN0xBYU9SbmxjaXY0OHFOQnFjQ085TmdPZHZmZVJkMWY1aEU4eXhqc0NNQ0U?oc=5" target="_blank" rel="noopener noreferrer">久元(6261)法說拋擴產訊號！今明年每年資本支出逾10億元，CPO測試設備已進入研發</a> <span class="news-meta">(鉅亨網 · 09/17 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9GOHdfazZmekZ6czgyUVhNVjhJQWN1ZWNBR1Z1S2puSHdHQzVTWWx0b2U4OXR1OTNwb2d1cnVSYlowYVNTY2doTjFiemRDaGF0QnRwcFp6SHhENTJaaTBOX0N2aUg5VDMzVVhxa01FSUVVODlGU2c?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 久元(6261)9月營收4.30億元年增率高達40.66％｜新聞快訊｜豐雲學堂</a> <span class="news-meta">(永豐金證券 · 10/08 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxOMU5iZmwyTGY1V3ZueGxzd0NKem1yVzlPMHdrbG81TEw5YlFFdGttUkw4OEVzeU11NDkyTWt6aW9OVi1xcWRLb2t4Wk1NaU9wREpJZXJtWEpjMTlnWWxmeFFYalV0U0cwdkRJQTdkYzJIal9hYXVPU2pkVV8yZHkxSnZpQ0M?oc=5" target="_blank" rel="noopener noreferrer">久元 2026-09-16 法說會</a> <span class="news-meta">(BigGo 財經 · 09/16 15:00)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE81V3NZRC04S3ZPQTBVaEExVDdwZGNQT1k5UWdnN0xBYU9SbmxjaXY0OHFOQnFjQ085TmdPZHZmZVJkMWY1aEU4eXhqc0NNQ0U?oc=5" target="_blank" rel="noopener noreferrer">久元(6261)法說拋擴產訊號！今明年每年資本支出逾10億元，CPO測試設備已進入研發</a> <span class="news-meta">(鉅亨網 · 09/17 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9GOHdfazZmekZ6czgyUVhNVjhJQWN1ZWNBR1Z1S2puSHdHQzVTWWx0b2U4OXR1OTNwb2d1cnVSYlowYVNTY2doTjFiemRDaGF0QnRwcFp6SHhENTJaaTBOX0N2aUg5VDMzVVhxa01FSUVVODlGU2c?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 久元(6261)9月營收4.30億元年增率高達40.66％｜新聞快訊｜豐雲學堂</a> <span class="news-meta">(永豐金證券 · 10/08 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxQeDFWcklKcHhEbFE4SDRWSDlvSXlqTHluMUlfRnhSaERZaEFrQTBCUkExVTBpanFrQ3ZZWVhzNnd1eWhiSFV3T3l1T1psWlJ1NEVTdEVRQ0hJRGFmUW9scWw3eG1PaGpJWXcxNzBaUDhaZ05wZ3hiUGJEMnVwbzNGV0JXbWxhU1B2V3BYMUhacVpXUQ?oc=5" target="_blank" rel="noopener noreferrer">雙引擎驅動久元下半年有望優於上半年- 新聞</a> <span class="news-meta">(MoneyDJ · 09/29 15:00)</span></li></ul>
               </div>
             </details>
           </td>
@@ -2146,7 +2165,7 @@
             <div class="td-chg price-down">▼ 3.00 (-1.80%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down">⚡剛跌破5MA 166.0</span><span class="ma-pill ma-txt-up">20MA上 162.9</span><span class="ma-pill ma-txt-down">60MA下 177.3</span><span class="ma-pill ma-txt-up">240MA上 154.1</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破5MA</span><span class="ma-val">166.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">162.9</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">177.3</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">154.1</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -2179,7 +2198,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE9RRldhdXRzVGROX1ptRmkzWGVfVk10M3F5Sm9Rb2d6Z1g3ZEppaXd2eWhNTHpXTWFhX2NteFFpZG04anFIUkNLVmlwdzNfaXdVRXE5akthcWxLMUlBVm04WEhvZzhwWTNXb2c?oc=5" target="_blank" rel="noopener noreferrer">鴻海、廣達、緯穎營運模式將改變！法人揭AI代工廠「自救」新招：營收成長恐不再是關鍵- 上市櫃</a> <span class="news-meta">(旺得富理財網 · 12/04 06:51)</span></li><li><a href="https://news.google.com/rss/articles/CBMiggRBVV95cUxOTlcyRFh6cDJJY1VsMmNzWk5pbGJPUDRnX05Bb0RHSXlYaHRPa1pyNDNuNzRDVTlvc0UyMFNVRmxqRml4aXFKa0JfLWZCMF9CM0FEVUtEOHhtRTZQXzFzLW1QNDlTRlVOYXlfNVJNS3Z1WjExOFFTVmJBZDRySG1wTzFHZUw1anpWMHVGeEhBTDlnLU03d3VwNFlUZ1FkTm5vVmtEdk00Q2pCZ25kS2t3MVpLZDJfM1MxM0VnUXB6WVhRUXdpQ1FpMVQ3UTVhaWJLXzdnaEFidHE2UEVDYVB2aThvc1BWS3JPQWJYV0RYWWtvQUpJejZaMEMyUk5BclV1UmtkNmFYelJlZ1pnOGtEMG9YVGVOWEc4VnZqdUZTaFM0dTNuOTdVQWhxX1A4a1FGRVh6UUZYVFh2dG1qZm9MTWR3U1lJRlFVZ1lxUjR5cGpTeVR4Q2U0UU1uWmpMT3dkd20wN2FJc0JFRGo5b3hVel9GZnBFanctempHa21HRC1hczdDbkRsZTYwUG8yVXhXaUJPb29pVlR5MDlvd05ld0I3WVBCR1pGd0J1ZWNORThLbzlRQmRBdXdYTkdocDBqa1E2emxDX2JHLW1PanJqdnlJV0FkRkxxcnV4Y3I3b2lLSWlIT1RCM1RkQjUzWTctYnZMNms5R0VnLXdSbS02bEFn?oc=5" target="_blank" rel="noopener noreferrer">鴻海(2317) AI伺服器市占衝50%，緯創(3231)等供應鏈受惠？機櫃、資料中心成新戰場｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/09 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE40dUoyRi1HaWlraEMweWpySWVnOUlwNmoxX2hTMTdNZkVXXzhqNWViaEhqTFZ1UEdvUGlGQ3RENnluZXJIUTJHVUFhbWgzYXM?oc=5" target="_blank" rel="noopener noreferrer">緯創(3231)第三季營收首破兆元！AI伺服器占比衝上83%，2027年出貨續增</a> <span class="news-meta">(鉅亨網 · 11/18 16:00)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE9RRldhdXRzVGROX1ptRmkzWGVfVk10M3F5Sm9Rb2d6Z1g3ZEppaXd2eWhNTHpXTWFhX2NteFFpZG04anFIUkNLVmlwdzNfaXdVRXE5akthcWxLMUlBVm04WEhvZzhwWTNXb2c?oc=5" target="_blank" rel="noopener noreferrer">鴻海、廣達、緯穎營運模式將改變！法人揭AI代工廠「自救」新招：營收成長恐不再是關鍵- 上市櫃</a> <span class="news-meta">(旺得富理財網 · 12/04 06:51)</span></li><li><a href="https://news.google.com/rss/articles/CBMiggRBVV95cUxOTlcyRFh6cDJJY1VsMmNzWk5pbGJPUDRnX05Bb0RHSXlYaHRPa1pyNDNuNzRDVTlvc0UyMFNVRmxqRml4aXFKa0JfLWZCMF9CM0FEVUtEOHhtRTZQXzFzLW1QNDlTRlVOYXlfNVJNS3Z1WjExOFFTVmJBZDRySG1wTzFHZUw1anpWMHVGeEhBTDlnLU03d3VwNFlUZ1FkTm5vVmtEdk00Q2pCZ25kS2t3MVpLZDJfM1MxM0VnUXB6WVhRUXdpQ1FpMVQ3UTVhaWJLXzdnaEFidHE2UEVDYVB2aThvc1BWS3JPQWJYV0RYWWtvQUpJejZaMEMyUk5BclV1UmtkNmFYelJlZ1pnOGtEMG9YVGVOWEc4VnZqdUZTaFM0dTNuOTdVQWhxX1A4a1FGRVh6UUZYVFh2dG1qZm9MTWR3U1lJRlFVZ1lxUjR5cGpTeVR4Q2U0UU1uWmpMT3dkd20wN2FJc0JFRGo5b3hVel9GZnBFanctempHa21HRC1hczdDbkRsZTYwUG8yVXhXaUJPb29pVlR5MDlvd05ld0I3WVBCR1pGd0J1ZWNORThLbzlRQmRBdXdYTkdocDBqa1E2emxDX2JHLW1PanJqdnlJV0FkRkxxcnV4Y3I3b2lLSWlIT1RCM1RkQjUzWTctYnZMNms5R0VnLXdSbS02bEFn?oc=5" target="_blank" rel="noopener noreferrer">鴻海(2317) AI伺服器市占衝50%，緯創(3231)等供應鏈受惠？機櫃、資料中心成新戰場｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/09 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPWG5yZ1RUYS1CQUc4OUdFRU81cUNHZ3NqbC1qVld0VzBxaFotbGpyem9Hb1hyLVV3US1LRFVLdGh4MzRWRTNqLUVoR3FsTDlyd2xMUmJtRlRObmV0akpiVl8xWE1vRndxSnlRa1NTS0N3OFZ4ZWgybml1M3pXUTNzb3BMd01MY1drcXFmLUdB?oc=5" target="_blank" rel="noopener noreferrer">【13:03 即時新聞】緯創(3231)盤中走強，市場聚焦AI伺服器訂單動能</a> <span class="news-meta">(CMoney投資網誌 · 11/18 16:00)</span></li></ul>
               </div>
             </details>
           </td>
@@ -2197,7 +2216,7 @@
             <div class="td-chg price-down">▼ 90.00 (-5.49%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-down">5MA下 1,628.0</span><span class="ma-pill ma-cross-down">⚡剛跌破20MA 1,554.0</span><span class="ma-pill ma-txt-down">60MA下 1,884.9</span><span class="ma-pill ma-txt-down">240MA下 1,648.3</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-down"><span class="ma-tag">5MA下</span><span class="ma-val">1,628.0</span></span><span class="ma-pill ma-cross-down"><span class="ma-tag">⚡跌破20MA</span><span class="ma-val">1,554.0</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">1,884.9</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">1,648.3</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -2248,7 +2267,7 @@
             <div class="td-chg price-up">▲ 25.50 (+10.00%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up">5MA上 240.4</span><span class="ma-pill ma-txt-up">20MA上 207.1</span><span class="ma-pill ma-txt-up">60MA上 189.4</span><span class="ma-pill ma-txt-up">240MA上 168.4</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">240.4</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">207.1</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">60MA上</span><span class="ma-val">189.4</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">168.4</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -2281,7 +2300,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxNTkJhYWhTY1pEcFRkdjczcWwxZGxqVUxYSXlFNmxnQlZmckQwcmVEZ2ZDRnpUS28yUzY5dzc2QUlaZWdtZzlENlZLUjc0RmNNM2szUW55dGVhWWdpbm5fVGlBVXJCelNnclVnR0F3NlpZZC1DM1hnUC1TblZ1NXhPb3ZsTGw1c3Q4d2ZXSlJFNm8?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】6690安碁資訊營收創歷史新高，外資轉買強攻漲停還能追？</a> <span class="news-meta">(CMoney投資網誌 · 12/04 10:41)</span></li><li><a href="https://news.google.com/rss/articles/CBMinAFBVV95cUxOcnZHdWlidzVfdGtRLUw1ZG5fUWpmZG54QnNtS0Q1Q2tWcUxHRjNnVnpSOU9qQkFvS2VsaTFDWEE5QUJRSG9HeVRhU21yV0RHQVgzWUlicFEyQUMwZVJLRDl0UmdhOWpSemxodVJhanBBWThDVkNadGd5Yl9wQlJWR2dkVVZkRU91dmkzdkxIcEdiWU1iS2k2R2JDdnA?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊11月營收創高/月增39% 累計值寫年度新猷</a> <span class="news-meta">(台視全球資訊網 · 12/04 10:48)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE85SlRyMTRPTkprRERQbEpFdEdsZDJLR3Y3bUFod0tEamhpWEVOUHhjWVYwMjcxMU0xQTdTTzNYSGx2OGNIVjAtVUZrMGtEWHNpVFY4M19BbWtEZFBXQ0FFNG5YWHU?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 安碁資訊(6690)股價拉至漲停，漲停價280.5元，成交232張</a> <span class="news-meta">(TradingView · 12/04 11:02)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxNTkJhYWhTY1pEcFRkdjczcWwxZGxqVUxYSXlFNmxnQlZmckQwcmVEZ2ZDRnpUS28yUzY5dzc2QUlaZWdtZzlENlZLUjc0RmNNM2szUW55dGVhWWdpbm5fVGlBVXJCelNnclVnR0F3NlpZZC1DM1hnUC1TblZ1NXhPb3ZsTGw1c3Q4d2ZXSlJFNm8?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】6690安碁資訊營收創歷史新高，外資轉買強攻漲停還能追？</a> <span class="news-meta">(CMoney投資網誌 · 12/04 10:41)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNcUw0d1FXenBkY1VaMEt5ZC1LVWhGa2YyTGQ4S3gxTEg2SVRJNWlGRm1TLWx6OUozbjJNdFZHaHNxZFJyeWtvajFhQVZ3RDZQbzN6Q1ZzV1ZmSkt4QUwzZnNHQ2F5WWF2VUR1V19QZlFHRkpydGJBWWZGajdzQmY2UjVwX2NRZzZfMHNfLTRhVlZRZw?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊11月營收創高/月增39% 累計值寫年度新猷</a> <span class="news-meta">(台視全球資訊網 · 12/04 10:51)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE85SlRyMTRPTkprRERQbEpFdEdsZDJLR3Y3bUFod0tEamhpWEVOUHhjWVYwMjcxMU0xQTdTTzNYSGx2OGNIVjAtVUZrMGtEWHNpVFY4M19BbWtEZFBXQ0FFNG5YWHU?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 安碁資訊(6690)股價拉至漲停，漲停價280.5元，成交232張</a> <span class="news-meta">(TradingView · 12/04 11:02)</span></li></ul>
               </div>
             </details>
           </td>
@@ -2299,7 +2318,7 @@
             <div class="td-chg price-down">▼ 13.00 (-1.83%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-down">5MA下 720.0</span><span class="ma-pill ma-txt-down">20MA下 722.6</span><span class="ma-pill ma-txt-down">60MA下 741.3</span><span class="ma-pill ma-txt-up">240MA上 618.2</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-down"><span class="ma-tag">5MA下</span><span class="ma-val">720.0</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">20MA下</span><span class="ma-val">722.6</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">741.3</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">618.2</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
@@ -2332,7 +2351,7 @@
                 <span class="chevron-sm">▾</span>
               </summary>
               <div class="news-content">
-                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQSXdkdzFPRjAwcDdGRzk2VXNiNmU1LXp1dURsblg5VHhpYkhzZGZsUi1XU3lyU3BWdDhQbXJjWXlQSk5VOTRKTFVYTzB5TmFZVWxOaWtEbTI3UV9kcXVTY0xwQlJ4ZnUzak5zOTNUWEZlQjB5RzlrNTFucEpkR1ZkamhHZElhT0JvVGVaYlRn?oc=5" target="_blank" rel="noopener noreferrer">【11:49 即時新聞】瑞昱(2379)盤中續強，網通與邊緣AI題材受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 11:49)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE9iSDdkZWd1bjdXNGZRdmZOUWhiUm1peTh2S1NGR2UwSVpQTDZwYmhTODZWc0tnclBvTWE0Z0hPQVZDSml6THRNUFJmMktHM25Nd1pKZ09B?oc=5" target="_blank" rel="noopener noreferrer">瑞昱(2379)前三季營收年增15.85%、連兩季創新高！PC出貨衰退，網通規格升級怎麼接棒？</a> <span class="news-meta">(優分析 UAnalyze · 11/20 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBpdFlubUpYX1lqTzQ1Q1pfckZTaG9oNk9LcUxzY0JYaTRhNklNc0w0LXBsREVmNkh6WEJhaHdhaWZkSVRxN3U0OVByV0RIQjRtT0g4ZG1lX0ZpQUdXc1dwTEowQlM?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 瑞昱(2379)8月營收124.59億元年增率高達28.08％</a> <span class="news-meta">(TradingView · 09/06 15:00)</span></li></ul>
+                <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQSXdkdzFPRjAwcDdGRzk2VXNiNmU1LXp1dURsblg5VHhpYkhzZGZsUi1XU3lyU3BWdDhQbXJjWXlQSk5VOTRKTFVYTzB5TmFZVWxOaWtEbTI3UV9kcXVTY0xwQlJ4ZnUzak5zOTNUWEZlQjB5RzlrNTFucEpkR1ZkamhHZElhT0JvVGVaYlRn?oc=5" target="_blank" rel="noopener noreferrer">【11:49 即時新聞】瑞昱(2379)盤中續強，網通與邊緣AI題材受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 11:49)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxPNHprY3pKTnpBRVVuS1RDdXp2Q1BtdnRReGZ5NGhSSFZjbFAyeEF4SjRORFBtNDBGc21UNWZ2aGNRV1BlaE4wOXBEZ3VxU24ydG9zb05Idkc3eElEMTRyaWVmOUFSN05aUEJkOTlhY0FqNTJGcEk5M3RiNDJTNlhSd2doclY2dmQxbWExSjlnMk9Cdw?oc=5" target="_blank" rel="noopener noreferrer">瑞昱 2379 2026Q3 法說會重點：Q3營收年增28%！Q4淡季還會下滑嗎？</a> <span class="news-meta">(StockFeel 股感 · 10/30 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE9iSDdkZWd1bjdXNGZRdmZOUWhiUm1peTh2S1NGR2UwSVpQTDZwYmhTODZWc0tnclBvTWE0Z0hPQVZDSml6THRNUFJmMktHM25Nd1pKZ09B?oc=5" target="_blank" rel="noopener noreferrer">瑞昱(2379)前三季營收年增15.85%、連兩季創新高！PC出貨衰退，網通規格升級怎麼接棒？</a> <span class="news-meta">(優分析 UAnalyze · 11/20 16:00)</span></li></ul>
               </div>
             </details>
           </td>
@@ -2350,7 +2369,7 @@
             <div class="td-chg price-down">▼ 100.00 (-2.50%)</div>
           </td>
           <td class="col-ma">
-            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up">5MA上 3,829.0</span><span class="ma-pill ma-txt-up">20MA上 3,555.5</span><span class="ma-pill ma-txt-down">60MA下 4,880.5</span><span class="ma-pill ma-txt-down">240MA下 6,229.9</span></div>
+            <div class="sc-ma-row desktop-ma-grid"><span class="ma-pill ma-txt-up"><span class="ma-tag">5MA上</span><span class="ma-val">3,829.0</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">20MA上</span><span class="ma-val">3,555.5</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">4,880.5</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">240MA下</span><span class="ma-val">6,229.9</span></span></div>
           </td>
           <td class="col-advice">
             <div class="action-head">
