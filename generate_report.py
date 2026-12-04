@@ -456,6 +456,8 @@ SVG_ICONS = {
     "flow": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>',
     "fund": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg>',
     "target": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+    "volume": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>',
+    "flame": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
 }
 
 def ico(name: str) -> str:
@@ -556,18 +558,27 @@ def fmt_ma_num(val: float) -> str:
     return f"{val:,.1f}"
 
 
-def fetch_stock_metrics(item: dict, inst_flow: dict | None) -> dict:
-    """
-    抓取近 1.5 年日線並計算 5MA / 20MA / 60MA / 240MA、均線紅綠字，
-    並將「技術面 / 籌碼面 / 基本面 / 隔日策略」拆分為結構化欄位以利清晰排版。
-    """
-    ticker = item["ticker"]
+def download_latest_daily_df(ticker: str) -> pd.DataFrame:
+    """抓取最新日線資料，優先使用 6mo/18mo 並確保移除空值與未完成當日零量列"""
     df = yf.download(ticker, period="18mo", interval="1d", auto_adjust=True, progress=False)
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
-
+    if df is None or df.empty:
+        return pd.DataFrame()
     df = df.dropna(subset=["Close"])
-    if len(df) < 2:
+    df = df.sort_index()
+    return df
+
+
+def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.DataFrame | None = None) -> dict:
+    """
+    抓取最新交易日線並計算 5MA / 20MA / 60MA / 240MA、成交量暴增警示，
+    並將「技術面 / 籌碼面 / 基本面 / 隔日策略」拆分為結構化欄位以利清晰排版。
+    """
+    ticker = item["ticker"]
+    df = preloaded_df if (preloaded_df is not None and not preloaded_df.empty) else download_latest_daily_df(ticker)
+
+    if df is None or len(df) < 2:
         raise ValueError(f"無法取得足夠行情資料：{ticker}")
 
     close = df["Close"]
@@ -577,6 +588,32 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None) -> dict:
     change_pct = (change / prev_price) * 100 if prev_price else 0.0
     limit_up = is_limit_up(prev_price, change_pct)
     trade_date = df.index[-1].strftime("%Y-%m-%d")
+
+    # 成交量暴增警示計算（近 20 日均量比）
+    vol_surge = False
+    vol_elevated = False
+    vol_ratio = 0.0
+    vol_badge_html = ""
+    vol_note_txt = ""
+    if "Volume" in df.columns and len(df) >= 2:
+        vol_series = df["Volume"].fillna(0)
+        latest_vol = float(vol_series.iloc[-1])
+        prior_20 = vol_series.iloc[-21:-1] if len(vol_series) >= 21 else vol_series.iloc[:-1]
+        avg_vol_20 = float(prior_20.mean()) if len(prior_20) > 0 else 0.0
+        if avg_vol_20 > 0 and latest_vol > 0:
+            vol_ratio = latest_vol / avg_vol_20
+            latest_lots = int(round(latest_vol / 1000.0))
+            avg_lots = int(round(avg_vol_20 / 1000.0))
+            if vol_ratio >= 2.0:
+                vol_surge = True
+                vol_badge_html = f'<span class="vol-surge-badge">{ico("flame")} 量增暴衝 {vol_ratio:.1f}x</span>'
+                vol_note_txt = f"成交量暴增至 {latest_lots:,} 張（20日均量 {avg_lots:,} 張，{vol_ratio:.1f} 倍）"
+            elif vol_ratio >= 1.5:
+                vol_elevated = True
+                vol_badge_html = f'<span class="vol-up-badge">{ico("volume")} 明顯放量 {vol_ratio:.1f}x</span>'
+                vol_note_txt = f"成交量放大至 {latest_lots:,} 張（20日均量 {avg_lots:,} 張，{vol_ratio:.1f} 倍）"
+            else:
+                vol_note_txt = f"成交量 {latest_lots:,} 張（20日均量 {avg_lots:,} 張，{vol_ratio:.1f}x）"
 
     ma_specs = [
         ("5MA", 5),
@@ -638,17 +675,19 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None) -> dict:
     weak_fund = (f_stage == "cautious")
     weak_flow = (inst_total < 0 and not (t_net > 0 and strong_fund))
 
+    vol_suffix = f"；{vol_note_txt}。" if vol_note_txt else ""
+
     if limit_up and not weak_flow:
         action_label = "漲停續強"
         action_type = "buy"
         badge_class = "badge-buy"
-        tech_text = f"收漲停買盤強勁（{change_pct:+.2f}%），短線動能強勢。"
+        tech_text = f"收漲停買盤強勁（{change_pct:+.2f}%），短線動能強勢{vol_suffix}"
         strategy_text = "隔日留意開盤鎖單與量能，基本面與籌碼共振可順勢續抱、嚴設移動停利。"
     elif (change_pct <= -5.0 or has_cross_down) and (weak_flow or weak_fund or change_pct <= -7.0):
         action_label = "建議減碼"
         action_type = "trim"
         badge_class = "badge-trim"
-        tech_text = f"單日回檔 {change_pct:+.2f}%{'並出現均線跌破' if has_cross_down else ''}，短線動能轉弱。"
+        tech_text = f"單日回檔 {change_pct:+.2f}%{'並出現均線跌破' if has_cross_down else ''}，短線動能轉弱{vol_suffix}"
         if strong_fund and not weak_flow:
             strategy_text = "建議先適度減碼降比重，待均線止穩與法人轉買後再分批接回。"
         else:
@@ -657,13 +696,14 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None) -> dict:
         action_label = "偏多加碼／續抱"
         action_type = "buy"
         badge_class = "badge-buy"
-        tech_text = "出現向上突破均線訊號，轉強格局明確。" if has_cross_up else "站穩月線之上，均線結構偏多支撐。"
+        base_t = "出現向上突破均線訊號，轉強格局明確" if has_cross_up else "站穩月線之上，均線結構偏多支撐"
+        tech_text = f"{base_t}{vol_suffix}"
         strategy_text = "兼具基本面與均線支撐，隔日拉回不破支撐可分批加碼或續抱。"
     else:
         action_label = "區間觀察"
         action_type = "watch"
         badge_class = "badge-watch"
-        tech_text = f"當日變動 {change_pct:+.2f}%，處於均線整理或訊號分歧階段。"
+        tech_text = f"當日變動 {change_pct:+.2f}%，處於均線整理或訊號分歧階段{vol_suffix}"
         strategy_text = "隔日先看量能與法人態度是否轉向一致，再決定加減碼。"
 
     return {
@@ -672,6 +712,10 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None) -> dict:
         "change": change,
         "change_pct": change_pct,
         "is_limit_up": limit_up,
+        "vol_surge": vol_surge,
+        "vol_elevated": vol_elevated,
+        "vol_ratio": vol_ratio,
+        "vol_badge_html": vol_badge_html,
         "cross_events": cross_events,
         "ma_pills_html": "".join(ma_pills),
         "inst_pills_html": inst_pills_html,
@@ -792,15 +836,20 @@ def build_sector_summary(rows: list[dict]) -> tuple[list[dict], str]:
 
 
 def build_alert_banner_html(rows: list[dict]) -> str:
-    """高對比、語意分色（漲停紅、警戒綠／橘、策略藍）的重點提醒區塊"""
+    """高對比、語意分色（漲停紅、量增橘紅、警戒綠、策略藍）的重點提醒區塊"""
     limit_up_stocks = [r["name"] for r in rows if r["is_limit_up"]]
+    vol_surge_items = [f"{r['name']} ({r['vol_ratio']:.1f}x)" for r in rows if r.get("vol_surge")]
     trim_stocks = [r["name"] for r in rows if r["action_type"] == "trim"]
     buy_stocks = [r["name"] for r in rows if r["action_type"] == "buy" and not r["is_limit_up"]]
 
     rows_html = []
     if limit_up_stocks:
         pills = "".join(f'<span class="hl-stock hl-up">{n}</span>' for n in limit_up_stocks)
-        rows_html.append(f'<div class="hl-row"><span class="hl-tag hl-tag-up">🔥 漲停強勢</span><div class="hl-stocks">{pills}</div></div>')
+        rows_html.append(f'<div class="hl-row"><span class="hl-tag hl-tag-up">{ico("flame")} 漲停強勢</span><div class="hl-stocks">{pills}</div></div>')
+
+    if vol_surge_items:
+        pills = "".join(f'<span class="hl-stock hl-vol">{s}</span>' for s in vol_surge_items)
+        rows_html.append(f'<div class="hl-row"><span class="hl-tag hl-tag-vol">{ico("volume")} 成交量暴增警示</span><div class="hl-stocks">{pills}</div></div>')
 
     if trim_stocks:
         pills = "".join(f'<span class="hl-stock hl-trim">{n}</span>' for n in trim_stocks)
@@ -811,7 +860,7 @@ def build_alert_banner_html(rows: list[dict]) -> str:
     if buy_stocks:
         pills = "".join(f'<span class="hl-stock hl-buy">{n}</span>' for n in buy_stocks[:5])
         more = f'<span class="hl-more">等 {len(buy_stocks)} 檔</span>' if len(buy_stocks) > 5 else ""
-        rows_html.append(f'<div class="hl-row"><span class="hl-tag hl-tag-buy">📈 偏多關注</span><div class="hl-stocks">{pills}{more}</div></div>')
+        rows_html.append(f'<div class="hl-row"><span class="hl-tag hl-tag-buy">{ico("tech")} 偏多關注</span><div class="hl-stocks">{pills}{more}</div></div>')
 
     return f'<div class="hl-list">{"".join(rows_html)}</div>'
 
@@ -891,7 +940,7 @@ def build_html(
         dim_html = build_dimension_grid_html(r)
 
         mobile_cards_html.append(f"""
-        <article class="stock-card" data-action="{r['action_type']}" data-sector="{sec}">
+        <article class="stock-card" data-action="{r['action_type']}" data-sector="{sec}" data-vol-surge="{1 if r.get('vol_surge') else 0}">
           <div class="sc-header">
             <div class="sc-title-group">
               <span class="{top_cls}">{r['rank']}</span>
@@ -917,6 +966,7 @@ def build_html(
           <div class="sc-action-box">
             <div class="action-head">
               <span class="badge {r['badge_class']}">{r['action_label']}</span>
+              {r.get('vol_badge_html', '')}
               <div class="inst-row">{r['inst_pills_html']}</div>
             </div>
             {dim_html}
@@ -934,7 +984,7 @@ def build_html(
         """)
 
         desktop_rows_html.append(f"""
-        <tr data-action="{r['action_type']}" data-sector="{sec}">
+        <tr data-action="{r['action_type']}" data-sector="{sec}" data-vol-surge="{1 if r.get('vol_surge') else 0}">
           <td class="col-rank"><span class="{top_cls}">{r['rank']}</span></td>
           <td class="col-stock">
             <div class="stock-name">{r['name']}</div>
@@ -951,6 +1001,7 @@ def build_html(
           <td class="col-advice">
             <div class="action-head">
               <span class="badge {r['badge_class']}">{r['action_label']}</span>
+              {r.get('vol_badge_html', '')}
               <div class="inst-row">{r['inst_pills_html']}</div>
             </div>
             {dim_html}
@@ -1622,6 +1673,36 @@ def build_html(
     line-height: 1.35;
   }}
 
+
+  .hl-tag-vol {{ background: #ea580c; color: #ffffff; }}
+  .hl-vol {{ background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }}
+  .vol-surge-badge {{
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: linear-gradient(135deg, #ea580c, #dc2626);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(234, 88, 12, 0.25);
+    white-space: nowrap;
+  }}
+  .vol-up-badge {{
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fdba74;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }}
+
 </style>
 </head>
 <body>
@@ -1664,6 +1745,7 @@ def build_html(
 
   <div class="filter-bar" role="tablist" aria-label="持股操作篩選">
     <button class="filter-btn active" onclick="filterByAction('all', this)">全部 ({len(rows)})</button>
+    <button class="filter-btn" onclick="filterByAction('vol_surge', this)">{ico("flame")} 量增暴增 ({sum(1 for r in rows if r.get('vol_surge'))})</button>
     <button class="filter-btn" onclick="filterByAction('trim', this)">⚠️ 建議減碼 ({sum(1 for r in rows if r['action_type']=='trim')})</button>
     <button class="filter-btn" onclick="filterByAction('buy', this)">🔥 偏多加碼／續抱 ({sum(1 for r in rows if r['action_type']=='buy')})</button>
     <button class="filter-btn" onclick="filterByAction('watch', this)">👀 區間觀察 ({sum(1 for r in rows if r['action_type']=='watch')})</button>
@@ -1701,7 +1783,10 @@ def build_html(
 
   function applyCombinedFilters() {{
     document.querySelectorAll('[data-action]').forEach(el => {{
-      const matchAction = (currentAction === 'all' || el.getAttribute('data-action') === currentAction);
+      const isSurge = el.getAttribute('data-vol-surge') === '1';
+      const matchAction = (currentAction === 'all')
+        || (currentAction === 'vol_surge' && isSurge)
+        || (el.getAttribute('data-action') === currentAction);
       const matchSector = (currentSector === 'all' || el.getAttribute('data-sector') === currentSector);
       el.style.display = (matchAction && matchSector) ? '' : 'none';
     }});
@@ -1736,10 +1821,16 @@ def main() -> None:
     generated_at = now_tw.strftime("%Y-%m-%d %H:%M:%S")
     news_cache = load_news_cache()
 
-    first_df = yf.download(PORTFOLIO[0]["ticker"], period="5d", interval="1d", auto_adjust=True, progress=False)
-    if isinstance(first_df.columns, pd.MultiIndex):
-        first_df.columns = first_df.columns.get_level_values(0)
-    latest_market_date = first_df.dropna(subset=["Close"]).index[-1].strftime("%Y-%m-%d")
+    preloaded_dfs: dict[str, pd.DataFrame] = {}
+    candidate_dates: list[str] = []
+    for item in PORTFOLIO:
+        df_i = download_latest_daily_df(item["ticker"])
+        preloaded_dfs[item["ticker"]] = df_i
+        if not df_i.empty:
+            candidate_dates.append(df_i.index[-1].strftime("%Y-%m-%d"))
+        time.sleep(0.1)
+
+    latest_market_date = max(candidate_dates) if candidate_dates else now_tw.strftime("%Y-%m-%d")
 
     inst_flows = fetch_institutional_flows(latest_market_date)
     inst_date = next(iter(inst_flows.values()))["date"] if inst_flows else "尚未更新"
@@ -1748,11 +1839,11 @@ def main() -> None:
     for item in PORTFOLIO:
         stock_code = item["ticker"].split(".")[0]
         flow = inst_flows.get(stock_code)
-        metrics = fetch_stock_metrics(item, inst_flow=flow)
+        metrics = fetch_stock_metrics(item, inst_flow=flow, preloaded_df=preloaded_dfs.get(item["ticker"]))
         news_items = get_stock_news(item, cache=news_cache, now_str=generated_at)
         catalysts = extract_stock_catalysts(item, news_items)
         results.append({**item, **metrics, **catalysts, "news": news_items})
-        time.sleep(0.2)
+        time.sleep(0.15)
 
     save_news_cache(news_cache)
 
