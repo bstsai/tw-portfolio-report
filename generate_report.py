@@ -500,17 +500,22 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None) -> dict:
             if crossed_up:
                 cross_events.append(f"剛站上{label}")
                 pill_cls = "ma-pill ma-cross-up"
-                status_text = f"⚡剛站上{label} {ma_num_str}"
+                tag_txt = f"⚡站上{label}"
             elif crossed_down:
                 cross_events.append(f"剛跌破{label}")
                 pill_cls = "ma-pill ma-cross-down"
-                status_text = f"⚡剛跌破{label} {ma_num_str}"
+                tag_txt = f"⚡跌破{label}"
             else:
                 pill_cls = "ma-pill ma-txt-up" if above_now else "ma-pill ma-txt-down"
                 dir_word = "上" if above_now else "下"
-                status_text = f"{label}{dir_word} {ma_num_str}"
+                tag_txt = f"{label}{dir_word}"
 
-            ma_pills.append(f'<span class="{pill_cls}">{status_text}</span>')
+            ma_pills.append(
+                f'<span class="{pill_cls}">'
+                f'<span class="ma-tag">{tag_txt}</span>'
+                f'<span class="ma-val">{ma_num_str}</span>'
+                f'</span>'
+            )
         else:
             ma_pills.append(f'<span class="ma-pill ma-na">{label} 不足{win}日</span>')
 
@@ -1170,18 +1175,31 @@ def build_html(
   .sc-ma-row {{
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-    margin: 4px 0 9px;
+    gap: 6px;
+    margin: 5px 0 10px;
   }}
   .ma-pill {{
-    font-size: 0.72rem;
-    padding: 3px 7px;
-    border-radius: 6px;
-    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.74rem;
+    padding: 5px 8px;
+    border-radius: 7px;
+    line-height: 1.25;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    white-space: nowrap;
     font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }}
+  .ma-tag {{
+    white-space: nowrap;
+    flex-shrink: 0;
+  }}
+  .ma-val {{
+    font-weight: 700;
+    white-space: nowrap;
+    text-align: right;
   }}
   .ma-txt-up {{ color: #dc2626; font-weight: 600; }}
   .ma-txt-down {{ color: #16a34a; font-weight: 600; }}
@@ -1332,7 +1350,10 @@ def build_html(
   .mobile-list {{ display: flex; flex-direction: column; gap: 10px; }}
   .stock-card {{
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 12px 14px; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+    padding: 14px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }}
+  @media (max-width: 380px) {{
+    .sc-ma-row {{ grid-template-columns: 1fr; }}
   }}
   .sc-header {{
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -1368,25 +1389,28 @@ def build_html(
       border-radius: 14px; overflow-x: auto; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }}
     table {{ width: 100%; border-collapse: collapse; font-size: 0.89rem; }}
-    th, td {{ padding: 13px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
+    th, td {{ padding: 15px 16px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
     th {{ background: #f8fafc; color: var(--primary); font-weight: 700; white-space: nowrap; }}
-    tr:hover {{ background: #f8fafc; }}
-    .col-rank {{ width: 54px; }}
-    .col-stock {{ width: 136px; }}
-    .col-price {{ width: 122px; font-variant-numeric: tabular-nums; }}
-    .col-ma {{ width: 310px; }}
-    .stock-name {{ font-weight: 700; font-size: 0.96rem; color: var(--primary); }}
-    .stock-code {{ font-size: 0.77rem; color: var(--muted); margin-bottom: 4px; }}
-    .td-price {{ font-size: 0.98rem; }}
-    .td-chg {{ font-size: 0.8rem; margin-top: 2px; }}
+    tbody tr {{ transition: background-color 0.15s ease; }}
+    tbody tr:hover {{ background: #f8fafc; }}
+    tbody tr + tr td {{ border-top: 1px solid #e2e8f0; }}
+    .col-rank {{ width: 58px; text-align: center; }}
+    .col-rank .rank {{ margin-top: 2px; }}
+    .col-stock {{ width: 146px; }}
+    .col-price {{ width: 132px; font-variant-numeric: tabular-nums; }}
+    .col-ma {{ width: 364px; }}
+    .stock-name {{ font-weight: 700; font-size: 0.98rem; color: var(--primary); margin-bottom: 1px; }}
+    .stock-code {{ font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; }}
+    .td-price {{ font-size: 1.02rem; }}
+    .td-chg {{ font-size: 0.81rem; margin-top: 3px; }}
     .desktop-ma-grid {{
-      grid-template-columns: repeat(2, minmax(140px, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(2, minmax(156px, 1fr));
+      gap: 8px;
       margin: 0;
     }}
     .desktop-ma-grid .ma-pill {{
-      font-size: 0.74rem;
-      padding: 4px 8px;
+      font-size: 0.75rem;
+      padding: 6px 9px;
     }}
     /* 電腦版三維度維持垂直條列或清楚分層，閱讀掃描最順眼 */
     .dim-item {{ font-size: 0.83rem; padding: 5px 9px; }}
