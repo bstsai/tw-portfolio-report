@@ -444,7 +444,6 @@ def get_upcoming_macro_events(today_tw: date, days_ahead: int = 14) -> list[dict
     return upcoming
 
 
-
 SVG_ICONS = {
     "radar": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/><circle cx="12" cy="12" r="2"/></svg>',
     "calendar": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
@@ -459,6 +458,7 @@ SVG_ICONS = {
     "volume": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>',
     "flame": '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
 }
+
 
 def ico(name: str) -> str:
     return SVG_ICONS.get(name, "")
@@ -490,6 +490,7 @@ REVENUE_PATTERNS = [
     r"年減\s*\d+(?:\.\d+)?%",
     r"月減\s*\d+(?:\.\d+)?%",
 ]
+
 
 def extract_stock_catalysts(item: dict, news_items: list[dict]) -> dict:
     titles = [n.get("title", "") for n in news_items if n.get("title")]
@@ -537,7 +538,13 @@ def extract_stock_catalysts(item: dict, news_items: list[dict]) -> dict:
 
     if rev_hits:
         revenue_status = "／".join(rev_hits)
-        revenue_tone = "pos" if any(k in revenue_status for k in ["增", "新高", "次高", "旺季", "高峰"]) and "年減" not in revenue_status and "月減" not in revenue_status else "neu"
+        revenue_tone = (
+            "pos"
+            if any(k in revenue_status for k in ["增", "新高", "次高", "旺季", "高峰"])
+            and "年減" not in revenue_status
+            and "月減" not in revenue_status
+            else "neu"
+        )
     else:
         revenue_status = "最新月營收尚未揭露／待公告"
         revenue_tone = "muted"
@@ -547,6 +554,7 @@ def extract_stock_catalysts(item: dict, news_items: list[dict]) -> dict:
         "revenue_status": revenue_status,
         "revenue_tone": revenue_tone,
     }
+
 
 def is_limit_up(prev_price: float, change_pct: float) -> bool:
     if prev_price <= 0:
@@ -558,15 +566,148 @@ def fmt_ma_num(val: float) -> str:
     return f"{val:,.1f}"
 
 
-def download_latest_daily_df(ticker: str) -> pd.DataFrame:
-    """抓取最新日線資料，優先使用 6mo/18mo 並確保移除空值與未完成當日零量列"""
-    df = yf.download(ticker, period="18mo", interval="1d", auto_adjust=True, progress=False)
-    if isinstance(df.columns, pd.MultiIndex):
-        df.columns = df.columns.get_level_values(0)
+def _normalize_yfinance_df(df: pd.DataFrame | None) -> pd.DataFrame:
     if df is None or df.empty:
         return pd.DataFrame()
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
     df = df.dropna(subset=["Close"])
-    df = df.sort_index()
+    if df.empty:
+        return pd.DataFrame()
+    # 將 index 轉為台北時區日期，避免 UTC 跨日導致日期少一天或延遲
+    idx = pd.to_datetime(df.index)
+    if getattr(idx, "tz", None) is not None:
+        idx = idx.tz_convert(TZ_TW).tz_localize(None)
+    df = df.copy()
+    df.index = idx
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+    # 排除尚未收盤且成交量為 0 的未完成當日列
+    if "Volume" in df.columns and len(df) >= 2:
+        now_tw = datetime.now(TZ_TW)
+        last_dt = df.index[-1]
+        is_today_tw = (last_dt.year == now_tw.year and last_dt.month == now_tw.month and last_dt.day == now_tw.day)
+        last_vol = float(pd.to_numeric(df["Volume"].iloc[-1], errors="coerce") or 0.0)
+        if is_today_tw and last_vol <= 0 and now_tw.hour < 14:
+            df = df.iloc[:-1]
+    return df
+
+
+def _fetch_twse_tpex_recent_close(ticker: str, days: int = 8) -> pd.DataFrame:
+    """當 yfinance 延遲或漏抓最新交易日（如 12/4）時，直接向 TWSE / TPEx 補齊最近日線"""
+    code = ticker.split(".")[0]
+    is_otc = ticker.upper().endswith(".TWO")
+    now_tw = datetime.now(TZ_TW).date()
+    records = []
+
+    for offset in range(days):
+        d = date.fromordinal(now_tw.toordinal() - offset)
+        if d.weekday() >= 5:
+            continue
+        try:
+            if not is_otc:
+                ymd = d.strftime("%Y%m%d")
+                url = f"https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date={ymd}&stockNo={code}&response=json"
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    payload = json.loads(resp.read().decode("utf-8"))
+                if payload.get("stat") == "OK" and payload.get("data"):
+                    for r in payload["data"]:
+                        parts = str(r[0]).strip().split("/")
+                        if len(parts) != 3:
+                            continue
+                        dt_obj = date(int(parts[0]) + 1911, int(parts[1]), int(parts[2]))
+                        if (now_tw - dt_obj).days > days:
+                            continue
+                        vol_lots = float(str(r[1]).replace(",", "").strip() or 0)
+                        close_p = float(str(r[6]).replace(",", "").strip() or 0)
+                        open_p = float(str(r[3]).replace(",", "").strip() or close_p)
+                        high_p = float(str(r[4]).replace(",", "").strip() or close_p)
+                        low_p = float(str(r[5]).replace(",", "").strip() or close_p)
+                        if close_p > 0:
+                            records.append({
+                                "Date": pd.Timestamp(dt_obj),
+                                "Open": open_p,
+                                "High": high_p,
+                                "Low": low_p,
+                                "Close": close_p,
+                                "Volume": vol_lots * 1000.0,
+                            })
+                    break
+            else:
+                roc_ym = f"{d.year - 1911}/{d.strftime('%m')}"
+                url = f"https://www.tpex.org.tw/web/stock/aftertrading/daily_trading_info/st43_result.php?l=zh-tw&d={roc_ym}&stkno={code}"
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    payload = json.loads(resp.read().decode("utf-8"))
+                aa = payload.get("aaData") or []
+                for r in aa:
+                    parts = str(r[0]).strip().split("/")
+                    if len(parts) != 3:
+                        continue
+                    dt_obj = date(int(parts[0]) + 1911, int(parts[1]), int(parts[2]))
+                    if (now_tw - dt_obj).days > days:
+                        continue
+                    vol_lots = float(str(r[1]).replace(",", "").strip() or 0)
+                    open_p = float(str(r[4]).replace(",", "").strip() or 0)
+                    high_p = float(str(r[5]).replace(",", "").strip() or 0)
+                    low_p = float(str(r[6]).replace(",", "").strip() or 0)
+                    close_p = float(str(r[2]).replace(",", "").strip() or 0)
+                    if close_p > 0:
+                        records.append({
+                            "Date": pd.Timestamp(dt_obj),
+                            "Open": open_p if open_p > 0 else close_p,
+                            "High": high_p if high_p > 0 else close_p,
+                            "Low": low_p if low_p > 0 else close_p,
+                            "Close": close_p,
+                            "Volume": vol_lots * 1000.0,
+                        })
+                if records:
+                    break
+        except Exception:
+            continue
+
+    if not records:
+        return pd.DataFrame()
+    out = pd.DataFrame(records).drop_duplicates(subset=["Date"]).set_index("Date").sort_index()
+    return out
+
+
+def download_latest_daily_df(ticker: str) -> pd.DataFrame:
+    """抓取最新日線資料；若 yfinance 落後最新交易日，自動以 TWSE/TPEx 盤後資料補齊對齊"""
+    df = pd.DataFrame()
+    try:
+        raw = yf.download(ticker, period="18mo", interval="1d", auto_adjust=True, progress=False)
+        df = _normalize_yfinance_df(raw)
+    except Exception as exc:
+        print(f"[WARN] yfinance 抓取 {ticker} 失敗：{exc}")
+
+    # 補充抓取最近數日（例如 1mo）以防 18mo 快取落後
+    try:
+        raw_recent = yf.download(ticker, period="1mo", interval="1d", auto_adjust=True, progress=False)
+        df_recent = _normalize_yfinance_df(raw_recent)
+        if not df_recent.empty:
+            if df.empty:
+                df = df_recent
+            else:
+                df = pd.concat([df, df_recent])
+                df = df[~df.index.duplicated(keep="last")].sort_index()
+    except Exception:
+        pass
+
+    # 若仍可能落後最新台股交易日，直接抓證交所／櫃買中心最新日線補齊
+    now_tw_date = datetime.now(TZ_TW).date()
+    latest_in_df = df.index[-1].date() if not df.empty else None
+    if latest_in_df is None or (now_tw_date - latest_in_df).days >= 1:
+        official_recent = _fetch_twse_tpex_recent_close(ticker, days=7)
+        if not official_recent.empty:
+            if df.empty:
+                df = official_recent
+            else:
+                for dt_idx, row_vals in official_recent.iterrows():
+                    if dt_idx not in df.index:
+                        df.loc[dt_idx, ["Open", "High", "Low", "Close", "Volume"]] = row_vals[["Open", "High", "Low", "Close", "Volume"]]
+                df = df[~df.index.duplicated(keep="last")].sort_index()
+
     return df
 
 
@@ -1581,7 +1722,6 @@ def build_html(
       font-size: 0.75rem;
       padding: 6px 9px;
     }}
-    /* 電腦版三維度維持垂直條列或清楚分層，閱讀掃描最順眼 */
     .dim-item {{ font-size: 0.83rem; padding: 5px 9px; }}
     .strategy-callout {{ font-size: 0.84rem; padding: 6px 10px; }}
   }}
@@ -1673,7 +1813,6 @@ def build_html(
     line-height: 1.35;
   }}
 
-
   .hl-tag-vol {{ background: #ea580c; color: #ffffff; }}
   .hl-vol {{ background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }}
   .vol-surge-badge {{
@@ -1702,7 +1841,6 @@ def build_html(
     border-radius: 6px;
     white-space: nowrap;
   }}
-
 </style>
 </head>
 <body>
@@ -1830,7 +1968,13 @@ def main() -> None:
             candidate_dates.append(df_i.index[-1].strftime("%Y-%m-%d"))
         time.sleep(0.1)
 
-    latest_market_date = max(candidate_dates) if candidate_dates else now_tw.strftime("%Y-%m-%d")
+    if candidate_dates:
+        from collections import Counter
+        date_counts = Counter(candidate_dates)
+        # 優先取出現次數最多的最新交易日，若平手則取較新日期
+        latest_market_date = sorted(date_counts.items(), key=lambda x: (x[1], x[0]), reverse=True)[0][0]
+    else:
+        latest_market_date = now_tw.strftime("%Y-%m-%d")
 
     inst_flows = fetch_institutional_flows(latest_market_date)
     inst_date = next(iter(inst_flows.values()))["date"] if inst_flows else "尚未更新"
