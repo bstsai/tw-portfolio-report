@@ -1,7 +1,9 @@
 from datetime import datetime, date
+from html import escape
 import json
 import os
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -307,13 +309,11 @@ def fetch_institutional_flows(trade_date_str: str) -> dict[str, dict]:
         # 1. 上市 TWSE T86
         try:
             twse_url = f"https://www.twse.com.tw/rwd/zh/fund/T86?date={ymd_twse}&selectType=ALLBUT0999&response=json"
-            req = urllib.request.Request(twse_url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+            data = _fetch_official_json(twse_url)
             if data.get("stat") == "OK" and data.get("data"):
                 for row in data["data"]:
                     code = str(row[0]).strip()
-                    if len(code) != 4:
+                    if not (4 <= len(code) <= 6):
                         continue
                     def parse_lots(val_str: str) -> int:
                         s = str(val_str).replace(",", "").strip()
@@ -328,6 +328,7 @@ def fetch_institutional_flows(trade_date_str: str) -> dict[str, dict]:
                         "dealer": d_net,
                         "total": tot,
                         "date": target_dt.strftime("%Y-%m-%d"),
+                        "market": "TWSE",
                     }
         except Exception as exc:
             print(f"[WARN] TWSE T86 ({ymd_twse}) 抓取失敗：{exc}")
@@ -338,14 +339,12 @@ def fetch_institutional_flows(trade_date_str: str) -> dict[str, dict]:
                 "https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php"
                 f"?l=zh-tw&o=json&se=EW&t=D&d={ymd_tpex}&s=0,asc"
             )
-            req = urllib.request.Request(tpex_url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+            data = _fetch_official_json(tpex_url)
             tables = data.get("tables", [])
             rows_tpex = tables[0].get("data", []) if tables else data.get("aaData", [])
             for row in rows_tpex:
                 code = str(row[0]).strip()
-                if len(code) != 4:
+                if not (4 <= len(code) <= 6):
                     continue
                 def parse_lots_tpex(val_str: str) -> int:
                     s = str(val_str).replace(",", "").strip()
@@ -360,12 +359,19 @@ def fetch_institutional_flows(trade_date_str: str) -> dict[str, dict]:
                     "dealer": d_net,
                     "total": tot,
                     "date": target_dt.strftime("%Y-%m-%d"),
+                    "market": "TPEx",
                 }
         except Exception as exc:
             print(f"[WARN] TPEx ({ymd_tpex}) 抓取失敗：{exc}")
 
-        if len(flows) > 100:
-            print(f"[INFO] 成功取得 {target_dt.strftime('%Y-%m-%d')} 三大法人買賣超共 {len(flows)} 檔")
+        twse_cnt = sum(1 for v in flows.values() if v.get("market") == "TWSE")
+        tpex_cnt = sum(1 for v in flows.values() if v.get("market") == "TPEx")
+        if twse_cnt > 100 or tpex_cnt > 100:
+            print(f"[INFO] 取得 {target_dt.strftime('%Y-%m-%d')} 三大法人買賣超：上市 {twse_cnt} 檔、上櫃 {tpex_cnt} 檔")
+            if twse_cnt <= 100:
+                print("[WARN] 上市（TWSE T86）法人資料缺漏，上市持股的籌碼面將顯示為未更新")
+            if tpex_cnt <= 100:
+                print("[WARN] 上櫃（TPEx）法人資料缺漏，上櫃持股的籌碼面將顯示為未更新")
             return flows
 
     return {}
@@ -592,98 +598,158 @@ def _normalize_yfinance_df(df: pd.DataFrame | None) -> pd.DataFrame:
     return df
 
 
+OFFICIAL_API_DELAY_SEC = 2.5  # 證交所／櫃買對頻繁請求會暫時封鎖 IP，每次呼叫間隔數秒
+
+
+def _to_float(val) -> float:
+    s = str(val).replace(",", "").strip()
+    if not s or s in ("--", "---", "X"):
+        return 0.0
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+
+def _parse_roc_date(raw) -> date | None:
+    parts = str(raw).strip().replace("*", "").split("/")
+    if len(parts) != 3:
+        return None
+    try:
+        return date(int(parts[0]) + 1911, int(parts[1]), int(parts[2]))
+    except ValueError:
+        return None
+
+
+def _ohlc_is_sane(o: float, h: float, l: float, c: float) -> bool:
+    return c > 0 and h > 0 and l > 0 and l <= h and l <= c <= h and (o <= 0 or l <= o <= h)
+
+
+def _fetch_official_json(url: str) -> dict:
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    finally:
+        time.sleep(OFFICIAL_API_DELAY_SEC)
+
+
 def _fetch_twse_tpex_recent_close(ticker: str, days: int = 8) -> pd.DataFrame:
-    """當 yfinance 延遲或漏抓最新交易日（如 12/4）時，直接向 TWSE / TPEx 補齊最近日線"""
+    """
+    當 yfinance 延遲或漏抓最新交易日時，直接向 TWSE / TPEx 補齊最近日線。
+    回傳價格為「未還原」收盤價，Volume 單位為「股」，與 download_latest_daily_df 的 yfinance 設定一致。
+    """
     code = ticker.split(".")[0]
     is_otc = ticker.upper().endswith(".TWO")
     now_tw = datetime.now(TZ_TW).date()
-    records = []
+    records: list[dict] = []
 
-    for offset in range(days):
+    # 兩個 API 皆以「月」為單位回傳，只需查詢涵蓋區間內的月份
+    months: list[date] = []
+    for offset in range(days + 1):
         d = date.fromordinal(now_tw.toordinal() - offset)
-        if d.weekday() >= 5:
-            continue
+        first = d.replace(day=1)
+        if first not in months:
+            months.append(first)
+
+    for m in months:
         try:
             if not is_otc:
-                ymd = d.strftime("%Y%m%d")
-                url = f"https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date={ymd}&stockNo={code}&response=json"
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=8) as resp:
-                    payload = json.loads(resp.read().decode("utf-8"))
-                if payload.get("stat") == "OK" and payload.get("data"):
-                    for r in payload["data"]:
-                        parts = str(r[0]).strip().split("/")
-                        if len(parts) != 3:
-                            continue
-                        dt_obj = date(int(parts[0]) + 1911, int(parts[1]), int(parts[2]))
-                        if (now_tw - dt_obj).days > days:
-                            continue
-                        vol_lots = float(str(r[1]).replace(",", "").strip() or 0)
-                        close_p = float(str(r[6]).replace(",", "").strip() or 0)
-                        open_p = float(str(r[3]).replace(",", "").strip() or close_p)
-                        high_p = float(str(r[4]).replace(",", "").strip() or close_p)
-                        low_p = float(str(r[5]).replace(",", "").strip() or close_p)
-                        if close_p > 0:
-                            records.append({
-                                "Date": pd.Timestamp(dt_obj),
-                                "Open": open_p,
-                                "High": high_p,
-                                "Low": low_p,
-                                "Close": close_p,
-                                "Volume": vol_lots * 1000.0,
-                            })
-                    break
+                url = (
+                    "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY"
+                    f"?date={m.strftime('%Y%m%d')}&stockNo={code}&response=json"
+                )
+                payload = _fetch_official_json(url)
+                if payload.get("stat") != "OK":
+                    continue
+                # 欄位：日期, 成交股數, 成交金額, 開盤價, 最高價, 最低價, 收盤價, 漲跌價差, 成交筆數
+                for r in payload.get("data") or []:
+                    dt_obj = _parse_roc_date(r[0])
+                    if dt_obj is None or (now_tw - dt_obj).days > days:
+                        continue
+                    o, h, l, c = (_to_float(r[i]) for i in (3, 4, 5, 6))
+                    if not _ohlc_is_sane(o, h, l, c):
+                        continue
+                    records.append({
+                        "Date": pd.Timestamp(dt_obj),
+                        "Open": o if o > 0 else c,
+                        "High": h,
+                        "Low": l,
+                        "Close": c,
+                        "Volume": _to_float(r[1]),  # 成交「股數」，本身就是股，不需再乘 1000
+                    })
             else:
-                roc_ym = f"{d.year - 1911}/{d.strftime('%m')}"
-                url = f"https://www.tpex.org.tw/web/stock/aftertrading/daily_trading_info/st43_result.php?l=zh-tw&d={roc_ym}&stkno={code}"
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=8) as resp:
-                    payload = json.loads(resp.read().decode("utf-8"))
-                aa = payload.get("aaData") or []
-                for r in aa:
-                    parts = str(r[0]).strip().split("/")
-                    if len(parts) != 3:
+                url = (
+                    "https://www.tpex.org.tw/web/stock/aftertrading/daily_trading_info/st43_result.php"
+                    f"?l=zh-tw&d={m.year - 1911}/{m.strftime('%m')}&stkno={code}"
+                )
+                payload = _fetch_official_json(url)
+                rows = payload.get("aaData")
+                if rows is None:
+                    tables = payload.get("tables") or []
+                    rows = tables[0].get("data", []) if tables else []
+                # 預期欄位：日期, 成交仟股, 成交仟元, 開盤, 最高, 最低, 收盤, 漲跌, 筆數
+                # 為防格式差異，依序嘗試候選欄位組合，取 OHLC 合理者
+                candidates = [(3, 4, 5, 6), (4, 5, 6, 2)]
+                for r in rows:
+                    dt_obj = _parse_roc_date(r[0])
+                    if dt_obj is None or (now_tw - dt_obj).days > days:
                         continue
-                    dt_obj = date(int(parts[0]) + 1911, int(parts[1]), int(parts[2]))
-                    if (now_tw - dt_obj).days > days:
+                    picked = None
+                    for oi, hi, li, ci in candidates:
+                        if len(r) <= max(oi, hi, li, ci):
+                            continue
+                        o, h, l, c = (_to_float(r[i]) for i in (oi, hi, li, ci))
+                        if _ohlc_is_sane(o, h, l, c):
+                            picked = (o, h, l, c)
+                            break
+                    if picked is None:
+                        print(f"[WARN] TPEx {code} {dt_obj} 欄位格式無法辨識，略過：{r}")
                         continue
-                    vol_lots = float(str(r[1]).replace(",", "").strip() or 0)
-                    open_p = float(str(r[4]).replace(",", "").strip() or 0)
-                    high_p = float(str(r[5]).replace(",", "").strip() or 0)
-                    low_p = float(str(r[6]).replace(",", "").strip() or 0)
-                    close_p = float(str(r[2]).replace(",", "").strip() or 0)
-                    if close_p > 0:
-                        records.append({
-                            "Date": pd.Timestamp(dt_obj),
-                            "Open": open_p if open_p > 0 else close_p,
-                            "High": high_p if high_p > 0 else close_p,
-                            "Low": low_p if low_p > 0 else close_p,
-                            "Close": close_p,
-                            "Volume": vol_lots * 1000.0,
-                        })
-                if records:
-                    break
-        except Exception:
+                    o, h, l, c = picked
+                    records.append({
+                        "Date": pd.Timestamp(dt_obj),
+                        "Open": o if o > 0 else c,
+                        "High": h,
+                        "Low": l,
+                        "Close": c,
+                        "Volume": _to_float(r[1]) * 1000.0,  # 成交「仟股」→ 股
+                    })
+        except Exception as exc:
+            print(f"[WARN] 官方日線 {ticker} ({m.strftime('%Y-%m')}) 抓取失敗：{exc}")
             continue
 
     if not records:
         return pd.DataFrame()
-    out = pd.DataFrame(records).drop_duplicates(subset=["Date"]).set_index("Date").sort_index()
-    return out
+    return pd.DataFrame(records).drop_duplicates(subset=["Date"]).set_index("Date").sort_index()
+
+
+def expected_latest_trade_date() -> date:
+    """最近一個應有收盤資料的平日（14:30 前視為今日尚未收盤）。國定假日無法判斷，最多多查一次官方 API。"""
+    now_tw = datetime.now(TZ_TW)
+    d = now_tw.date()
+    if d.weekday() < 5 and (now_tw.hour, now_tw.minute) < (14, 30):
+        d = date.fromordinal(d.toordinal() - 1)
+    while d.weekday() >= 5:
+        d = date.fromordinal(d.toordinal() - 1)
+    return d
 
 
 def download_latest_daily_df(ticker: str) -> pd.DataFrame:
-    """抓取最新日線資料；若 yfinance 落後最新交易日，自動以 TWSE/TPEx 盤後資料補齊對齊"""
+    """
+    抓取最新日線資料；若 yfinance 落後最新交易日，自動以 TWSE/TPEx 盤後資料補齊對齊。
+    使用 auto_adjust=False（未還原收盤價），與官方 API 的收盤價一致，避免除權息日前後混用造成均線失真。
+    """
     df = pd.DataFrame()
     try:
-        raw = yf.download(ticker, period="18mo", interval="1d", auto_adjust=True, progress=False)
+        raw = yf.download(ticker, period="18mo", interval="1d", auto_adjust=False, progress=False)
         df = _normalize_yfinance_df(raw)
     except Exception as exc:
         print(f"[WARN] yfinance 抓取 {ticker} 失敗：{exc}")
 
     # 補充抓取最近數日（例如 1mo）以防 18mo 快取落後
     try:
-        raw_recent = yf.download(ticker, period="1mo", interval="1d", auto_adjust=True, progress=False)
+        raw_recent = yf.download(ticker, period="1mo", interval="1d", auto_adjust=False, progress=False)
         df_recent = _normalize_yfinance_df(raw_recent)
         if not df_recent.empty:
             if df.empty:
@@ -695,9 +761,9 @@ def download_latest_daily_df(ticker: str) -> pd.DataFrame:
         pass
 
     # 若仍可能落後最新台股交易日，直接抓證交所／櫃買中心最新日線補齊
-    now_tw_date = datetime.now(TZ_TW).date()
+    # 只有在 yfinance 確實落後「最近一個應有資料的交易日」時才查官方 API，減少請求次數
     latest_in_df = df.index[-1].date() if not df.empty else None
-    if latest_in_df is None or (now_tw_date - latest_in_df).days >= 1:
+    if latest_in_df is None or latest_in_df < expected_latest_trade_date():
         official_recent = _fetch_twse_tpex_recent_close(ticker, days=7)
         if not official_recent.empty:
             if df.empty:
@@ -880,13 +946,15 @@ def build_news_list_html(news_items: list[dict], fallback_note: str) -> str:
 
     lis = []
     for n in news_items:
-        meta_parts = [p for p in [n.get("source"), n.get("pub_date")] if p]
+        # 新聞標題／來源／連結皆來自外部 RSS，一律跳脫以免破版或被注入 script
+        meta_parts = [escape(str(p)) for p in [n.get("source"), n.get("pub_date")] if p]
         meta_str = f' <span class="news-meta">({" · ".join(meta_parts)})</span>' if meta_parts else ""
-        link = n.get("link") or ""
-        if link:
-            title_html = f'<a href="{link}" target="_blank" rel="noopener noreferrer">{n["title"]}</a>'
+        link = str(n.get("link") or "").strip()
+        title_esc = escape(str(n.get("title", "")))
+        if link.startswith(("https://", "http://")):
+            title_html = f'<a href="{escape(link, quote=True)}" target="_blank" rel="noopener noreferrer">{title_esc}</a>'
         else:
-            title_html = n["title"]
+            title_html = title_esc
         lis.append(f'<li>{title_html}{meta_str}</li>')
 
     return f'<ul class="news-list">{"".join(lis)}</ul>'
@@ -1009,10 +1077,11 @@ def build_alert_banner_html(rows: list[dict]) -> str:
 def build_dimension_grid_html(r: dict) -> str:
     """將即將發生事件、剛公布營收、技術面、籌碼面、基本面與隔日操作策略以清晰卡片層次呈現"""
     ev_chips = "".join(
-        f'<span class="ev-chip">{ev}</span>' for ev in r.get("upcoming_events", [])
+        f'<span class="ev-chip">{escape(str(ev))}</span>' for ev in r.get("upcoming_events", [])
     )
     rev_tone = r.get("revenue_tone", "muted")
-    rev_status = r.get("revenue_status", "最新月營收尚未揭露／待公告")
+    # 事件與營收文字可能擷取自新聞標題，需跳脫
+    rev_status = escape(str(r.get("revenue_status", "最新月營收尚未揭露／待公告")))
 
     return f"""
     <div class="catalyst-strip">
@@ -1982,14 +2051,26 @@ def main() -> None:
     inst_date = next(iter(inst_flows.values()))["date"] if inst_flows else "尚未更新"
 
     results = []
+    failed: list[str] = []
     for item in PORTFOLIO:
         stock_code = item["ticker"].split(".")[0]
         flow = inst_flows.get(stock_code)
-        metrics = fetch_stock_metrics(item, inst_flow=flow, preloaded_df=preloaded_dfs.get(item["ticker"]))
+        # 單一個股出錯（下市、代號錯誤、資料源暫時失效）時略過該檔，不讓整份報告停擺
+        try:
+            metrics = fetch_stock_metrics(item, inst_flow=flow, preloaded_df=preloaded_dfs.get(item["ticker"]))
+        except Exception as exc:
+            print(f"[ERROR] {item['name']} ({item['ticker']}) 計算失敗，本次略過：{exc}")
+            failed.append(f"{item['name']} ({item['ticker']})")
+            continue
         news_items = get_stock_news(item, cache=news_cache, now_str=generated_at)
         catalysts = extract_stock_catalysts(item, news_items)
         results.append({**item, **metrics, **catalysts, "news": news_items})
         time.sleep(0.15)
+
+    if not results:
+        # 全部失敗時不要覆寫 index.html，並讓 GitHub Actions 顯示失敗、寄信通知
+        print("[FATAL] 所有持股皆無法取得行情，保留舊版 index.html 不覆寫。")
+        sys.exit(1)
 
     save_news_cache(news_cache)
 
@@ -2006,6 +2087,8 @@ def main() -> None:
         f.write(html)
 
     print(f"Generated index.html for market date {latest_market_date} (inst date: {inst_date})")
+    if failed:
+        print(f"[WARN] 本次略過 {len(failed)} 檔：{'、'.join(failed)}")
 
 
 if __name__ == "__main__":
