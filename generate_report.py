@@ -565,8 +565,9 @@ REVENUE_HIGH_PATTERN = re.compile(r"營收[^｜]{0,24}?(?:創|改寫|締造|寫�
 
 NEWS_REV_MONTH = re.compile(r"(?<!\d)(1[0-2]|[1-9])\s*月(?:份)?(?:合併)?營收")
 NEWS_REV_AMT = re.compile(r"營收[^0-9｜]{0,8}?(\d+(?:,\d{3})*(?:\.\d+)?)\s*(億|百萬|萬)")
-NEWS_REV_YOY = re.compile(r"年增(?:率)?\s*(?:達|高達|為|逾|約)?\s*([+\-]?\d+(?:\.\d+)?)\s*[%％]")
-NEWS_REV_MOM = re.compile(r"月增(?:率)?\s*(?:達|高達|為|逾|約)?\s*([+\-]?\d+(?:\.\d+)?)\s*[%％]")
+_REV_LEAD = r"(?:達|高達|為|逾|約|成長|增加|增長|大增|躍升|攀升|升)?\s*([+\-]?\d+(?:\.\d+)?)\s*[%％]"
+NEWS_REV_YOY = re.compile(r"(?:年增(?:率)?|年成長|較去年同期(?:成長|增加|增長)?|YoY|yoy|年比)\s*" + _REV_LEAD)
+NEWS_REV_MOM = re.compile(r"(?:月增(?:率)?|月成長|較上月(?:成長|增加|增長)?|MoM|mom|月比)\s*" + _REV_LEAD)
 
 
 def parse_news_revenue(news_items: list[dict]) -> dict | None:
@@ -594,6 +595,17 @@ def parse_news_revenue(news_items: list[dict]) -> dict | None:
         ):
             best = info
     return best
+
+
+def news_amount_to_thousand(amount: str | None) -> float | None:
+    """'2.73 億' → 273000（仟元）"""
+    if not amount:
+        return None
+    m = re.match(r"([\d,\.]+)\s*(億|百萬|萬)", amount)
+    if not m:
+        return None
+    v = float(m.group(1).replace(",", ""))
+    return v * {"億": 100_000, "百萬": 1_000, "萬": 10}[m.group(2)]
 
 
 def detect_revenue_high_from_news(news_items: list[dict], months) -> str | None:
@@ -1288,31 +1300,51 @@ def _macro_card(ev: dict) -> str:
 
 
 def build_macro_html(events: list[dict]) -> str:
-    """明日事件直接顯示；其餘（含今日）收進摺疊區。"""
-    tomorrow = [e for e in events if e["urgency"] == "tomorrow"]
-    others = [e for e in events if e["urgency"] != "tomorrow"]
+    """總經行事曆：預設收折；有明天的事件時，在標題列直接列出，展開後該事件以紅框標示。"""
     ico = ('<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
            'stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>'
            '<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>')
-    if tomorrow:
-        tm_body = f'<div class="macro-grid">{"".join(_macro_card(e) for e in tomorrow)}</div>'
+    tomorrow = [e for e in events if e["urgency"] == "tomorrow"]
+    if not events:
+        body_inner = '<div class="macro-empty">未來 14 天內無表列高衝擊事件</div>'
     else:
-        tm_body = '<div class="macro-empty">明天沒有表列的重大總經事件</div>'
-    more = ""
-    if others:
-        more = f"""
-      <details class="macro-more">
-        <summary>其他近期事件 {len(others)} 筆（未來 14 天）<span class="chevron">▾</span></summary>
-        <div class="macro-grid">{"".join(_macro_card(e) for e in others)}</div>
-      </details>"""
+        cards = []
+        for ev in events:
+            urgent = " urgent" if ev["urgency"] in ("today", "tomorrow") else ""
+            cards.append(f"""
+            <div class="macro-card{urgent}">
+              <div class="macro-card-top">
+                <span class="macro-countdown">{ev['countdown']}</span>
+                <span class="macro-impact">衝擊度：{ev['impact']}</span>
+              </div>
+              <div class="macro-name">{ev['title']}</div>
+              <div class="macro-time">{ev['date']}｜{ev['time_tw']}</div>
+              <div class="macro-note">{ev['note']}</div>
+            </div>""")
+        body_inner = f'<div class="macro-grid">{"".join(cards)}</div>'
+    badge_text = f"{len(events)} 筆" if events else "0 筆"
+    tm_line = ""
+    if tomorrow:
+        names = "、".join(e["title"] for e in tomorrow[:2]) + (f" 等 {len(tomorrow)} 項" if len(tomorrow) > 2 else "")
+        tm_line = (f'<div class="macro-tm"><span class="macro-tm-tag">明天</span>'
+                   f'<span class="macro-tm-text">{names}</span></div>')
     return f"""
-    <section class="macro-panel">
-      <div class="macro-head">
-        <span class="macro-title">{ico} 明日總經事件</span>
-        <span class="macro-sub">台灣時間</span>
+    <details class="macro-details{' has-tomorrow' if tomorrow else ''}">
+      <summary class="macro-summary">
+        <div class="summary-left">
+          <span class="macro-title">{ico} 總經行事曆</span>
+          <span class="macro-sub">未來 14 天重要數據・台灣時間</span>
+          {tm_line}
+        </div>
+        <div class="summary-right">
+          <span class="summary-pill">{badge_text}</span>
+          <span class="chevron">▾</span>
+        </div>
+      </summary>
+      <div class="macro-body">
+        {body_inner}
       </div>
-      {tm_body}{more}
-    </section>
+    </details>
     """
 
 
@@ -1424,7 +1456,11 @@ def build_revenue_kv(r: dict) -> str:
     if news_rv:
         m = news_rv["month"]
         amt = f' <b>{escape(news_rv["amount"])}</b>' if news_rv.get("amount") else ""
-        parts.append(f'<span class="rv-main">{m}月{amt}{pct("年增", news_rv.get("yoy"))}{pct("月增", news_rv.get("mom"))}'
+        yoy_txt = pct("年增", news_rv.get("yoy")) or '<span class="sep">・</span>年增 <span class="muted">待官方公布</span>'
+        mom_txt = pct("月增", news_rv.get("mom"))
+        if mom_txt and news_rv.get("mom_est"):
+            mom_txt += '<span class="muted">（推算）</span>'
+        parts.append(f'<span class="rv-main">{m}月{amt}{yoy_txt}{mom_txt}'
                      f'{badge(m)} <span class="rv-src">新聞</span></span>')
     if rv:
         m = _ym_month(rv.get("ym", ""))
@@ -2479,6 +2515,14 @@ def build_html(
     .stat-card {{ padding: 12px 16px; }}
     .macro-panel .macro-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
   }}
+
+  /* ===== v7 總經收折 + 明天標示 ===== */
+  .macro-details.has-tomorrow {{ border-color: #fca5a5; border-left-color: #dc2626; }}
+  .macro-tm {{ display: flex; align-items: baseline; gap: 6px; margin-top: 5px; font-size: 0.82rem; }}
+  .macro-tm-tag {{ background: #dc2626; color: #fff; font-weight: 700; font-size: 0.68rem; padding: 0 6px; border-radius: 4px; flex-shrink: 0; }}
+  .macro-tm-text {{ color: #7f1d1d; font-weight: 700; }}
+  .macro-details .macro-grid {{ grid-template-columns: 1fr; }}
+  @media (min-width: 900px) {{ .macro-details .macro-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
 </style>
 </head>
 <body>
@@ -2665,6 +2709,14 @@ def main() -> None:
             next_month = (off_month % 12) + 1 if off_month else None
             if not (news_rev and next_month and news_rev["month"] == next_month):
                 news_rev = None
+            if news_rev and news_rev.get("mom") is None:
+                # 新聞沒寫月增：用「新聞金額 ÷ 官方上月營收」推算
+                amt = news_amount_to_thousand(news_rev.get("amount"))
+                if amt and rev_info.get("rev"):
+                    est = (amt / rev_info["rev"] - 1) * 100
+                    if -70 <= est <= 400:  # 差距過大多半是單位或月份對不上，寧可不顯示
+                        news_rev["mom"] = round(est, 1)
+                        news_rev["mom_est"] = True
             if news_rev:
                 rev_high = detect_revenue_high_from_news(news_items, news_rev["month"])
                 rev_high_month = news_rev["month"] if rev_high else None
