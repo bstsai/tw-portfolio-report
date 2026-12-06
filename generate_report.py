@@ -1273,50 +1273,46 @@ def build_news_list_html(news_items: list[dict], fallback_note: str) -> str:
     return f'<ul class="news-list">{"".join(lis)}</ul>'
 
 
-def build_macro_html(events: list[dict]) -> str:
-    if not events:
-        body_inner = '<div class="macro-empty">未來 14 天內無表列高衝擊事件</div>'
-        badge_text = "0 筆提醒"
-        open_attr = ""
-    else:
-        cards = []
-        urgent_cnt = 0
-        for ev in events:
-            is_urgent = ev["urgency"] in ("today", "tomorrow")
-            if is_urgent:
-                urgent_cnt += 1
-            urgent_cls = "urgent" if is_urgent else ""
-            cards.append(f"""
-            <div class="macro-card {urgent_cls}">
+def _macro_card(ev: dict) -> str:
+    urgent = " urgent" if ev["urgency"] in ("today", "tomorrow") else ""
+    return f"""
+            <div class="macro-card{urgent}">
               <div class="macro-card-top">
                 <span class="macro-countdown">{ev['countdown']}</span>
                 <span class="macro-impact">衝擊度：{ev['impact']}</span>
               </div>
               <div class="macro-name">{ev['title']}</div>
-              <div class="macro-time">📅 {ev['date']}｜{ev['time_tw']}</div>
+              <div class="macro-time">{ev['date']}｜{ev['time_tw']}</div>
               <div class="macro-note">{ev['note']}</div>
-            </div>
-            """)
-        body_inner = f'<div class="macro-grid">{"".join(cards)}</div>'
-        badge_text = f"{len(events)} 筆（{urgent_cnt} 筆近期）" if urgent_cnt else f"{len(events)} 筆"
-        open_attr = " open" if urgent_cnt else ""
+            </div>"""
 
+
+def build_macro_html(events: list[dict]) -> str:
+    """明日事件直接顯示；其餘（含今日）收進摺疊區。"""
+    tomorrow = [e for e in events if e["urgency"] == "tomorrow"]
+    others = [e for e in events if e["urgency"] != "tomorrow"]
+    ico = ('<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+           'stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>'
+           '<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>')
+    if tomorrow:
+        tm_body = f'<div class="macro-grid">{"".join(_macro_card(e) for e in tomorrow)}</div>'
+    else:
+        tm_body = '<div class="macro-empty">明天沒有表列的重大總經事件</div>'
+    more = ""
+    if others:
+        more = f"""
+      <details class="macro-more">
+        <summary>其他近期事件 {len(others)} 筆（未來 14 天）<span class="chevron">▾</span></summary>
+        <div class="macro-grid">{"".join(_macro_card(e) for e in others)}</div>
+      </details>"""
     return f"""
-    <details class="macro-details"{open_attr}>
-      <summary class="macro-summary">
-        <div class="summary-left">
-          <span class="macro-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> 總經行事曆</span>
-          <span class="macro-sub">未來 14 天重要數據・台灣時間</span>
-        </div>
-        <div class="summary-right">
-          <span class="summary-pill">{badge_text}</span>
-          <span class="chevron">▾</span>
-        </div>
-      </summary>
-      <div class="macro-body">
-        {body_inner}
+    <section class="macro-panel">
+      <div class="macro-head">
+        <span class="macro-title">{ico} 明日總經事件</span>
+        <span class="macro-sub">台灣時間</span>
       </div>
-    </details>
+      {tm_body}{more}
+    </section>
     """
 
 
@@ -2460,6 +2456,28 @@ def build_html(
     .summary-grid {{ grid-template-columns: repeat(3, 180px) 1fr; }}
     .mobile-list {{ grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-items: start; }}
     .desktop-table-wrap {{ display: none !important; }}
+  }}
+
+  /* ===== v6 ===== */
+  .macro-panel {{ background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }}
+  .macro-head {{ display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }}
+  .macro-panel .macro-title {{ font-weight: 800; color: #92400e; font-size: 0.92rem; }}
+  .macro-panel .macro-sub {{ color: #b45309; font-size: 0.72rem; }}
+  .macro-panel .macro-empty {{ color: #78716c; font-size: 0.84rem; padding: 2px 0 4px; }}
+  .macro-more {{ margin-top: 8px; border-top: 1px dashed #fcd34d; padding-top: 7px; }}
+  .macro-more > summary {{ cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700; color: #92400e; }}
+  .macro-more > summary::-webkit-details-marker {{ display: none; }}
+  .macro-more[open] > summary {{ margin-bottom: 8px; }}
+  .macro-more[open] > summary .chevron {{ transform: rotate(180deg); }}
+  .summary-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }}
+  .stat-card.full-mobile {{ grid-column: 1 / -1; }}
+  .hl-list {{ display: grid; grid-template-columns: 1fr; gap: 6px 28px; }}
+  @media (min-width: 900px) {{
+    .summary-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
+    .stat-card.full-mobile {{ grid-column: 1 / -1; }}
+    .hl-list {{ grid-template-columns: 1fr 1fr; }}
+    .stat-card {{ padding: 12px 16px; }}
+    .macro-panel .macro-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
   }}
 </style>
 </head>
