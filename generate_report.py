@@ -1410,7 +1410,6 @@ def build_alert_banner_html(rows: list[dict]) -> str:
         ("dot-high", "營收創新高", [r for r in rows if r.get("revenue_high")], lambda r: f"（{r['revenue_high']}）"),
         ("dot-up", "漲停", [r for r in rows if r["is_limit_up"]], lambda r: ""),
         ("dot-vol", "爆量", [r for r in rows if r.get("vol_surge")], lambda r: f" {r['vol_ratio']:.1f}x"),
-        ("dot-buy", "偏多加碼", [r for r in rows if r["action_type"] == "buy" and not r["is_limit_up"]], lambda r: ""),
     ]
     lis = []
     for dot, title, rs, sfx in items:
@@ -1428,15 +1427,22 @@ def _signed(val: int, unit: str = "") -> str:
     return f'<b class="{cls}">{val:+,}{unit}</b>' if val else f'<b class="flat">0{unit}</b>'
 
 
+def build_ma_kv(r: dict) -> str:
+    """均線一行版：月線／季線位置 + 當日突破／跌破訊號；完整數值收進詳細分析。"""
+    def st(ok, name):
+        return f'<b class="{"up" if ok else "down"}">{name}{"上" if ok else "下"}</b>'
+    cross = re.findall(r'<span class="ma-chip [^"]*cross[^"]*"[^>]*>.*?</span>', r.get("ma_compact_html", ""))
+    return f'{st(r.get("above_ma20"), "月線")}<span class="sep">・</span>{st(r.get("above_ma60"), "季線")}{" " + " ".join(cross) if cross else ""}'
+
+
 def build_inst_kv(r: dict) -> str:
     if not r.get("has_inst"):
         return '<span class="muted">盤後更新中</span>'
-    return (f'外資 {_signed(r["inst_f"])}<span class="sep">・</span>'
-            f'投信 {_signed(r["inst_t"])}<span class="sep">・</span>'
-            f'合計 {_signed(r["inst_total"])} <span class="muted">張</span>')
+    return (f'合計 {_signed(r["inst_total"])} <span class="muted">張</span>'
+            f'<span class="inst-split">外資 {r["inst_f"]:+,}・投信 {r["inst_t"]:+,}</span>')
 
 
-def build_revenue_kv(r: dict) -> str:
+def build_revenue_kv(r: dict, mode: str = "main") -> str:
     """營收一行版：優先顯示最新月份（新聞較新時用新聞），較舊的官方月份以小字附註。"""
     rv, news_rv = r.get("revenue"), r.get("revenue_news")
     high, high_month = r.get("revenue_high"), r.get("revenue_high_month")
@@ -1453,7 +1459,7 @@ def build_revenue_kv(r: dict) -> str:
         return ""
 
     parts = []
-    if news_rv:
+    if news_rv and mode == "main":
         m = news_rv["month"]
         amt = f' <b>{escape(news_rv["amount"])}</b>' if news_rv.get("amount") else ""
         yoy_txt = pct("年增", news_rv.get("yoy")) or '<span class="sep">・</span>年增 <span class="muted">待官方公布</span>'
@@ -1462,12 +1468,12 @@ def build_revenue_kv(r: dict) -> str:
             mom_txt += '<span class="muted">（推算）</span>'
         parts.append(f'<span class="rv-main">{m}月{amt}{yoy_txt}{mom_txt}'
                      f'{badge(m)} <span class="rv-src">新聞</span></span>')
-    if rv:
+    if rv and (mode == "official" or not news_rv):
         m = _ym_month(rv.get("ym", ""))
         line = (f'{m or ""}月 <b>{fmt_revenue_amount(rv["rev"])}</b>'
                 f'{pct("年增", rv.get("yoy"))}{pct("月增", rv.get("mom"))}{badge(m)}')
-        parts.append(f'<span class="rv-sub">{line}</span>' if news_rv else f'<span class="rv-main">{line}</span>')
-    if not parts and high:
+        parts.append(f'<span class="rv-main">{line}</span>')
+    if not parts and high and mode == "main":
         parts.append(f'<span class="rv-main">{badge(None)}</span>')
     return "".join(parts)
 
@@ -1565,6 +1571,10 @@ def build_html(
 
         # 手機版：摘要（股價、建議、法人、均線方向、隔日操作）常駐；細節收進「展開分析」
         rev_kv = build_revenue_kv(r)
+        off_kv = build_revenue_kv(r, "official") if r.get("revenue_news") else ""
+        off_block = f'<div class="sub-label">官方營收</div><div class="off-rev">{off_kv}</div>' if off_kv else ""
+        generic = r["strategy_text"].startswith("隔日先看量能與法人態度")
+        advice_html = "" if generic else f'<p class="advice">{r["strategy_text"]}</p>'
         rev_row = f'<dt>營收</dt><dd class="rv">{rev_kv}</dd>' if rev_kv else ""
         high_cls = " has-high" if r.get("revenue_high") else ""
         mobile_cards_html.append(f"""
@@ -1575,9 +1585,8 @@ def build_html(
               <div class="sc-title-text">
                 <div class="sc-name-row">
                   <span class="sc-name">{r['name']}</span>
-                  <span class="sc-code">{r['ticker'].split('.')[0]}</span>
                 </div>
-                {sec_tag}
+                <div class="sc-sub">{r['ticker'].split('.')[0]}・{escape(sub)}</div>
               </div>
             </div>
             <div class="sc-price-group">
@@ -1591,10 +1600,10 @@ def build_html(
           </div>
           <dl class="kv">
             <dt>法人</dt><dd>{build_inst_kv(r)}</dd>
-            <dt>均線</dt><dd class="ma-chip-row">{r['ma_compact_html']}</dd>
+            <dt>均線</dt><dd>{build_ma_kv(r)}</dd>
             {rev_row}
           </dl>
-          <p class="advice">{r['strategy_text']}</p>
+          {advice_html}
           <details class="more-details">
             <summary class="more-summary">
               <span>詳細分析{'・新聞 ' + str(n_news) + ' 則' if n_news else ''}</span>
@@ -1603,6 +1612,7 @@ def build_html(
             <div class="more-body">
               {parts['catalyst']}
               {parts['dims']}
+              {off_block}
               <div class="sub-label">均線數值</div>
               <div class="sc-ma-row">{r['ma_pills_html']}</div>
               {news_block}
@@ -2523,6 +2533,16 @@ def build_html(
   .macro-tm-text {{ color: #7f1d1d; font-weight: 700; }}
   .macro-details .macro-grid {{ grid-template-columns: 1fr; }}
   @media (min-width: 900px) {{ .macro-details .macro-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
+
+  /* ===== v8 精簡卡片 ===== */
+  .sc-sub {{ font-size: 0.74rem; color: #94a3b8; margin-top: 2px; font-variant-numeric: tabular-nums; }}
+  .sig-row {{ margin: 8px 0 6px; }}
+  dl.kv {{ margin-bottom: 8px; gap: 5px 10px; }}
+  .inst-split {{ display: block; font-size: 0.72rem; color: #94a3b8; margin-top: 1px; }}
+  dl.kv .ma-chip {{ font-size: 0.7rem; }}
+  .off-rev {{ font-size: 0.8rem; color: #475569; margin-bottom: 6px; }}
+  .stock-card {{ padding: 12px 14px 8px; }}
+  .more-details {{ margin-top: 4px; }}
 </style>
 </head>
 <body>
