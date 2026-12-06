@@ -880,6 +880,14 @@
     .stat-card { padding: 12px 16px; }
     .macro-panel .macro-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+
+  /* ===== v7 總經收折 + 明天標示 ===== */
+  .macro-details.has-tomorrow { border-color: #fca5a5; border-left-color: #dc2626; }
+  .macro-tm { display: flex; align-items: baseline; gap: 6px; margin-top: 5px; font-size: 0.82rem; }
+  .macro-tm-tag { background: #dc2626; color: #fff; font-weight: 700; font-size: 0.68rem; padding: 0 6px; border-radius: 4px; flex-shrink: 0; }
+  .macro-tm-text { color: #7f1d1d; font-weight: 700; }
+  .macro-details .macro-grid { grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .macro-details .macro-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -895,7 +903,7 @@
     <div class="meta">
       <span class="meta-chip">行情 2026-12-04</span>
       <span class="meta-chip">法人 2026-12-04</span>
-      <span class="meta-chip">更新 12-06 15:56<span class="rel-time" data-ts="2026-12-06T15:56:03+08:00"></span></span>
+      <span class="meta-chip">更新 12-06 16:01<span class="rel-time" data-ts="2026-12-06T16:01:13+08:00"></span></span>
     </div>
   </header>
   
@@ -923,14 +931,19 @@
   </div>
 
   
-    <section class="macro-panel">
-      <div class="macro-head">
-        <span class="macro-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> 明日總經事件</span>
-        <span class="macro-sub">台灣時間</span>
-      </div>
-      <div class="macro-empty">明天沒有表列的重大總經事件</div>
-      <details class="macro-more">
-        <summary>其他近期事件 3 筆（未來 14 天）<span class="chevron">▾</span></summary>
+    <details class="macro-details">
+      <summary class="macro-summary">
+        <div class="summary-left">
+          <span class="macro-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> 總經行事曆</span>
+          <span class="macro-sub">未來 14 天重要數據・台灣時間</span>
+          
+        </div>
+        <div class="summary-right">
+          <span class="summary-pill">3 筆</span>
+          <span class="chevron">▾</span>
+        </div>
+      </summary>
+      <div class="macro-body">
         <div class="macro-grid">
             <div class="macro-card">
               <div class="macro-card-top">
@@ -959,8 +972,8 @@
               <div class="macro-time">2026-12-18｜21:30 CST（美東 08:30 EST）</div>
               <div class="macro-note">聯準會最重視的核心通膨指標，影響明年初利率政策預期。</div>
             </div></div>
-      </details>
-    </section>
+      </div>
+    </details>
     
 
   <div class="filter-bar" role="tablist" aria-label="依建議篩選">
@@ -997,7 +1010,7 @@
           <dl class="kv">
             <dt>法人</dt><dd>外資 <b class="up">+186</b><span class="sep">・</span>投信 <b class="down">-371</b><span class="sep">・</span>合計 <b class="down">-190</b> <span class="muted">張</span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down cross" title="5MA 1,675.0">⚡跌破5</span><span class="ma-chip chip-down cross" title="20MA 1,714.2">⚡跌破20</span><span class="ma-chip chip-down" title="60MA 2,335.0">60▼</span><span class="ma-chip chip-down" title="240MA 1,893.7">240▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>6.36 億</b><span class="sep">・</span>年增 <b class="up">+202.4%</b> <span class="rv-high">★ 歷史新高</span> <span class="rv-src">新聞</span></span><span class="rv-sub">10月 <b>5.70 億</b><span class="sep">・</span>年增 <b class="up">+183.0%</b><span class="sep">・</span>月增 <b class="up">+5.5%</b></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>6.36 億</b><span class="sep">・</span>年增 <b class="up">+202.4%</b><span class="sep">・</span>月增 <b class="up">+11.6%</b><span class="muted">（推算）</span> <span class="rv-high">★ 歷史新高</span> <span class="rv-src">新聞</span></span><span class="rv-sub">10月 <b>5.70 億</b><span class="sep">・</span>年增 <b class="up">+183.0%</b><span class="sep">・</span>月增 <b class="up">+5.5%</b></span></dd>
           </dl>
           <p class="advice">隔日反彈若量縮或法人續賣，建議逢反彈減碼控管回檔風險。</p>
           <details class="more-details">
@@ -1027,7 +1040,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTFA3ZlNRWmFYSnc3dG1ZaGs3ckpPdWVOb2E0aUNnZEhkaVFaRHNOVHozN1hwdlZqU2NBNnNWbFdKQ2Z3Mmo1aDFld1IwYXFhYmtscjR3YVItbG0wMEoyaHRIZktjLTl5TXBpLXc?oc=5" target="_blank" rel="noopener noreferrer">聯亞（3081）營收創高股價仍跌－熱門話題｜股市爆料同學會</a> <span class="news-meta">(CMoney · 12/05 22:12)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE5YZ3d6dzhqWkdQNlRkMTVpOVN6bzNST1lpd01iY2dqUFRndGtMWGhyS0NaYXIycTMyNS1WZVNDZ3l0QTJ1S1paZTFlZ2pVNkFiSWl0emR1dEFrcWRGeUlXQjBvZVI?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 聯亞(3081)11月營收6.36億元年增率高達202.44％</a> <span class="news-meta">(TradingView · 12/04 17:50)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQel95b1NUNGtRV0R3R2VlUVBvSmxsY053cDl6ajdfamYyMDd5RmFzOUdRRWVBSUV1UXRxVS1pRU9UVFdzWUdieVB5VGZQRFZSR2cyeFlvUTRudUJ1S2hCT1I1X0o3Z01sLWg1UVRiQWZyNzhHTHlWT2NSSS1hTEtjT18xMU41YVBVZmk2ZmQ5Zjc?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】聯亞受惠數據中心需求爆發，11月營收突破6億元創歷史新高！</a> <span class="news-meta">(CMoney投資網誌 · 12/05 09:05)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE5YZ3d6dzhqWkdQNlRkMTVpOVN6bzNST1lpd01iY2dqUFRndGtMWGhyS0NaYXIycTMyNS1WZVNDZ3l0QTJ1S1paZTFlZ2pVNkFiSWl0emR1dEFrcWRGeUlXQjBvZVI?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 聯亞(3081)11月營收6.36億元年增率高達202.44％</a> <span class="news-meta">(TradingView · 12/04 17:50)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQel95b1NUNGtRV0R3R2VlUVBvSmxsY053cDl6ajdfamYyMDd5RmFzOUdRRWVBSUV1UXRxVS1pRU9UVFdzWUdieVB5VGZQRFZSR2cyeFlvUTRudUJ1S2hCT1I1X0o3Z01sLWg1UVRiQWZyNzhHTHlWT2NSSS1hTEtjT18xMU41YVBVZmk2ZmQ5Zjc?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】聯亞受惠數據中心需求爆發，11月營收突破6億元創歷史新高！</a> <span class="news-meta">(CMoney投資網誌 · 12/05 09:05)</span></li><li><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTFBaeFJYbW9xX2dDOHVxRjZPMXE0N1Bra2ZjUWNEclpQTTM1STk0M2ExODRZXzNiQUZhbGdPai1BUzFJbmNpY3YydUFPbw?oc=5" target="_blank" rel="noopener noreferrer">營收狂飆202％、連11月刷新歷史！「光通訊大廠」手握逾半年長單 砸80億拚兩年產能擴至6倍</a> <span class="news-meta">(FTNN新聞 · 12/06 12:21)</span></li></ul>
             </div>
             </div>
           </details>
@@ -1117,7 +1130,7 @@
           <dl class="kv">
             <dt>法人</dt><dd>外資 <b class="down">-114</b><span class="sep">・</span>投信 <b class="flat">0</b><span class="sep">・</span>合計 <b class="down">-111</b> <span class="muted">張</span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down cross" title="5MA 816.2">⚡跌破5</span><span class="ma-chip chip-up" title="20MA 810.0">20▲</span><span class="ma-chip chip-down" title="60MA 1,159.5">60▼</span><span class="ma-chip chip-down" title="240MA 1,212.9">240▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>2.73 億</b> <span class="rv-src">新聞</span></span><span class="rv-sub">10月 <b>2.57 億</b><span class="sep">・</span>年增 <b class="up">+31.2%</b><span class="sep">・</span>月增 <b class="up">+3.9%</b></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>2.73 億</b><span class="sep">・</span>年增 <span class="muted">待官方公布</span><span class="sep">・</span>月增 <b class="up">+6.3%</b><span class="muted">（推算）</span> <span class="rv-src">新聞</span></span><span class="rv-sub">10月 <b>2.57 億</b><span class="sep">・</span>年增 <b class="up">+31.2%</b><span class="sep">・</span>月增 <b class="up">+3.9%</b></span></dd>
           </dl>
           <p class="advice">隔日反彈若量縮或法人續賣，建議逢反彈減碼控管回檔風險。</p>
           <details class="more-details">
@@ -1211,7 +1224,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQRm4wTnk4YkFmTnhFWlFyZEItYVVlRTFUS0lBa1YxdGtSU0RBdjg0ZFFIMWJ6b25UeG1TeER5ZElsZ2tJT0g5S0ZYSDVWa3J4R01Id0dpNHNEVFRXTGY0YnRFTUl2MzNzTWx6THo0NXlIekYza1ZmYVN2X1Z2S2pBdEo1MkhqRVJnUUdBeHRpYUw?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】台積電10日除息約7元！市場聚焦能否第24度當日達陣</a> <span class="news-meta">(CMoney投資網誌 · 12/06 05:53)</span></li><li><a href="https://news.google.com/rss/articles/CBMitgNBVV95cUxQSHNSS2JrdFh3RVVyaUlVbC02YmxhdTgzTVctazYwVEtQczRiT3BuMV9YUE5rUnJMMnp2M2RHSjFQdFRGUjFOOE9JcUJzekZ2M3E0MzlZQWdlWUtGbndBSk9tR3ZZYlVISm8zVGliVk1wNVU0THFwRVRIejQ0MThwTTJjZ1A3V0ZoYXM1cmxaVDFGY0UzbEktOHRPU3hZOE1hU1ViT0F3Q2hSd19uWnV0Z2VOS2pjMzZ6d0xZd2l1SW1zVmliZGdlTERtYzhqRzlpb052WE5aQnFMWmxuOHVZOC12cVZFeTJ0OGdIdURYSlhBaVQ0bGdyTVZ3Szg4d1drX2IzZTN0UDhTS1JUdkoyR3JicjM0UDNpUnloYkpLYWpyMlNPaE92b29ETFZReV9Ic05ZdW5ibTRjVXJDT0RGeUYybWIyek1CWW5Gbkl2Ylhka3h2eWU2VDgzT1lKY0dzQTNENXVSMjBfdHRPUy1wM01SN2JHNm1YVXZBbGl4bEJOLVduQ2Y0T0s5NllpWVlVNXc0VXVkWXJyRXpKMXBRbnBsLWRDaEtuVFpYaGoxMmM0ZncwZ1E?oc=5" target="_blank" rel="noopener noreferrer">台積電12/10除息7元！有望「季配息後第24次秒填息」？ 分析師：有機會</a> <span class="news-meta">(Yahoo股市 · 12/04 09:01)</span></li><li><a href="https://news.google.com/rss/articles/CBMimgVBVV95cUxPb2NhdkpMSFkwNUFESlVZZVVTZDRZLVh5Y0ZOMTQtNnJNSUJGTDE0VER6RzFvR250Ulc2LUoxMEJ4d2VwQVQ0UnFPRklmTlpqbWFpb2NsZ01yMjNrbTZ2OUt5QW5tZEJjVzI2YjhNMDUxVFgtb1pNUHBOcFgwSGpyME1ZSTh2M0NxX2Q3T1dzZkVPc0ttWnFQd19HbklsQjZQMjhKb2tGV1VGMG9KUWtWMll0dy04ZHYtQ0RWQmdYV0dNYnFZQlphbE9OZW40Z0ViZmxHR0g1ZkVQOVBCbmdFV2c2cVFkOTZiM3dHVmRjZFhBSDNYdlhkdnlPNzUtWVV6cGtXSW10UHVqdU00UnRjeVoydDB5MFNWWGNYV3lXXzl1Rkd0LWt3OE1JdV8wdGtDcWJwYXZtVHByVTU5VkhHZlVSTElTWUZiZVhGeS1ZXzNQLUFsQUp5Y3BKRVcwNndPLU5kZTZqRU04RDFJbjF3QWctaGZULWUwNS1CWjc3MjRKamxSYmdaa3J4QVpiUVZGbjd1Q2l3eXhyc0QxOHF6dDVoNkRrUEZfZlFFM0o4NERkZHJQdm9BRlFBZWVfc0MydDl5djRfdGVIaDJtdU9kVnRjOGgtR2dNWUUxSG05TjJHZDl3QW1ycmdJSWx6U3dRV1U1Ump5ZUw2UTZVcDQ3MHY5aEIxRnI3d3p3ZWRQSm44TmhKMHBULXhtTXNhX0Q3SURaa21jV0V2cXB4aGlvOTB6X3BzWkZpeldZXzRMM3kwSm56cVExMEhNRmNtN29oX0VYZUMzN2JoR1BCM3ZldkJoSDJNSmh3NTlqRWNBalR4cGdxcFhqaVpITmdNd2ViQ0hKRkphcXljbVFPaUJsV2l5Z1B2TEJQeGc?oc=5" target="_blank" rel="noopener noreferrer">2026台積電配息整理｜什麼時候除息？下季調升至9元？同步通過認購Anthropic、OpenAI，最後買進日、股利發放日一次看｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/16 16:31)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQRm4wTnk4YkFmTnhFWlFyZEItYVVlRTFUS0lBa1YxdGtSU0RBdjg0ZFFIMWJ6b25UeG1TeER5ZElsZ2tJT0g5S0ZYSDVWa3J4R01Id0dpNHNEVFRXTGY0YnRFTUl2MzNzTWx6THo0NXlIekYza1ZmYVN2X1Z2S2pBdEo1MkhqRVJnUUdBeHRpYUw?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】台積電10日除息約7元！市場聚焦能否第24度當日達陣</a> <span class="news-meta">(CMoney投資網誌 · 12/06 05:53)</span></li><li><a href="https://news.google.com/rss/articles/CBMimgVBVV95cUxPb2NhdkpMSFkwNUFESlVZZVVTZDRZLVh5Y0ZOMTQtNnJNSUJGTDE0VER6RzFvR250Ulc2LUoxMEJ4d2VwQVQ0UnFPRklmTlpqbWFpb2NsZ01yMjNrbTZ2OUt5QW5tZEJjVzI2YjhNMDUxVFgtb1pNUHBOcFgwSGpyME1ZSTh2M0NxX2Q3T1dzZkVPc0ttWnFQd19HbklsQjZQMjhKb2tGV1VGMG9KUWtWMll0dy04ZHYtQ0RWQmdYV0dNYnFZQlphbE9OZW40Z0ViZmxHR0g1ZkVQOVBCbmdFV2c2cVFkOTZiM3dHVmRjZFhBSDNYdlhkdnlPNzUtWVV6cGtXSW10UHVqdU00UnRjeVoydDB5MFNWWGNYV3lXXzl1Rkd0LWt3OE1JdV8wdGtDcWJwYXZtVHByVTU5VkhHZlVSTElTWUZiZVhGeS1ZXzNQLUFsQUp5Y3BKRVcwNndPLU5kZTZqRU04RDFJbjF3QWctaGZULWUwNS1CWjc3MjRKamxSYmdaa3J4QVpiUVZGbjd1Q2l3eXhyc0QxOHF6dDVoNkRrUEZfZlFFM0o4NERkZHJQdm9BRlFBZWVfc0MydDl5djRfdGVIaDJtdU9kVnRjOGgtR2dNWUUxSG05TjJHZDl3QW1ycmdJSWx6U3dRV1U1Ump5ZUw2UTZVcDQ3MHY5aEIxRnI3d3p3ZWRQSm44TmhKMHBULXhtTXNhX0Q3SURaa21jV0V2cXB4aGlvOTB6X3BzWkZpeldZXzRMM3kwSm56cVExMEhNRmNtN29oX0VYZUMzN2JoR1BCM3ZldkJoSDJNSmh3NTlqRWNBalR4cGdxcFhqaVpITmdNd2ViQ0hKRkphcXljbVFPaUJsV2l5Z1B2TEJQeGc?oc=5" target="_blank" rel="noopener noreferrer">2026台積電配息整理｜什麼時候除息？下季調升至9元？同步通過認購Anthropic、OpenAI，最後買進日、股利發放日一次看｜股市話題｜豐雲學堂2026 年 12 月</a> <span class="news-meta">(永豐金證券 · 11/16 16:31)</span></li><li><a href="https://news.google.com/rss/articles/CBMitgNBVV95cUxQSHNSS2JrdFh3RVVyaUlVbC02YmxhdTgzTVctazYwVEtQczRiT3BuMV9YUE5rUnJMMnp2M2RHSjFQdFRGUjFOOE9JcUJzekZ2M3E0MzlZQWdlWUtGbndBSk9tR3ZZYlVISm8zVGliVk1wNVU0THFwRVRIejQ0MThwTTJjZ1A3V0ZoYXM1cmxaVDFGY0UzbEktOHRPU3hZOE1hU1ViT0F3Q2hSd19uWnV0Z2VOS2pjMzZ6d0xZd2l1SW1zVmliZGdlTERtYzhqRzlpb052WE5aQnFMWmxuOHVZOC12cVZFeTJ0OGdIdURYSlhBaVQ0bGdyTVZ3Szg4d1drX2IzZTN0UDhTS1JUdkoyR3JicjM0UDNpUnloYkpLYWpyMlNPaE92b29ETFZReV9Ic05ZdW5ibTRjVXJDT0RGeUYybWIyek1CWW5Gbkl2Ylhka3h2eWU2VDgzT1lKY0dzQTNENXVSMjBfdHRPUy1wM01SN2JHNm1YVXZBbGl4bEJOLVduQ2Y0T0s5NllpWVlVNXc0VXVkWXJyRXpKMXBRbnBsLWRDaEtuVFpYaGoxMmM0ZncwZ1E?oc=5" target="_blank" rel="noopener noreferrer">台積電12/10除息7元！有望「季配息後第24次秒填息」？ 分析師：有機會</a> <span class="news-meta">(Yahoo股市 · 12/04 09:01)</span></li></ul>
             </div>
             </div>
           </details>
@@ -1759,7 +1772,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE5Wck5qM0RvRDcxemNxSUZuTFhONEJyLUd2UW1WUzcyaEIzQTFKSDBDaFNoeXh5bEJWc0I4SUYtZHBocDZoZXk1VW8zUzVkTWN3aklCWkpPNEZ5ODBQTExYRC1xVVDSAWRBVV95cUxOVnJOajNEb0Q3MXpjcUlGbkxYTjRCci1HdlFtVlM3MmhCM0ExSkgwQ2hTaHl4eWxCVnNCOElGLWRwaHA2aGV5NVVvM1M1ZE1jd2pJQlpKTzRGeTgwUExMWEQtcVVQ?oc=5" target="_blank" rel="noopener noreferrer">台股震盪資金轉進軟體股 資安族群領軍衝鋒</a> <span class="news-meta">(自由財經 · 12/06 10:50)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNS1V4SmpKVGo2SnpDX3BmQ2NDY2tlcnBiMDV6bVVLQkxFTmEyU3d5TmpmVDRIYVlQRkoyLVpydnFjUjF5RjVLb3RXMDRtTUJYZW1laTZVb2EtTGdxSUEtcTJqN1hWSmpMcFdqNUdaMS1vZEhvckRiN09jZWtPV2doTEs3ZFJTVkNzQTFIV19B?oc=5" target="_blank" rel="noopener noreferrer">【09:04 即時新聞】安碁資訊(6690)亮燈漲停，資安旺季與大型專案驗收成盤中焦點</a> <span class="news-meta">(CMoney投資網誌 · 12/04 09:04)</span></li><li><a href="https://news.google.com/rss/articles/CBMifEFVX3lxTE1NZGprcGIzekllYnRHcnFDcFR4TGNMcU12Y3R1NkxwWnFqNGZ0YVFmbWpNZHJiXzZsWW02a2RmTU5xaGJwemNvdVR4cVM5SGVUOVJrQVRIUlU1U2g0ZS03T0thMjZYTzVjTDZ5RDFadVdfTi1rY3BHTFZuY0g?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊（6690）11月營收新高－熱門話題｜股市爆料同學會</a> <span class="news-meta">(CMoney · 12/05 19:44)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTE5Wck5qM0RvRDcxemNxSUZuTFhONEJyLUd2UW1WUzcyaEIzQTFKSDBDaFNoeXh5bEJWc0I4SUYtZHBocDZoZXk1VW8zUzVkTWN3aklCWkpPNEZ5ODBQTExYRC1xVVDSAWRBVV95cUxOVnJOajNEb0Q3MXpjcUlGbkxYTjRCci1HdlFtVlM3MmhCM0ExSkgwQ2hTaHl4eWxCVnNCOElGLWRwaHA2aGV5NVVvM1M1ZE1jd2pJQlpKTzRGeTgwUExMWEQtcVVQ?oc=5" target="_blank" rel="noopener noreferrer">台股震盪資金轉進軟體股 資安族群領軍衝鋒</a> <span class="news-meta">(自由財經 · 12/06 10:50)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxNS1V4SmpKVGo2SnpDX3BmQ2NDY2tlcnBiMDV6bVVLQkxFTmEyU3d5TmpmVDRIYVlQRkoyLVpydnFjUjF5RjVLb3RXMDRtTUJYZW1laTZVb2EtTGdxSUEtcTJqN1hWSmpMcFdqNUdaMS1vZEhvckRiN09jZWtPV2doTEs3ZFJTVkNzQTFIV19B?oc=5" target="_blank" rel="noopener noreferrer">【09:04 即時新聞】安碁資訊(6690)亮燈漲停，資安旺季與大型專案驗收成盤中焦點</a> <span class="news-meta">(CMoney投資網誌 · 12/04 09:04)</span></li><li><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE9XLXpXU2UwZldHSmNXOEhwYmpjOGRQMldQZlJRRUczSWhySEdfV3MtQlo1cjJUbjdXZUFZdFA2bGVVdnFhb3h4aEFMbWRKelBm0gFWQVVfeXFMTnVXX0xTZHBJVmQwSEtiV2dpeXg2OXdNcXA0cDBWR2ZzdXpsci1nUnVBQTkyQ1FnRzltY05RMlRWZjgtSUJoZUJwcG96VVFFcHQ1ZzNLd0E?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊11月營收月增39% 群電月增26%</a> <span class="news-meta">(UDN · 12/03 23:54)</span></li></ul>
             </div>
             </div>
           </details>
@@ -1823,7 +1836,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQSXdkdzFPRjAwcDdGRzk2VXNiNmU1LXp1dURsblg5VHhpYkhzZGZsUi1XU3lyU3BWdDhQbXJjWXlQSk5VOTRKTFVYTzB5TmFZVWxOaWtEbTI3UV9kcXVTY0xwQlJ4ZnUzak5zOTNUWEZlQjB5RzlrNTFucEpkR1ZkamhHZElhT0JvVGVaYlRn?oc=5" target="_blank" rel="noopener noreferrer">【11:49 即時新聞】瑞昱(2379)盤中續強，網通與邊緣AI題材受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 11:49)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE9iSDdkZWd1bjdXNGZRdmZOUWhiUm1peTh2S1NGR2UwSVpQTDZwYmhTODZWc0tnclBvTWE0Z0hPQVZDSml6THRNUFJmMktHM25Nd1pKZ09B?oc=5" target="_blank" rel="noopener noreferrer">瑞昱(2379)前三季營收年增15.85%、連兩季創新高！PC出貨衰退，網通規格升級怎麼接棒？</a> <span class="news-meta">(優分析 UAnalyze · 11/20 16:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxPNHprY3pKTnpBRVVuS1RDdXp2Q1BtdnRReGZ5NGhSSFZjbFAyeEF4SjRORFBtNDBGc21UNWZ2aGNRV1BlaE4wOXBEZ3VxU24ydG9zb05Idkc3eElEMTRyaWVmOUFSN05aUEJkOTlhY0FqNTJGcEk5M3RiNDJTNlhSd2doclY2dmQxbWExSjlnMk9Cdw?oc=5" target="_blank" rel="noopener noreferrer">瑞昱 2379 2026Q3 法說會重點：Q3營收年增28%！Q4淡季還會下滑嗎？</a> <span class="news-meta">(StockFeel 股感 · 10/30 15:00)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQSXdkdzFPRjAwcDdGRzk2VXNiNmU1LXp1dURsblg5VHhpYkhzZGZsUi1XU3lyU3BWdDhQbXJjWXlQSk5VOTRKTFVYTzB5TmFZVWxOaWtEbTI3UV9kcXVTY0xwQlJ4ZnUzak5zOTNUWEZlQjB5RzlrNTFucEpkR1ZkamhHZElhT0JvVGVaYlRn?oc=5" target="_blank" rel="noopener noreferrer">【11:49 即時新聞】瑞昱(2379)盤中續強，網通與邊緣AI題材受關注</a> <span class="news-meta">(CMoney投資網誌 · 11/27 11:49)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxPNHprY3pKTnpBRVVuS1RDdXp2Q1BtdnRReGZ5NGhSSFZjbFAyeEF4SjRORFBtNDBGc21UNWZ2aGNRV1BlaE4wOXBEZ3VxU24ydG9zb05Idkc3eElEMTRyaWVmOUFSN05aUEJkOTlhY0FqNTJGcEk5M3RiNDJTNlhSd2doclY2dmQxbWExSjlnMk9Cdw?oc=5" target="_blank" rel="noopener noreferrer">瑞昱 2379 2026Q3 法說會重點：Q3營收年增28%！Q4淡季還會下滑嗎？</a> <span class="news-meta">(StockFeel 股感 · 10/30 15:00)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBpdFlubUpYX1lqTzQ1Q1pfckZTaG9oNk9LcUxzY0JYaTRhNklNc0w0LXBsREVmNkh6WEJhaHdhaWZkSVRxN3U0OVByV0RIQjRtT0g4ZG1lX0ZpQUdXc1dwTEowQlM?oc=5" target="_blank" rel="noopener noreferrer">營收速報 - 瑞昱(2379)8月營收124.59億元年增率高達28.08％</a> <span class="news-meta">(TradingView · 09/06 15:00)</span></li></ul>
             </div>
             </div>
           </details>
