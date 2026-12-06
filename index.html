@@ -802,6 +802,10 @@
     background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 1px 3px rgba(234, 88, 12, 0.3);
   }
   .rv-cum { color: var(--muted); font-size: 0.72rem; }
+  .rev-stack { display: flex; flex-direction: column; gap: 4px; margin-bottom: 7px; }
+  .rev-stack .rev-row { margin-bottom: 0; }
+  .rev-row.is-older { opacity: 0.78; font-size: 0.72rem; padding: 3px 8px; }
+  .rv-src { margin-left: auto; font-size: 0.66rem; color: var(--muted); border: 1px solid #e2e8f0; border-radius: 4px; padding: 0 4px; background: #fff; }
   .hl-tag-high { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; }
   .hl-high { background: #fffbeb; color: #9a3412; border: 1px solid #fdba74; }
 </style>
@@ -819,7 +823,7 @@
     <div class="meta">
       <span class="meta-chip">行情 2026-12-04</span>
       <span class="meta-chip">法人 2026-12-04</span>
-      <span class="meta-chip">更新 12-06 10:57<span class="rel-time" data-ts="2026-12-06T10:57:52+08:00"></span></span>
+      <span class="meta-chip">更新 12-06 11:00<span class="rel-time" data-ts="2026-12-06T11:00:11+08:00"></span></span>
     </div>
   </header>
   
@@ -842,7 +846,7 @@
     </div>
     <div class="stat-card full-mobile">
       <div class="k">重點提醒 / 警戒名單</div>
-      <div class="hl-list"><div class="hl-row"><span class="hl-tag hl-tag-up"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> 漲停強勢</span><div class="hl-stocks"><button type="button" class="hl-stock hl-up" onclick="jumpToStock('6416.TW')" title="跳到 瑞祺電通">瑞祺電通</button><button type="button" class="hl-stock hl-up" onclick="jumpToStock('3529.TWO')" title="跳到 力旺">力旺</button><button type="button" class="hl-stock hl-up" onclick="jumpToStock('6690.TWO')" title="跳到 安碁資訊">安碁資訊</button></div></div><div class="hl-row"><span class="hl-tag hl-tag-vol"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg> 成交量暴增警示</span><div class="hl-stocks"><button type="button" class="hl-stock hl-vol" onclick="jumpToStock('3081.TWO')" title="跳到 聯亞">聯亞 (2.3x)</button><button type="button" class="hl-stock hl-vol" onclick="jumpToStock('6416.TW')" title="跳到 瑞祺電通">瑞祺電通 (3.8x)</button></div></div><div class="hl-row"><span class="hl-tag hl-tag-trim">⚠️ 減碼警戒</span><div class="hl-stocks"><button type="button" class="hl-stock hl-trim" onclick="jumpToStock('3081.TWO')" title="跳到 聯亞">聯亞</button><button type="button" class="hl-stock hl-trim" onclick="jumpToStock('6683.TWO')" title="跳到 雍智科技">雍智科技</button><button type="button" class="hl-stock hl-trim" onclick="jumpToStock('2330.TW')" title="跳到 台積電">台積電</button><button type="button" class="hl-stock hl-trim" onclick="jumpToStock('6568.TWO')" title="跳到 宏觀">宏觀</button><button type="button" class="hl-stock hl-trim" onclick="jumpToStock('6669.TW')" title="跳到 緯穎">緯穎</button></div></div><div class="hl-row"><span class="hl-tag hl-tag-buy"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> 偏多關注</span><div class="hl-stocks"><button type="button" class="hl-stock hl-buy" onclick="jumpToStock('6223.TWO')" title="跳到 旺矽">旺矽</button></div></div></div>
+      <div class="hl-list"><div class="hl-row"><span class="hl-tag hl-tag-up"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> 漲停強勢</span><div class="hl-stocks"><button type="button" class="hl-stock hl-up" onclick="jumpToStock('6416.TW')" title="跳到 瑞祺電通">瑞祺電通</button><button type="button" class="hl-stock hl-up" onclick="jumpToStock('3529.TWO')" title="跳到 力旺">力旺</button><button type="button" class="hl-stock hl-up" onclick="jumpToStock('6690.TWO')" title="跳到 安碁資訊">安碁資訊</button></div></div><div class="hl-row"><span class="hl-tag hl-tag-vol"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg> 成交量暴增警示</span><div class="hl-stocks"><button type="button" class="hl-stock hl-vol" onclick="jumpToStock('3081.TWO')" title="跳到 聯亞">聯亞 (2.3x)</button><button type="button" class="hl-stock hl-vol" onclick="jumpToStock('6416.TW')" title="跳到 瑞祺電通">瑞祺電通 (3.8x)</button></div></div><div class="hl-row"><span class="hl-tag hl-tag-high">★ 營收創新高</span><div class="hl-stocks"><button type="button" class="hl-stock hl-high" onclick="jumpToStock('3081.TWO')" title="跳到 聯亞">聯亞・歷史新高</button></div></div><div class="hl-row"><span class="hl-tag hl-tag-trim">⚠️ 減碼警戒</span><div class="hl-stocks"><button type="button" class="hl-stock hl-trim" onclick="jumpToStock('3081.TWO')" title="跳到 聯亞">聯亞</button><button type="button" class="hl-stock hl-trim" onclick="jumpToStock('6683.TWO')" title="跳到 雍智科技">雍智科技</button><button type="button" class="hl-stock hl-trim" onclick="jumpToStock('2330.TW')" title="跳到 台積電">台積電</button><button type="button" class="hl-stock hl-trim" onclick="jumpToStock('6568.TWO')" title="跳到 宏觀">宏觀</button><button type="button" class="hl-stock hl-trim" onclick="jumpToStock('6669.TW')" title="跳到 緯穎">緯穎</button></div></div><div class="hl-row"><span class="hl-tag hl-tag-buy"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> 偏多關注</span><div class="hl-stocks"><button type="button" class="hl-stock hl-buy" onclick="jumpToStock('6223.TWO')" title="跳到 旺矽">旺矽</button></div></div></div>
     </div>
   </div>
 
@@ -982,7 +986,7 @@
             <div class="inst-row"><span class="inst-pill inst-buy">外資 +186張</span><span class="inst-pill inst-sell">投信 -371張</span><span class="inst-pill inst-sell">三大法人 -190張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-down cross" title="5MA 1,675.0">⚡跌破5</span><span class="ma-chip chip-down cross" title="20MA 1,714.2">⚡跌破20</span><span class="ma-chip chip-down" title="60MA 2,335.0">60▼</span><span class="ma-chip chip-down" title="240MA 1,893.7">240▼</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5.70 億</b><span class="rv-pill rv-up">年增 +183.0%</span><span class="rv-pill rv-up">月增 +5.5%</span></div>
+          <div class="rev-stack"><div class="rev-row is-news is-high" title="營收速報 - 聯亞(3081)11月營收6.36億元年增率高達202.44％"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 11月營收</span><b class="rv-amt">6.36 億</b><span class="rv-pill rv-up">年增 +202.4%</span><span class="rv-high">★ 創歷史新高</span><span class="rv-src">新聞</span></div><div class="rev-row is-older"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5.70 億</b><span class="rv-pill rv-up">年增 +183.0%</span><span class="rv-pill rv-up">月增 +5.5%</span></div></div>
           
     <div class="strategy-callout strategy-trim">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1044,7 +1048,7 @@
             <div class="inst-row"><span class="inst-pill inst-buy">外資 +1,041張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-buy">三大法人 +1,072張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-up" title="5MA 118.7">5▲</span><span class="ma-chip chip-up" title="20MA 110.5">20▲</span><span class="ma-chip chip-up" title="60MA 114.7">60▲</span><span class="ma-chip chip-up" title="240MA 94.2">240▲</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5.67 億</b><span class="rv-pill rv-up">年增 +126.8%</span><span class="rv-pill rv-down">月增 -19.8%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5.67 億</b><span class="rv-pill rv-up">年增 +126.8%</span><span class="rv-pill rv-down">月增 -19.8%</span></div></div>
           
     <div class="strategy-callout strategy-buy">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1106,7 +1110,7 @@
             <div class="inst-row"><span class="inst-pill inst-sell">外資 -114張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-sell">三大法人 -111張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-down cross" title="5MA 816.2">⚡跌破5</span><span class="ma-chip chip-up" title="20MA 810.0">20▲</span><span class="ma-chip chip-down" title="60MA 1,159.5">60▼</span><span class="ma-chip chip-down" title="240MA 1,212.9">240▼</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">2.57 億</b><span class="rv-pill rv-up">年增 +31.2%</span><span class="rv-pill rv-up">月增 +3.9%</span></div>
+          <div class="rev-stack"><div class="rev-row is-news" title="雍智科技11月營收2.73 億元"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 11月營收</span><b class="rv-amt">2.73 億</b><span class="rv-src">新聞</span></div><div class="rev-row is-older"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">2.57 億</b><span class="rv-pill rv-up">年增 +31.2%</span><span class="rv-pill rv-up">月增 +3.9%</span></div></div>
           
     <div class="strategy-callout strategy-trim">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1168,7 +1172,7 @@
             <div class="inst-row"><span class="inst-pill inst-sell">外資 -6,848張</span><span class="inst-pill inst-sell">投信 -337張</span><span class="inst-pill inst-sell">三大法人 -7,819張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-down cross" title="5MA 2,289.0">⚡跌破5</span><span class="ma-chip chip-up" title="20MA 2,222.2">20▲</span><span class="ma-chip chip-down" title="60MA 2,361.8">60▼</span><span class="ma-chip chip-up" title="240MA 2,148.8">240▲</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5,869 億</b><span class="rv-pill rv-up">年增 +59.7%</span><span class="rv-pill rv-up">月增 +14.7%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5,869 億</b><span class="rv-pill rv-up">年增 +59.7%</span><span class="rv-pill rv-up">月增 +14.7%</span></div></div>
           
     <div class="strategy-callout strategy-trim">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1234,7 +1238,7 @@
             <div class="inst-row"><span class="inst-pill inst-sell">外資 -2,436張</span><span class="inst-pill inst-buy">投信 +1,247張</span><span class="inst-pill inst-sell">三大法人 -1,471張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-up" title="5MA 1,178.0">5▲</span><span class="ma-chip chip-up" title="20MA 1,130.5">20▲</span><span class="ma-chip chip-down" title="60MA 1,494.2">60▼</span><span class="ma-chip chip-down" title="240MA 1,611.5">240▼</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">747 億</b><span class="rv-pill rv-up">年增 +30.1%</span><span class="rv-pill rv-up">月增 +14.2%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">747 億</b><span class="rv-pill rv-up">年增 +30.1%</span><span class="rv-pill rv-up">月增 +14.2%</span></div></div>
           
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1300,7 +1304,7 @@
             <div class="inst-row"><span class="inst-pill inst-buy">外資 +38張</span><span class="inst-pill inst-buy">投信 +138張</span><span class="inst-pill inst-buy">三大法人 +131張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-up" title="5MA 4,737.0">5▲</span><span class="ma-chip chip-up" title="20MA 4,264.0">20▲</span><span class="ma-chip chip-up" title="60MA 4,892.8">60▲</span><span class="ma-chip chip-up" title="240MA 4,608.2">240▲</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">22.32 億</b><span class="rv-pill rv-up">年增 +92.7%</span><span class="rv-pill rv-up">月增 +9.0%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">22.32 億</b><span class="rv-pill rv-up">年增 +92.7%</span><span class="rv-pill rv-up">月增 +9.0%</span></div></div>
           
     <div class="strategy-callout strategy-buy">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1362,7 +1366,7 @@
             <div class="inst-row"><span class="inst-pill inst-sell">外資 -32張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-sell">三大法人 -24張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-up" title="5MA 2,286.0">5▲</span><span class="ma-chip chip-up" title="20MA 2,120.2">20▲</span><span class="ma-chip chip-up cross" title="60MA 2,538.4">⚡站上60</span><span class="ma-chip chip-down" title="240MA 2,634.1">240▼</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">7.26 億</b><span class="rv-pill rv-up">年增 +16.6%</span><span class="rv-pill rv-up">月增 +309.3%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">7.26 億</b><span class="rv-pill rv-up">年增 +16.6%</span><span class="rv-pill rv-up">月增 +309.3%</span></div></div>
           
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1424,7 +1428,7 @@
             <div class="inst-row"><span class="inst-pill inst-sell">外資 -397張</span><span class="inst-pill inst-buy">投信 +675張</span><span class="inst-pill inst-buy">三大法人 +285張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-up" title="5MA 4,272.0">5▲</span><span class="ma-chip chip-up" title="20MA 3,822.5">20▲</span><span class="ma-chip chip-down" title="60MA 4,670.9">60▼</span><span class="ma-chip chip-up" title="240MA 4,000.0">240▲</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">245 億</b><span class="rv-pill rv-up">年增 +203.1%</span><span class="rv-pill rv-up">月增 +13.7%</span></div>
+          <div class="rev-stack"><div class="rev-row is-news" title="營收速報 - 台光電(2383)11月營收265.12億元年增率高達226.14％"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 11月營收</span><b class="rv-amt">265.12 億</b><span class="rv-pill rv-up">年增 +226.1%</span><span class="rv-src">新聞</span></div><div class="rev-row is-older"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">245 億</b><span class="rv-pill rv-up">年增 +203.1%</span><span class="rv-pill rv-up">月增 +13.7%</span></div></div>
           
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1486,7 +1490,7 @@
             <div class="inst-row"><span class="inst-pill inst-sell">外資 -16張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-sell">三大法人 -18張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-down cross" title="5MA 106.8">⚡跌破5</span><span class="ma-chip chip-down cross" title="20MA 104.2">⚡跌破20</span><span class="ma-chip chip-down" title="60MA 123.3">60▼</span><span class="ma-chip chip-down" title="240MA 158.4">240▼</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">7,780 萬</b><span class="rv-pill rv-up">年增 +1.4%</span><span class="rv-pill rv-down">月增 -12.7%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">7,780 萬</b><span class="rv-pill rv-up">年增 +1.4%</span><span class="rv-pill rv-down">月增 -12.7%</span></div></div>
           
     <div class="strategy-callout strategy-trim">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1548,7 +1552,7 @@
             <div class="inst-row"><span class="inst-pill inst-buy">外資 +12張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-buy">三大法人 +10張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-down cross" title="5MA 61.7">⚡跌破5</span><span class="ma-chip chip-up" title="20MA 61.6">20▲</span><span class="ma-chip chip-down" title="60MA 71.2">60▼</span><span class="ma-chip chip-down" title="240MA 80.7">240▼</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">3.93 億</b><span class="rv-pill rv-up">年增 +22.2%</span><span class="rv-pill rv-down">月增 -8.7%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">3.93 億</b><span class="rv-pill rv-up">年增 +22.2%</span><span class="rv-pill rv-down">月增 -8.7%</span></div></div>
           
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1614,7 +1618,7 @@
             <div class="inst-row"><span class="inst-pill inst-buy">外資 +1,504張</span><span class="inst-pill inst-buy">投信 +921張</span><span class="inst-pill inst-buy">三大法人 +2,102張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-down cross" title="5MA 166.0">⚡跌破5</span><span class="ma-chip chip-up" title="20MA 162.9">20▲</span><span class="ma-chip chip-down" title="60MA 177.3">60▼</span><span class="ma-chip chip-up" title="240MA 157.0">240▲</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">4,026 億</b><span class="rv-pill rv-up">年增 +117.6%</span><span class="rv-pill rv-up">月增 +5.7%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">4,026 億</b><span class="rv-pill rv-up">年增 +117.6%</span><span class="rv-pill rv-up">月增 +5.7%</span></div></div>
           
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1676,7 +1680,7 @@
             <div class="inst-row"><span class="inst-pill inst-buy">外資 +1,032張</span><span class="inst-pill inst-sell">投信 -1,030張</span><span class="inst-pill inst-sell">三大法人 -29張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-down" title="5MA 1,628.0">5▼</span><span class="ma-chip chip-down cross" title="20MA 1,554.0">⚡跌破20</span><span class="ma-chip chip-down" title="60MA 1,884.9">60▼</span><span class="ma-chip chip-down" title="240MA 1,669.6">240▼</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">1,651 億</b><span class="rv-pill rv-up">年增 +80.9%</span><span class="rv-pill rv-down">月增 -4.3%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">1,651 億</b><span class="rv-pill rv-up">年增 +80.9%</span><span class="rv-pill rv-down">月增 -4.3%</span></div></div>
           
     <div class="strategy-callout strategy-trim">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1738,7 +1742,7 @@
             <div class="inst-row"><span class="inst-pill inst-sell">外資 -25張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-sell">三大法人 -1張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-up" title="5MA 240.4">5▲</span><span class="ma-chip chip-up" title="20MA 207.1">20▲</span><span class="ma-chip chip-up" title="60MA 189.4">60▲</span><span class="ma-chip chip-up" title="240MA 173.1">240▲</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">2.10 億</b><span class="rv-pill rv-up">年增 +8.5%</span><span class="rv-pill rv-down">月增 -15.6%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">2.10 億</b><span class="rv-pill rv-up">年增 +8.5%</span><span class="rv-pill rv-down">月增 -15.6%</span></div></div>
           
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1800,7 +1804,7 @@
             <div class="inst-row"><span class="inst-pill inst-buy">外資 +415張</span><span class="inst-pill inst-sell">投信 -13張</span><span class="inst-pill inst-buy">三大法人 +353張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-down" title="5MA 720.0">5▼</span><span class="ma-chip chip-down" title="20MA 722.6">20▼</span><span class="ma-chip chip-down" title="60MA 741.3">60▼</span><span class="ma-chip chip-up" title="240MA 633.6">240▲</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">120 億</b><span class="rv-pill rv-up">年增 +32.1%</span><span class="rv-pill rv-down">月增 -3.3%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">120 億</b><span class="rv-pill rv-up">年增 +32.1%</span><span class="rv-pill rv-down">月增 -3.3%</span></div></div>
           
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1866,7 +1870,7 @@
             <div class="inst-row"><span class="inst-pill inst-sell">外資 -120張</span><span class="inst-pill inst-buy">投信 +124張</span><span class="inst-pill inst-sell">三大法人 -10張</span></div>
           </div>
           <div class="ma-chip-row" aria-label="均線位置"><span class="ma-chip chip-up" title="5MA 3,829.0">5▲</span><span class="ma-chip chip-up" title="20MA 3,555.5">20▲</span><span class="ma-chip chip-down" title="60MA 4,880.5">60▼</span><span class="ma-chip chip-down" title="240MA 6,259.6">240▼</span></div>
-          <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">11.07 億</b><span class="rv-pill rv-up">年增 +62.6%</span><span class="rv-pill rv-down">月增 -11.5%</span></div>
+          <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">11.07 億</b><span class="rv-pill rv-up">年增 +62.6%</span><span class="rv-pill rv-down">月增 -11.5%</span></div></div>
           
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -1945,7 +1949,7 @@
               <span class="vol-surge-badge"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> 量增暴衝 2.3x</span>
               <div class="inst-row"><span class="inst-pill inst-buy">外資 +186張</span><span class="inst-pill inst-sell">投信 -371張</span><span class="inst-pill inst-sell">三大法人 -190張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5.70 億</b><span class="rv-pill rv-up">年增 +183.0%</span><span class="rv-pill rv-up">月增 +5.5%</span><span class="rv-cum">累計年增 +141.7%</span></div>
+            <div class="rev-stack"><div class="rev-row is-news is-high" title="營收速報 - 聯亞(3081)11月營收6.36億元年增率高達202.44％"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 11月營收</span><b class="rv-amt">6.36 億</b><span class="rv-pill rv-up">年增 +202.4%</span><span class="rv-high">★ 創歷史新高</span><span class="rv-src">新聞</span></div><div class="rev-row is-older"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5.70 億</b><span class="rv-pill rv-up">年增 +183.0%</span><span class="rv-pill rv-up">月增 +5.5%</span><span class="rv-cum">累計年增 +141.7%</span></div></div>
             
     <div class="strategy-callout strategy-trim">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2000,7 +2004,7 @@
               <span class="vol-surge-badge"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> 量增暴衝 3.8x</span>
               <div class="inst-row"><span class="inst-pill inst-buy">外資 +1,041張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-buy">三大法人 +1,072張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5.67 億</b><span class="rv-pill rv-up">年增 +126.8%</span><span class="rv-pill rv-down">月增 -19.8%</span><span class="rv-cum">累計年增 +37.7%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5.67 億</b><span class="rv-pill rv-up">年增 +126.8%</span><span class="rv-pill rv-down">月增 -19.8%</span><span class="rv-cum">累計年增 +37.7%</span></div></div>
             
     <div class="strategy-callout strategy-buy">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2055,7 +2059,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-sell">外資 -114張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-sell">三大法人 -111張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">2.57 億</b><span class="rv-pill rv-up">年增 +31.2%</span><span class="rv-pill rv-up">月增 +3.9%</span><span class="rv-cum">累計年增 +30.4%</span></div>
+            <div class="rev-stack"><div class="rev-row is-news" title="雍智科技11月營收2.73 億元"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 11月營收</span><b class="rv-amt">2.73 億</b><span class="rv-src">新聞</span></div><div class="rev-row is-older"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">2.57 億</b><span class="rv-pill rv-up">年增 +31.2%</span><span class="rv-pill rv-up">月增 +3.9%</span><span class="rv-cum">累計年增 +30.4%</span></div></div>
             
     <div class="strategy-callout strategy-trim">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2110,7 +2114,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-sell">外資 -6,848張</span><span class="inst-pill inst-sell">投信 -337張</span><span class="inst-pill inst-sell">三大法人 -7,819張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5,869 億</b><span class="rv-pill rv-up">年增 +59.7%</span><span class="rv-pill rv-up">月增 +14.7%</span><span class="rv-cum">累計年增 +43.3%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">5,869 億</b><span class="rv-pill rv-up">年增 +59.7%</span><span class="rv-pill rv-up">月增 +14.7%</span><span class="rv-cum">累計年增 +43.3%</span></div></div>
             
     <div class="strategy-callout strategy-trim">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2169,7 +2173,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-sell">外資 -2,436張</span><span class="inst-pill inst-buy">投信 +1,247張</span><span class="inst-pill inst-sell">三大法人 -1,471張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">747 億</b><span class="rv-pill rv-up">年增 +30.1%</span><span class="rv-pill rv-up">月增 +14.2%</span><span class="rv-cum">累計年增 +36.3%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">747 億</b><span class="rv-pill rv-up">年增 +30.1%</span><span class="rv-pill rv-up">月增 +14.2%</span><span class="rv-cum">累計年增 +36.3%</span></div></div>
             
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2228,7 +2232,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-buy">外資 +38張</span><span class="inst-pill inst-buy">投信 +138張</span><span class="inst-pill inst-buy">三大法人 +131張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">22.32 億</b><span class="rv-pill rv-up">年增 +92.7%</span><span class="rv-pill rv-up">月增 +9.0%</span><span class="rv-cum">累計年增 +61.8%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">22.32 億</b><span class="rv-pill rv-up">年增 +92.7%</span><span class="rv-pill rv-up">月增 +9.0%</span><span class="rv-cum">累計年增 +61.8%</span></div></div>
             
     <div class="strategy-callout strategy-buy">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2283,7 +2287,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-sell">外資 -32張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-sell">三大法人 -24張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">7.26 億</b><span class="rv-pill rv-up">年增 +16.6%</span><span class="rv-pill rv-up">月增 +309.3%</span><span class="rv-cum">累計年增 +20.6%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">7.26 億</b><span class="rv-pill rv-up">年增 +16.6%</span><span class="rv-pill rv-up">月增 +309.3%</span><span class="rv-cum">累計年增 +20.6%</span></div></div>
             
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2338,7 +2342,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-sell">外資 -397張</span><span class="inst-pill inst-buy">投信 +675張</span><span class="inst-pill inst-buy">三大法人 +285張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">245 億</b><span class="rv-pill rv-up">年增 +203.1%</span><span class="rv-pill rv-up">月增 +13.7%</span><span class="rv-cum">累計年增 +114.1%</span></div>
+            <div class="rev-stack"><div class="rev-row is-news" title="營收速報 - 台光電(2383)11月營收265.12億元年增率高達226.14％"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 11月營收</span><b class="rv-amt">265.12 億</b><span class="rv-pill rv-up">年增 +226.1%</span><span class="rv-src">新聞</span></div><div class="rev-row is-older"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">245 億</b><span class="rv-pill rv-up">年增 +203.1%</span><span class="rv-pill rv-up">月增 +13.7%</span><span class="rv-cum">累計年增 +114.1%</span></div></div>
             
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2393,7 +2397,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-sell">外資 -16張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-sell">三大法人 -18張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">7,780 萬</b><span class="rv-pill rv-up">年增 +1.4%</span><span class="rv-pill rv-down">月增 -12.7%</span><span class="rv-cum">累計年增 +14.5%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">7,780 萬</b><span class="rv-pill rv-up">年增 +1.4%</span><span class="rv-pill rv-down">月增 -12.7%</span><span class="rv-cum">累計年增 +14.5%</span></div></div>
             
     <div class="strategy-callout strategy-trim">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2448,7 +2452,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-buy">外資 +12張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-buy">三大法人 +10張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">3.93 億</b><span class="rv-pill rv-up">年增 +22.2%</span><span class="rv-pill rv-down">月增 -8.7%</span><span class="rv-cum">累計年增 +10.4%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">3.93 億</b><span class="rv-pill rv-up">年增 +22.2%</span><span class="rv-pill rv-down">月增 -8.7%</span><span class="rv-cum">累計年增 +10.4%</span></div></div>
             
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2507,7 +2511,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-buy">外資 +1,504張</span><span class="inst-pill inst-buy">投信 +921張</span><span class="inst-pill inst-buy">三大法人 +2,102張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">4,026 億</b><span class="rv-pill rv-up">年增 +117.6%</span><span class="rv-pill rv-up">月增 +5.7%</span><span class="rv-cum">累計年增 +99.5%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">4,026 億</b><span class="rv-pill rv-up">年增 +117.6%</span><span class="rv-pill rv-up">月增 +5.7%</span><span class="rv-cum">累計年增 +99.5%</span></div></div>
             
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2562,7 +2566,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-buy">外資 +1,032張</span><span class="inst-pill inst-sell">投信 -1,030張</span><span class="inst-pill inst-sell">三大法人 -29張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">1,651 億</b><span class="rv-pill rv-up">年增 +80.9%</span><span class="rv-pill rv-down">月增 -4.3%</span><span class="rv-cum">累計年增 +54.0%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">1,651 億</b><span class="rv-pill rv-up">年增 +80.9%</span><span class="rv-pill rv-down">月增 -4.3%</span><span class="rv-cum">累計年增 +54.0%</span></div></div>
             
     <div class="strategy-callout strategy-trim">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2617,7 +2621,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-sell">外資 -25張</span><span class="inst-pill inst-flat">投信 0張</span><span class="inst-pill inst-sell">三大法人 -1張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">2.10 億</b><span class="rv-pill rv-up">年增 +8.5%</span><span class="rv-pill rv-down">月增 -15.6%</span><span class="rv-cum">累計年增 +12.4%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">2.10 億</b><span class="rv-pill rv-up">年增 +8.5%</span><span class="rv-pill rv-down">月增 -15.6%</span><span class="rv-cum">累計年增 +12.4%</span></div></div>
             
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2672,7 +2676,7 @@
               
               <div class="inst-row"><span class="inst-pill inst-buy">外資 +415張</span><span class="inst-pill inst-sell">投信 -13張</span><span class="inst-pill inst-buy">三大法人 +353張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">120 億</b><span class="rv-pill rv-up">年增 +32.1%</span><span class="rv-pill rv-down">月增 -3.3%</span><span class="rv-cum">累計年增 +17.2%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">120 億</b><span class="rv-pill rv-up">年增 +32.1%</span><span class="rv-pill rv-down">月增 -3.3%</span><span class="rv-cum">累計年增 +17.2%</span></div></div>
             
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
@@ -2731,7 +2735,7 @@
               <span class="vol-up-badge"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg> 明顯放量 1.6x</span>
               <div class="inst-row"><span class="inst-pill inst-sell">外資 -120張</span><span class="inst-pill inst-buy">投信 +124張</span><span class="inst-pill inst-sell">三大法人 -10張</span></div>
             </div>
-            <div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">11.07 億</b><span class="rv-pill rv-up">年增 +62.6%</span><span class="rv-pill rv-down">月增 -11.5%</span><span class="rv-cum">累計年增 +93.0%</span></div>
+            <div class="rev-stack"><div class="rev-row"><span class="rv-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> 10月營收</span><b class="rv-amt">11.07 億</b><span class="rv-pill rv-up">年增 +62.6%</span><span class="rv-pill rv-down">月增 -11.5%</span><span class="rv-cum">累計年增 +93.0%</span></div></div>
             
     <div class="strategy-callout strategy-watch">
       <span class="st-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> 隔日操作</span>
