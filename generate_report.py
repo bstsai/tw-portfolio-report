@@ -469,7 +469,87 @@ def _num_or_none(val) -> float | None:
         return None
 
 
+def _strip_tags(x: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>|&nbsp;", " ", x)).strip()
+
+
+def fetch_mops_revenue(roc_year: int, month: int) -> dict[str, dict]:
+    """
+    公開資訊觀測站「彙總報表－每月營運概況」靜態頁（上市 sii／上櫃 otc，國內公司）。
+    欄位：代號、名稱、當月營收、上月營收、去年當月營收、上月比較增減%、去年同月增減%、當月累計、去年累計、累計增減%。
+    年月增減以「當月／上月／去年當月」自行重算並與頁面數字交叉核對，對不上的列丟棄。
+    """
+    out: dict[str, dict] = {}
+    ym = f"{roc_year}{month:02d}"
+    for market in ("sii", "otc"):
+        html = None
+        for host in ("mopsov.twse.com.tw", "mops.twse.com.tw"):
+            for suffix in ("_0", ""):
+                url = f"https://{host}/nas/t21/{market}/t21sc03_{roc_year}_{month}{suffix}.html"
+                try:
+                    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(req, timeout=25) as resp:
+                        raw = resp.read()
+                    for enc in ("big5hkscs", "cp950", "utf-8"):
+                        try:
+                            html = raw.decode(enc)
+                            break
+                        except UnicodeDecodeError:
+                            continue
+                    if html and "當月營收" in html:
+                        break
+                    html = None
+                except Exception:
+                    html = None
+            if html:
+                break
+        if not html:
+            print(f"[WARN] MOPS {market} {roc_year}年{month}月營收頁面無法取得（可能尚未公布或被擋）")
+            continue
+        cnt = 0
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, flags=re.S | re.I):
+            cells = [_strip_tags(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, flags=re.S | re.I)]
+            if len(cells) < 7 or not re.fullmatch(r"\d{4,6}[A-Z]?", cells[0]):
+                continue
+            rev, prev, last_year = _num_or_none(cells[2]), _num_or_none(cells[3]), _num_or_none(cells[4])
+            if rev is None:
+                continue
+            mom = round((rev / prev - 1) * 100, 2) if prev else None
+            yoy = round((rev / last_year - 1) * 100, 2) if last_year else None
+            page_mom, page_yoy = _num_or_none(cells[5]), _num_or_none(cells[6])
+            if (mom is not None and page_mom is not None and abs(mom - page_mom) > 0.5) or \
+               (yoy is not None and page_yoy is not None and abs(yoy - page_yoy) > 0.5):
+                continue  # 欄位位置對不上，寧可不用
+            cum_yoy = _num_or_none(cells[9]) if len(cells) > 9 else None
+            out[cells[0]] = {"ym": ym, "rev": rev, "mom": page_mom if page_mom is not None else mom,
+                             "yoy": page_yoy if page_yoy is not None else yoy, "cum_yoy": cum_yoy, "src": "MOPS"}
+            cnt += 1
+        print(f"[INFO] MOPS {market} {ym} 月營收：{cnt} 家")
+    return out
+
+
 def fetch_monthly_revenue() -> dict[str, dict]:
+    """先用公開資訊觀測站（較即時），再以 OpenAPI 補齊；同一家公司取月份較新的。"""
+    merged: dict[str, dict] = {}
+    now = datetime.now(TZ_TW)
+    y, m = now.year, now.month
+    for _ in range(2):  # 上個月、再上個月
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+        for code, info in fetch_mops_revenue(y - 1911, m).items():
+            if code not in merged or info["ym"] > merged[code]["ym"]:
+                merged[code] = info
+        if merged:
+            break
+    for code, info in _fetch_openapi_revenue().items():
+        old = merged.get(code)
+        if old is None or re.sub(r"\D", "", info.get("ym", "")) > re.sub(r"\D", "", old["ym"]):
+            merged[code] = info
+    return merged
+
+
+def _fetch_openapi_revenue() -> dict[str, dict]:
     """
     回傳 {公司代號: {"ym": "11411", "rev": 當月營收(仟元), "mom": 月增%, "yoy": 年增%, "cum_yoy": 累計年增%}}。
     抓取失敗時回傳空 dict，呼叫端會退回用新聞標題擷取。
@@ -507,7 +587,7 @@ def fetch_monthly_revenue() -> dict[str, dict]:
                     "cum_yoy": _num_or_none(row.get(f_cum)) if f_cum else None,
                 }
                 cnt += 1
-            print(f"[INFO] {market}月營收：{cnt} 家（欄位：{f_rev} / {f_mom} / {f_yoy}）")
+            print(f"[INFO] OpenAPI {market}月營收：{cnt} 家（欄位：{f_rev} / {f_mom} / {f_yoy}）")
         except Exception as exc:
             print(f"[WARN] {market}月營收抓取失敗：{exc}")
     return out
@@ -1138,14 +1218,12 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
                 tag_txt = f"{label}{dir_word}"
 
             short = label.replace("MA", "")
-            if crossed_up:
-                ma_compact.append(f'<span class="ma-chip chip-up cross" title="{label} {ma_num_str}">⚡站上{short}</span>')
-            elif crossed_down:
-                ma_compact.append(f'<span class="ma-chip chip-down cross" title="{label} {ma_num_str}">⚡跌破{short}</span>')
-            else:
-                arrow_c = "▲" if above_now else "▼"
-                cls_c = "chip-up" if above_now else "chip-down"
-                ma_compact.append(f'<span class="ma-chip {cls_c}" title="{label} {ma_num_str}">{short}{arrow_c}</span>')
+            arrow_c = "▲" if above_now else "▼"
+            cls_c = "chip-up" if above_now else "chip-down"
+            bolt = "⚡" if (crossed_up or crossed_down) else ""
+            cross_cls = " cross" if bolt else ""
+            hint = "今日剛站上" if crossed_up else ("今日剛跌破" if crossed_down else ("站上" if above_now else "低於"))
+            ma_compact.append(f'<span class="ma-chip {cls_c}{cross_cls}" title="{hint}{label} {ma_num_str}">{bolt}{short}日{arrow_c}</span>')
             ma_pills.append(
                 f'<span class="{pill_cls}">'
                 f'<span class="ma-tag">{tag_txt}</span>'
@@ -1154,7 +1232,7 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
             )
         else:
             ma_pills.append(f'<span class="ma-pill ma-na">{label} 不足{win}日</span>')
-            ma_compact.append(f'<span class="ma-chip chip-na">{label.replace("MA", "")}—</span>')
+            ma_compact.append(f'<span class="ma-chip chip-na">{label.replace("MA", "")}日—</span>')
 
     ma20 = float(close.rolling(20).mean().iloc[-1]) if len(close) >= 20 else None
     ma60 = float(close.rolling(60).mean().iloc[-1]) if len(close) >= 60 else None
@@ -1404,21 +1482,21 @@ def _hl_link(r: dict, cls: str = "", suffix: str = "") -> str:
 
 
 def build_alert_banner_html(rows: list[dict]) -> str:
-    """今日重點：每列一個主題（色點 + 標題 + 可點擊股名），沒有內容的主題不顯示。"""
+    """今日重點：每列 = 彩色分類標籤（文字＋底色）＋可點擊股名；沒有內容的分類不顯示。"""
     items = [
-        ("dot-trim", "建議減碼", [r for r in rows if r["action_type"] == "trim"], lambda r: ""),
-        ("dot-high", "營收創新高", [r for r in rows if r.get("revenue_high")], lambda r: f"（{r['revenue_high']}）"),
-        ("dot-up", "漲停", [r for r in rows if r["is_limit_up"]], lambda r: ""),
-        ("dot-vol", "爆量", [r for r in rows if r.get("vol_surge")], lambda r: f" {r['vol_ratio']:.1f}x"),
+        ("tag-trim", "⚠ 建議減碼", [r for r in rows if r["action_type"] == "trim"], lambda r: ""),
+        ("tag-high", "★ 營收創高", [r for r in rows if r.get("revenue_high")], lambda r: f"（{r['revenue_high']}）"),
+        ("tag-up", "▲ 漲停", [r for r in rows if r["is_limit_up"]], lambda r: ""),
+        ("tag-vol", "◆ 爆量", [r for r in rows if r.get("vol_surge")], lambda r: f" {r['vol_ratio']:.1f}x"),
     ]
     lis = []
-    for dot, title, rs, sfx in items:
+    for tag, title, rs, sfx in items:
         if not rs:
             continue
         names = '<span class="hl-sep">、</span>'.join(_hl_link(r, suffix=sfx(r)) for r in rs)
-        lis.append(f'<li><span class="hl-dot {dot}"></span><span class="hl-k">{title}</span><span class="hl-v">{names}</span></li>')
+        lis.append(f'<li><span class="hl-tag {tag}">{title}</span><span class="hl-v">{names}</span></li>')
     if not lis:
-        lis.append('<li><span class="hl-dot dot-ok"></span><span class="hl-k">今日無特別訊號</span></li>')
+        lis.append('<li><span class="hl-tag tag-ok">✓ 無特別訊號</span></li>')
     return f'<ul class="hl-list">{"".join(lis)}</ul>'
 
 
@@ -1428,18 +1506,16 @@ def _signed(val: int, unit: str = "") -> str:
 
 
 def build_ma_kv(r: dict) -> str:
-    """均線一行版：月線／季線位置 + 當日突破／跌破訊號；完整數值收進詳細分析。"""
-    def st(ok, name):
-        return f'<b class="{"up" if ok else "down"}">{name}{"上" if ok else "下"}</b>'
-    cross = re.findall(r'<span class="ma-chip [^"]*cross[^"]*"[^>]*>.*?</span>', r.get("ma_compact_html", ""))
-    return f'{st(r.get("above_ma20"), "月線")}<span class="sep">・</span>{st(r.get("above_ma60"), "季線")}{" " + " ".join(cross) if cross else ""}'
+    """均線一行版：5／20／60／240 日四個 chip，▲站上▼跌破，⚡代表今日剛穿越。"""
+    return r.get("ma_compact_html", "")
 
 
 def build_inst_kv(r: dict) -> str:
     if not r.get("has_inst"):
         return '<span class="muted">盤後更新中</span>'
-    return (f'合計 {_signed(r["inst_total"])} <span class="muted">張</span>'
-            f'<span class="inst-split">外資 {r["inst_f"]:+,}・投信 {r["inst_t"]:+,}</span>')
+    return (f'外資 {_signed(r["inst_f"])}<span class="sep">・</span>'
+            f'投信 {_signed(r["inst_t"])}<span class="sep">・</span>'
+            f'合計 {_signed(r["inst_total"])} <span class="muted">張</span>')
 
 
 def build_revenue_kv(r: dict, mode: str = "main") -> str:
@@ -1600,7 +1676,7 @@ def build_html(
           </div>
           <dl class="kv">
             <dt>法人</dt><dd>{build_inst_kv(r)}</dd>
-            <dt>均線</dt><dd>{build_ma_kv(r)}</dd>
+            <dt>均線</dt><dd class="ma-chip-row">{build_ma_kv(r)}</dd>
             {rev_row}
           </dl>
           {advice_html}
@@ -2543,6 +2619,19 @@ def build_html(
   .off-rev {{ font-size: 0.8rem; color: #475569; margin-bottom: 6px; }}
   .stock-card {{ padding: 12px 14px 8px; }}
   .more-details {{ margin-top: 4px; }}
+
+  /* ===== v9 ===== */
+  .hl-list {{ gap: 8px; }}
+  .hl-list li {{ align-items: baseline; }}
+  .hl-tag {{ display: inline-block; min-width: 6.4em; text-align: center; font-size: 0.74rem; font-weight: 800; padding: 1px 8px; border-radius: 6px; flex-shrink: 0; letter-spacing: 0.02em; }}
+  .tag-trim {{ background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }}
+  .tag-high {{ background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }}
+  .tag-up {{ background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }}
+  .tag-vol {{ background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; }}
+  .tag-ok {{ background: #dcfce7; color: #166534; border: 1px solid #86efac; }}
+  .ma-chip.cross {{ border-width: 1.5px; font-weight: 800; }}
+  dl.kv .ma-chip {{ font-size: 0.72rem; }}
+  .inst-split {{ display: none; }}
 </style>
 </head>
 <body>
@@ -2601,7 +2690,7 @@ def build_html(
 
   <footer>
     <div class="foot-brand">{LOGO_SVG_INLINE.replace('logo-bg', 'logo-bg2')}<span>持股日報</span></div>
-    資料來源：Yahoo Finance 行情、證交所／櫃買中心三大法人與月營收（公開資訊觀測站）、Google News。<br>
+    資料來源：Yahoo Finance 行情、證交所／櫃買中心三大法人、月營收（公開資訊觀測站為主，OpenAPI 補充）、Google News。<br>
     免責聲明：本頁面由自動化腳本產出，僅供個人投資追蹤參考，不構成買賣建議。
   </footer>
 </div>
