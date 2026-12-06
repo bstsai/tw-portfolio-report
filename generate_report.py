@@ -1239,6 +1239,8 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
         "fund_text": fund_text,
         "strategy_text": strategy_text,
         "inst_total": inst_total,
+        "inst_f": f_net,
+        "inst_t": t_net,
         "has_inst": inst_flow is not None,
         "above_ma20": above_ma20,
         "below_ma20": ma20 is not None and latest_price < ma20,
@@ -1303,8 +1305,8 @@ def build_macro_html(events: list[dict]) -> str:
     <details class="macro-details"{open_attr}>
       <summary class="macro-summary">
         <div class="summary-left">
-          <span class="macro-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> 國際重大總經大事提醒</span>
-          <span class="macro-sub">台灣時間（CST），點此展開/收合</span>
+          <span class="macro-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> 總經行事曆</span>
+          <span class="macro-sub">未來 14 天重要數據・台灣時間</span>
         </div>
         <div class="summary-right">
           <span class="summary-pill">{badge_text}</span>
@@ -1368,45 +1370,74 @@ def build_sector_summary(rows: list[dict]) -> tuple[list[dict], str]:
     return group_list, "".join(blocks)
 
 
-def _hl_link(r: dict, cls: str, suffix: str = "") -> str:
-    return (f'<button type="button" class="hl-stock {cls}" onclick="jumpToStock(\'{r["ticker"]}\')" '
+def _hl_link(r: dict, cls: str = "", suffix: str = "") -> str:
+    return (f'<button type="button" class="hl-name {cls}" onclick="jumpToStock(\'{r["ticker"]}\')" '
             f'title="跳到 {r["name"]}">{r["name"]}{suffix}</button>')
 
 
 def build_alert_banner_html(rows: list[dict]) -> str:
-    """高對比、語意分色（漲停紅、量增橘紅、警戒綠、策略藍）的重點提醒區塊"""
-    limit_up_stocks = [r["name"] for r in rows if r["is_limit_up"]]
-    vol_surge_items = [f"{r['name']} ({r['vol_ratio']:.1f}x)" for r in rows if r.get("vol_surge")]
-    trim_stocks = [r["name"] for r in rows if r["action_type"] == "trim"]
-    buy_stocks = [r["name"] for r in rows if r["action_type"] == "buy" and not r["is_limit_up"]]
+    """今日重點：每列一個主題（色點 + 標題 + 可點擊股名），沒有內容的主題不顯示。"""
+    items = [
+        ("dot-trim", "建議減碼", [r for r in rows if r["action_type"] == "trim"], lambda r: ""),
+        ("dot-high", "營收創新高", [r for r in rows if r.get("revenue_high")], lambda r: f"（{r['revenue_high']}）"),
+        ("dot-up", "漲停", [r for r in rows if r["is_limit_up"]], lambda r: ""),
+        ("dot-vol", "爆量", [r for r in rows if r.get("vol_surge")], lambda r: f" {r['vol_ratio']:.1f}x"),
+        ("dot-buy", "偏多加碼", [r for r in rows if r["action_type"] == "buy" and not r["is_limit_up"]], lambda r: ""),
+    ]
+    lis = []
+    for dot, title, rs, sfx in items:
+        if not rs:
+            continue
+        names = '<span class="hl-sep">、</span>'.join(_hl_link(r, suffix=sfx(r)) for r in rs)
+        lis.append(f'<li><span class="hl-dot {dot}"></span><span class="hl-k">{title}</span><span class="hl-v">{names}</span></li>')
+    if not lis:
+        lis.append('<li><span class="hl-dot dot-ok"></span><span class="hl-k">今日無特別訊號</span></li>')
+    return f'<ul class="hl-list">{"".join(lis)}</ul>'
 
-    rows_html = []
-    if limit_up_stocks:
-        pills = "".join(_hl_link(r, "hl-up") for r in rows if r["is_limit_up"])
-        rows_html.append(f'<div class="hl-row"><span class="hl-tag hl-tag-up">{ico("flame")} 漲停強勢</span><div class="hl-stocks">{pills}</div></div>')
 
-    if vol_surge_items:
-        pills = "".join(_hl_link(r, "hl-vol", f" ({r['vol_ratio']:.1f}x)") for r in rows if r.get("vol_surge"))
-        rows_html.append(f'<div class="hl-row"><span class="hl-tag hl-tag-vol">{ico("volume")} 成交量暴增警示</span><div class="hl-stocks">{pills}</div></div>')
+def _signed(val: int, unit: str = "") -> str:
+    cls = "up" if val > 0 else ("down" if val < 0 else "flat")
+    return f'<b class="{cls}">{val:+,}{unit}</b>' if val else f'<b class="flat">0{unit}</b>'
 
-    high_rows = [r for r in rows if r.get("revenue_high")]
-    if high_rows:
-        pills = "".join(_hl_link(r, "hl-high", f"・{r['revenue_high']}") for r in high_rows)
-        rows_html.append(f'<div class="hl-row"><span class="hl-tag hl-tag-high">★ 營收創新高</span><div class="hl-stocks">{pills}</div></div>')
 
-    if trim_stocks:
-        pills = "".join(_hl_link(r, "hl-trim") for r in rows if r["action_type"] == "trim")
-        rows_html.append(f'<div class="hl-row"><span class="hl-tag hl-tag-trim">⚠️ 減碼警戒</span><div class="hl-stocks">{pills}</div></div>')
-    else:
-        rows_html.append('<div class="hl-row"><span class="hl-tag hl-tag-safe">✅ 風險狀態</span><span class="hl-muted">目前無高風險減碼警戒個股</span></div>')
+def build_inst_kv(r: dict) -> str:
+    if not r.get("has_inst"):
+        return '<span class="muted">盤後更新中</span>'
+    return (f'外資 {_signed(r["inst_f"])}<span class="sep">・</span>'
+            f'投信 {_signed(r["inst_t"])}<span class="sep">・</span>'
+            f'合計 {_signed(r["inst_total"])} <span class="muted">張</span>')
 
-    if buy_stocks:
-        buy_rows = [r for r in rows if r["action_type"] == "buy" and not r["is_limit_up"]]
-        pills = "".join(_hl_link(r, "hl-buy") for r in buy_rows[:5])
-        more = f'<span class="hl-more">等 {len(buy_stocks)} 檔</span>' if len(buy_stocks) > 5 else ""
-        rows_html.append(f'<div class="hl-row"><span class="hl-tag hl-tag-buy">{ico("tech")} 偏多關注</span><div class="hl-stocks">{pills}{more}</div></div>')
 
-    return f'<div class="hl-list">{"".join(rows_html)}</div>'
+def build_revenue_kv(r: dict) -> str:
+    """營收一行版：優先顯示最新月份（新聞較新時用新聞），較舊的官方月份以小字附註。"""
+    rv, news_rv = r.get("revenue"), r.get("revenue_news")
+    high, high_month = r.get("revenue_high"), r.get("revenue_high_month")
+
+    def pct(label, v):
+        if v is None:
+            return ""
+        cls = "up" if v > 0 else ("down" if v < 0 else "flat")
+        return f'<span class="sep">・</span>{label} <b class="{cls}">{v:+.1f}%</b>'
+
+    def badge(month):
+        if high and (high_month is None or high_month == month):
+            return f' <span class="rv-high">★ {escape(high)}</span>'
+        return ""
+
+    parts = []
+    if news_rv:
+        m = news_rv["month"]
+        amt = f' <b>{escape(news_rv["amount"])}</b>' if news_rv.get("amount") else ""
+        parts.append(f'<span class="rv-main">{m}月{amt}{pct("年增", news_rv.get("yoy"))}{pct("月增", news_rv.get("mom"))}'
+                     f'{badge(m)} <span class="rv-src">新聞</span></span>')
+    if rv:
+        m = _ym_month(rv.get("ym", ""))
+        line = (f'{m or ""}月 <b>{fmt_revenue_amount(rv["rev"])}</b>'
+                f'{pct("年增", rv.get("yoy"))}{pct("月增", rv.get("mom"))}{badge(m)}')
+        parts.append(f'<span class="rv-sub">{line}</span>' if news_rv else f'<span class="rv-main">{line}</span>')
+    if not parts and high:
+        parts.append(f'<span class="rv-main">{badge(None)}</span>')
+    return "".join(parts)
 
 
 def build_dimension_parts(r: dict) -> dict[str, str]:
@@ -1469,10 +1500,8 @@ def build_html(
 
     alert_banner_html = build_alert_banner_html(rows)
     macro_html = build_macro_html(macro_events)
-    sector_list, sector_cards_html = build_sector_summary(rows)
 
     mobile_cards_html = []
-    desktop_rows_html = []
 
     for r in rows:
         is_up = r["change"] > 0
@@ -1503,41 +1532,46 @@ def build_html(
             </div>"""
 
         # 手機版：摘要（股價、建議、法人、均線方向、隔日操作）常駐；細節收進「展開分析」
+        rev_kv = build_revenue_kv(r)
+        rev_row = f'<dt>營收</dt><dd class="rv">{rev_kv}</dd>' if rev_kv else ""
+        high_cls = " has-high" if r.get("revenue_high") else ""
         mobile_cards_html.append(f"""
-        <article class="stock-card" {common_attrs}>
+        <article class="stock-card act-{r['action_type']}{high_cls}" {common_attrs}>
           <div class="sc-header">
             <div class="sc-title-group">
               <span class="{top_cls}">{r['rank']}</span>
               <div class="sc-title-text">
                 <div class="sc-name-row">
                   <span class="sc-name">{r['name']}</span>
-                  {sec_tag}
+                  <span class="sc-code">{r['ticker'].split('.')[0]}</span>
                 </div>
-                <span class="sc-code">{r['ticker']}</span>
+                {sec_tag}
               </div>
             </div>
             <div class="sc-price-group">
               <div class="sc-price">{price_num_html}</div>
-              <div class="sc-chg {chg_cls}">{arrow} {abs(r['change']):.2f} ({r['change_pct']:+.2f}%)</div>
+              <div class="sc-chg {chg_cls}">{arrow} {abs(r['change']):.2f}（{r['change_pct']:+.2f}%）</div>
             </div>
           </div>
-          <div class="action-head">
+          <div class="sig-row">
             <span class="badge {r['badge_class']}">{r['action_label']}</span>
             {r.get('vol_badge_html', '')}
-            <div class="inst-row">{r['inst_pills_html']}</div>
           </div>
-          <div class="ma-chip-row" aria-label="均線位置">{r['ma_compact_html']}</div>
-          {build_revenue_html(r, compact=True)}
-          {parts['strategy']}
+          <dl class="kv">
+            <dt>法人</dt><dd>{build_inst_kv(r)}</dd>
+            <dt>均線</dt><dd class="ma-chip-row">{r['ma_compact_html']}</dd>
+            {rev_row}
+          </dl>
+          <p class="advice">{r['strategy_text']}</p>
           <details class="more-details">
             <summary class="more-summary">
-              <span>技術／籌碼／基本面{'・新聞 ' + str(n_news) + ' 則' if n_news else ''}</span>
+              <span>詳細分析{'・新聞 ' + str(n_news) + ' 則' if n_news else ''}</span>
               <span class="chevron-sm">▾</span>
             </summary>
             <div class="more-body">
               {parts['catalyst']}
               {parts['dims']}
-              <div class="sub-label">均線數值（5 / 20 / 60 / 240MA）</div>
+              <div class="sub-label">均線數值</div>
               <div class="sc-ma-row">{r['ma_pills_html']}</div>
               {news_block}
             </div>
@@ -1545,47 +1579,7 @@ def build_html(
         </article>
         """)
 
-        # 電腦版：空間足夠，三面向直接顯示；新聞收合
-        desktop_rows_html.append(f"""
-        <tr {common_attrs}>
-          <td class="col-rank"><span class="{top_cls}">{r['rank']}</span></td>
-          <td class="col-stock">
-            <div class="stock-name">{r['name']}</div>
-            <div class="stock-code">{r['ticker']}</div>
-            {sec_tag}
-            <div class="parent-sector">{escape(sec)}</div>
-          </td>
-          <td class="col-price">
-            <div class="td-price">{price_num_html}</div>
-            <div class="td-chg {chg_cls}">{arrow} {abs(r['change']):.2f} ({r['change_pct']:+.2f}%)</div>
-          </td>
-          <td class="col-ma">
-            <div class="desktop-ma-list">{r['ma_pills_html']}</div>
-          </td>
-          <td class="col-advice">
-            <div class="action-head">
-              <span class="badge {r['badge_class']}">{r['action_label']}</span>
-              {r.get('vol_badge_html', '')}
-              <div class="inst-row">{r['inst_pills_html']}</div>
-            </div>
-            {build_revenue_html(r)}
-            {parts['strategy']}
-            {parts['catalyst']}
-            {parts['dims']}
-            <details class="news-details">
-              <summary class="news-summary">
-                <span><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態{'（' + str(n_news) + ' 則）' if n_news else ''}</span>
-                <span class="chevron-sm">▾</span>
-              </summary>
-              <div class="news-content">
-                {news_html}
-              </div>
-            </details>
-          </td>
-        </tr>
-        """)
-
-    flat_span = f' / <span style="color:var(--muted)">{flat_count} 平</span>' if flat_count > 0 else ""
+    flat_span = f' <span class="price-flat">{flat_count} 平</span>' if flat_count > 0 else ""
 
     trim_count = sum(1 for r in rows if r["action_type"] == "trim")
     below20_count = sum(1 for r in rows if r.get("below_ma20"))
@@ -2172,7 +2166,6 @@ def build_html(
     .stat-card.full-mobile {{ grid-column: auto; }}
     .sector-grid {{ grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; align-items: stretch; }}
     .macro-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }}
-    .mobile-list {{ display: none; }}
     .desktop-table-wrap {{
       display: block; background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; overflow-x: auto; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
@@ -2417,6 +2410,57 @@ def build_html(
   .rv-src {{ margin-left: auto; font-size: 0.66rem; color: var(--muted); border: 1px solid #e2e8f0; border-radius: 4px; padding: 0 4px; background: #fff; }}
   .hl-tag-high {{ background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; }}
   .hl-high {{ background: #fffbeb; color: #9a3412; border: 1px solid #fdba74; }}
+
+  /* ===== v5 精簡版型 ===== */
+  .summary-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
+  .stat-card .v {{ font-size: 1.12rem; }}
+  .stat-card .k {{ display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }}
+  .k-hint {{ font-weight: 500; font-size: 0.68rem; color: #94a3b8; }}
+  .price-flat {{ color: var(--muted); }}
+  .hl-list {{ list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 2px 0 0; padding: 0; }}
+  .hl-list li {{ display: flex; align-items: baseline; gap: 8px; font-size: 0.86rem; line-height: 1.5; }}
+  .hl-dot, .fdot {{ width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; display: inline-block; transform: translateY(-1px); }}
+  .dot-trim {{ background: #d97706; }} .dot-high {{ background: #f59e0b; box-shadow: 0 0 0 2px #fde68a; }}
+  .dot-up {{ background: #dc2626; }} .dot-vol {{ background: #ea580c; }} .dot-buy {{ background: #1d4ed8; }}
+  .dot-watch {{ background: #94a3b8; }} .dot-ok {{ background: #16a34a; }}
+  .hl-k {{ font-weight: 700; color: #334155; min-width: 5.2em; flex-shrink: 0; }}
+  .hl-v {{ color: #0f172a; }}
+  .hl-name {{ background: none; border: 0; padding: 0; font: inherit; color: #1e40af; cursor: pointer; text-decoration: underline; text-decoration-color: #bfdbfe; text-underline-offset: 3px; }}
+  .hl-name:hover {{ text-decoration-color: #1e40af; }}
+  .hl-sep {{ color: #94a3b8; }}
+  .filter-btn {{ display: inline-flex; align-items: center; gap: 6px; }}
+  .filter-btn.active .fdot {{ box-shadow: 0 0 0 2px #fff; }}
+
+  .mobile-list {{ display: grid; grid-template-columns: 1fr; gap: 10px; }}
+  .stock-card {{ border-left: 4px solid #cbd5e1; padding: 12px 14px; }}
+  .stock-card.act-buy {{ border-left-color: #1d4ed8; }}
+  .stock-card.act-trim {{ border-left-color: #d97706; }}
+  .sc-code {{ display: inline; margin: 0; font-size: 0.74rem; color: #94a3b8; font-variant-numeric: tabular-nums; }}
+  .sc-title-text .sector-tag {{ margin-top: 3px; display: inline-block; }}
+  .sig-row {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 8px; }}
+  dl.kv {{ display: grid; grid-template-columns: 2.6em 1fr; gap: 6px 10px; margin: 0 0 9px; font-size: 0.83rem; align-items: baseline; }}
+  dl.kv dt {{ color: var(--muted); font-weight: 700; font-size: 0.76rem; }}
+  dl.kv dd {{ margin: 0; color: #1e293b; font-variant-numeric: tabular-nums; min-width: 0; }}
+  dl.kv dd.ma-chip-row {{ margin: 0; gap: 4px; }}
+  dl.kv b.up {{ color: var(--up); }} dl.kv b.down {{ color: var(--down); }} dl.kv b.flat {{ color: var(--muted); }}
+  dl.kv .sep {{ color: #cbd5e1; margin: 0 3px; }}
+  .muted {{ color: var(--muted); font-size: 0.78rem; }}
+  .ma-chip {{ font-size: 0.72rem; padding: 0 6px; }}
+  dd.rv .rv-main {{ display: block; }}
+  dd.rv .rv-sub {{ display: block; color: var(--muted); font-size: 0.74rem; margin-top: 2px; }}
+  dd.rv .rv-sub b {{ font-weight: 600; }}
+  dd.rv .rv-src {{ margin-left: 4px; }}
+  dd.rv .rv-high {{ display: inline-block; }}
+  .stock-card.has-high {{ background: linear-gradient(180deg, #fffdf5, #ffffff 40%); }}
+  .advice {{ margin: 0 0 8px; padding: 7px 10px; border-radius: 8px; font-size: 0.84rem; line-height: 1.55; background: #f8fafc; color: #334155; }}
+  .act-buy .advice {{ background: #eff6ff; color: #1e3a8a; }}
+  .act-trim .advice {{ background: #fffbeb; color: #92400e; }}
+  .advice::before {{ content: "操作｜"; font-weight: 700; opacity: 0.75; }}
+  @media (min-width: 900px) {{
+    .summary-grid {{ grid-template-columns: repeat(3, 180px) 1fr; }}
+    .mobile-list {{ grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-items: start; }}
+    .desktop-table-wrap {{ display: none !important; }}
+  }}
 </style>
 </head>
 <body>
@@ -2439,65 +2483,38 @@ def build_html(
 
   <div class="summary-grid">
     <div class="stat-card">
-      <div class="k">漲跌分布（{len(rows)} 檔）</div>
-      <div class="v"><span style="color:var(--up)">{up_count} 漲</span> / <span style="color:var(--down)">{down_count} 跌</span>{flat_span}</div>
-      <div class="kpi-sub">行情日 {latest_market_date[5:]}</div>
+      <div class="k">今日漲跌</div>
+      <div class="v"><span class="price-up">{up_count} 漲</span> <span class="price-down">{down_count} 跌</span>{flat_span}</div>
+      <div class="kpi-sub">共 {len(rows)} 檔持股</div>
     </div>
     <div class="stat-card">
-      <div class="k">均線結構</div>
-      <div class="v">{above20_count}<small> / {len(rows)} 站上月線</small></div>
-      <div class="kpi-sub">{above60_count} 檔在季線之上</div>
+      <div class="k">站上月線</div>
+      <div class="v">{above20_count}<small> / {len(rows)} 檔</small></div>
+      <div class="kpi-sub">季線之上 {above60_count} 檔</div>
     </div>
     <div class="stat-card">
-      <div class="k">風險訊號</div>
-      <div class="v"><span class="{'kpi-warn' if trim_count else 'price-flat'}">{trim_count} 檔減碼</span></div>
-      <div class="kpi-sub">{vol_count} 檔明顯放量</div>
+      <div class="k">建議減碼</div>
+      <div class="v"><span class="{'kpi-warn' if trim_count else 'price-flat'}">{trim_count}</span><small> 檔</small></div>
+      <div class="kpi-sub">明顯放量 {vol_count} 檔</div>
     </div>
     <div class="stat-card full-mobile">
-      <div class="k">重點提醒 / 警戒名單</div>
+      <div class="k">今日重點<span class="k-hint">點股名可跳到該檔</span></div>
       {alert_banner_html}
     </div>
   </div>
 
-  <section class="sector-panel" aria-label="持股族群分布統計">
-    <div class="sector-panel-head">
-      <span class="sector-panel-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> 持股族群（{len(sector_list)} 大族群・{sum(len(g["subs"]) for g in sector_list)} 細分族群）</span>
-      <span class="sector-panel-hint">點大族群或細分族群可篩選，再點一次取消</span>
-    </div>
-    <div class="sector-grid">
-      {sector_cards_html}
-    </div>
-  </section>
-
   {macro_html}
 
-  <div class="filter-bar" role="tablist" aria-label="持股操作篩選">
-    <button class="filter-btn active" onclick="filterByAction('all', this)">全部 ({len(rows)})</button>
-    <button class="filter-btn" onclick="filterByAction('vol_surge', this)">{ico("flame")} 量增暴增 ({sum(1 for r in rows if r.get('vol_surge'))})</button>
-    <button class="filter-btn" onclick="filterByAction('trim', this)">⚠️ 建議減碼 ({sum(1 for r in rows if r['action_type']=='trim')})</button>
-    <button class="filter-btn" onclick="filterByAction('buy', this)">🔥 偏多加碼／續抱 ({sum(1 for r in rows if r['action_type']=='buy')})</button>
-    <button class="filter-btn" onclick="filterByAction('watch', this)">👀 觀察 ({sum(1 for r in rows if r['action_type']=='watch')})</button>
+  <div class="filter-bar" role="tablist" aria-label="依建議篩選">
+    <button class="filter-btn active" onclick="filterByAction('all', this)">全部 {len(rows)}</button>
+    <button class="filter-btn" onclick="filterByAction('trim', this)"><span class="fdot dot-trim"></span>減碼 {sum(1 for r in rows if r['action_type']=='trim')}</button>
+    <button class="filter-btn" onclick="filterByAction('buy', this)"><span class="fdot dot-buy"></span>偏多 {sum(1 for r in rows if r['action_type']=='buy')}</button>
+    <button class="filter-btn" onclick="filterByAction('watch', this)"><span class="fdot dot-watch"></span>觀察 {sum(1 for r in rows if r['action_type']=='watch')}</button>
+    <button class="filter-btn" onclick="filterByAction('vol_surge', this)"><span class="fdot dot-vol"></span>爆量 {sum(1 for r in rows if r.get('vol_surge'))}</button>
   </div>
 
   <section class="mobile-list" id="mobileList">
     {"".join(mobile_cards_html)}
-  </section>
-
-  <section class="desktop-table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th class="col-rank" title="依投資比重由高至低排序">排序</th>
-          <th class="col-stock">股名/族群</th>
-          <th class="col-price">收盤/漲跌</th>
-          <th class="col-ma">均線位置</th>
-          <th>隔日建議與分析</th>
-        </tr>
-      </thead>
-      <tbody id="desktopTableBody">
-        {"".join(desktop_rows_html)}
-      </tbody>
-    </table>
   </section>
 
   <footer>
