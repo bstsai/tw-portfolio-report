@@ -320,14 +320,15 @@ MARKET_NEWS_QUERIES = [
     ("tw", "台股 收盤 when:1d"),
     ("tw", "台股 外資 when:1d"),
     ("tw", "加權指數 台積電 when:1d"),
-    ("us", "美股 收盤 when:1d"),
-    ("us", "Fed 美股 那斯達克 when:1d"),
-    ("us", "輝達 費半 美股 when:1d"),
+    ("us", "美股 收盤 道瓊 那斯達克 when:1d"),
+    ("us", "美股四大指數 標普 費半 when:1d"),
+    ("us", "Fed 聯準會 降息 美債 when:1d"),
+    ("us", "輝達 蘋果 特斯拉 美股 when:1d"),
 ]
 TRUSTED_NEWS_SOURCES = ("經濟日報", "工商時報", "鉅亨", "Anue", "中央社", "聯合新聞網", "自由財經", "財訊", "科技新報",
                         "Yahoo", "MoneyDJ", "CMoney", "路透", "Reuters", "CNBC", "彭博", "Bloomberg", "華爾街日報", "天下", "商周")
 US_KEYWORDS = ("美股", "道瓊", "那斯達克", "標普", "費半", "費城半導體", "Fed", "聯準會", "華爾街", "輝達", "美債")
-SKIP_NEWS_WORDS = ("開箱", "評測", "優惠", "抽獎", "徵才", "訃", "彩券", "星座")
+SKIP_NEWS_WORDS = ("開箱", "評測", "優惠", "抽獎", "徵才", "訃", "彩券", "星座", "解答", "懶人包", "疑問", "怎麼買", "開戶")
 
 
 def _bigrams(t: str) -> set[str]:
@@ -335,11 +336,37 @@ def _bigrams(t: str) -> set[str]:
     return {t[i:i + 2] for i in range(len(t) - 1)}
 
 
-def _same_story(a: set[str], b: set[str]) -> bool:
+def _same_story(a: set[str], b: set[str], na: set[str] | None = None, nb: set[str] | None = None) -> bool:
     if not a or not b:
         return False
-    return len(a & b) / len(a | b) >= 0.3
+    if na and nb and na & nb:  # 共同的大數字（如指數點數、跌點）視為同一事件
+        return True
+    return len(a & b) / len(a | b) >= 0.22
 
+
+def _title_numbers(t: str) -> set[str]:
+    return {x.replace(",", "") for x in re.findall(r"\d[\d,]{2,}(?:\.\d+)?", t)}
+
+
+def _strip_source_suffix(title: str, source: str) -> str:
+    t = title
+    if source:
+        t = re.sub(rf"\s*[-|｜–—]\s*{re.escape(source)}\s*$", "", t)
+    t = re.sub(r"\s*[|｜]\s*[^|｜]{1,12}$", "", t)
+    t = re.sub(r"[-–—]\s*[^\-–—\s]{2,12}$", "", t) if re.search(r"[-–—][^\-–—\s]{2,12}$", t) and source and source[:2] in t[-14:] else t
+    return t.strip()
+
+
+def _classify_market(title: str, query_market: str) -> str:
+    us_hit = any(k in title for k in US_KEYWORDS)
+    tw_hit = any(k in title for k in ("台股", "加權", "櫃買", "外資", "三大法人", "台積電"))
+    if "美股" in title or "道瓊" in title or "那斯達克" in title or "標普" in title:
+        return "us"
+    if tw_hit and not us_hit:
+        return "tw"
+    if tw_hit and title.find("台股") >= 0:
+        return "tw"
+    return "us" if (query_market == "us" or us_hit) else "tw"
 
 def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
     """
@@ -357,7 +384,8 @@ def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
                 if n.get("ts") and now_ts - n["ts"] > 36 * 3600:
                     continue
                 n = dict(n)
-                n["market"] = "us" if (market == "us" or any(k in n["title"] for k in US_KEYWORDS[:6])) else "tw"
+                n["title"] = _strip_source_suffix(n["title"], n.get("source", ""))
+                n["market"] = _classify_market(n["title"], market)
                 pool.append(n)
     except Exception as exc:
         print(f"[WARN] 抓取財經要聞失敗：{exc}")
@@ -366,10 +394,11 @@ def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
 
     # 分群：相似標題視為同一事件，群組大小 = 報導量
     grams = [_bigrams(n["title"]) for n in pool]
+    nums = [_title_numbers(n["title"]) for n in pool]
     clusters: list[list[int]] = []
     for i, g in enumerate(grams):
         for c in clusters:
-            if _same_story(g, grams[c[0]]):
+            if _same_story(g, grams[c[0]], nums[i], nums[c[0]]):
                 c.append(i)
                 break
         else:
