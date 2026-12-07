@@ -798,7 +798,7 @@ def build_revenue_html(r: dict, compact: bool = False) -> str:
 
     def high_badge(month: int | None) -> str:
         if high and (high_month is None or high_month == month):
-            return f'<span class="rv-high">★ 創{escape(high)}</span>'
+            return f'<span class="rv-high" title="營收{escape(high)}">★ 創新高</span>'
         return ""
 
     if news_rv:
@@ -979,6 +979,12 @@ def is_limit_up(prev_price: float, change_pct: float) -> bool:
     if prev_price <= 0:
         return False
     return change_pct >= 9.6
+
+
+def is_limit_down(prev_price: float, change_pct: float) -> bool:
+    if prev_price <= 0:
+        return False
+    return change_pct <= -9.6
 
 
 def fmt_ma_num(val: float) -> str:
@@ -1207,6 +1213,7 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
     change = latest_price - prev_price
     change_pct = (change / prev_price) * 100 if prev_price else 0.0
     limit_up = is_limit_up(prev_price, change_pct)
+    limit_down = is_limit_down(prev_price, change_pct)
     trade_date = df.index[-1].strftime("%Y-%m-%d")
 
     # 成交量暴增警示計算（近 20 日均量比）
@@ -1367,6 +1374,7 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
         "change": change,
         "change_pct": change_pct,
         "is_limit_up": limit_up,
+        "is_limit_down": limit_down,
         "vol_surge": vol_surge,
         "vol_elevated": vol_elevated,
         "vol_ratio": vol_ratio,
@@ -1538,8 +1546,9 @@ def build_alert_banner_html(rows: list[dict]) -> str:
     """今日重點：每列 = 彩色分類標籤（文字＋底色）＋可點擊股名；沒有內容的分類不顯示。"""
     items = [
         ("tag-trim", "⚠ 建議減碼", [r for r in rows if r["action_type"] == "trim"], lambda r: ""),
-        ("tag-high", "★ 營收創高", [r for r in rows if r.get("revenue_high")], lambda r: f"（{r['revenue_high']}）"),
+        ("tag-high", "★ 營收創新高", [r for r in rows if r.get("revenue_high")], lambda r: ""),
         ("tag-up", "▲ 漲停", [r for r in rows if r["is_limit_up"]], lambda r: ""),
+        ("tag-down", "▼ 跌停", [r for r in rows if r.get("is_limit_down")], lambda r: ""),
         ("tag-vol", "◆ 爆量", [r for r in rows if r.get("vol_surge")], lambda r: f" {r['vol_ratio']:.1f}x"),
     ]
     lis = []
@@ -1594,12 +1603,12 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
     def badge(month):
         if high and (high_month is None or high_month == month):
             hn = r.get("revenue_high_news") or {}
-            tip = escape(f'{hn.get("source", "")}：{hn.get("title", "")}'.strip("：")) if hn else "依歷史營收資料判斷"
+            tip = escape(f'營收{high}｜{hn.get("source", "")}：{hn.get("title", "")}'.rstrip("：｜ ")) if hn else f"營收{escape(high)}（依歷史營收資料判斷）"
             link = hn.get("link", "")
             if link.startswith(("http://", "https://")):
                 return (f' <a class="rv-high" href="{escape(link)}" target="_blank" rel="noopener noreferrer" '
-                        f'title="{tip}">★ {escape(high)}</a>')
-            return f' <span class="rv-high" title="{tip}">★ {escape(high)}</span>'
+                        f'title="{tip}">★ 創新高</a>')
+            return f' <span class="rv-high" title="{tip}">★ 創新高</span>'
         return ""
 
     parts = []
@@ -1693,6 +1702,8 @@ def build_html(
 
         if r["is_limit_up"]:
             price_num_html = f'<span class="limit-up-price">{fmt_price(r["price"])}</span>'
+        elif r.get("is_limit_down"):
+            price_num_html = f'<span class="limit-down-price">{fmt_price(r["price"])}</span>'
         else:
             price_num_html = f'<span class="{chg_cls}">{fmt_price(r["price"])}</span>'
 
@@ -2131,6 +2142,17 @@ def build_html(
     border-radius: 6px;
     letter-spacing: 0.2px;
   }}
+
+  .limit-down-price {{
+    display: inline-block;
+    background-color: #16a34a;
+    color: #ffffff;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.2px;
+  }}
+  .tag-down {{ background: #dcfce7; color: #166534; border: 1px solid #86efac; }}
 
   /* 均線膠囊 */
   .sc-section-label {{
@@ -2661,11 +2683,11 @@ def build_html(
   .macro-more[open] > summary .chevron {{ transform: rotate(180deg); }}
   .summary-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }}
   .stat-card.full-mobile {{ grid-column: 1 / -1; }}
-  .hl-list {{ display: grid; grid-template-columns: 1fr; gap: 6px 28px; }}
+  .hl-list {{ }}
   @media (min-width: 900px) {{
     .summary-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
     .stat-card.full-mobile {{ grid-column: 1 / -1; }}
-    .hl-list {{ grid-template-columns: 1fr 1fr; }}
+    .hl-list {{ }}
     .stat-card {{ padding: 12px 16px; }}
     .macro-panel .macro-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
   }}
@@ -2703,6 +2725,14 @@ def build_html(
   a.rv-high, a.rv-src {{ text-decoration: none; }}
   a.rv-src {{ color: #64748b; }}
   a.rv-high:hover, a.rv-src:hover {{ text-decoration: underline; }}
+
+  /* ===== v11 ===== */
+  .hl-list {{ display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px 28px; }}
+  .hl-list li {{ flex: 0 1 auto; }}
+  dl.kv .rv-main > span, dl.kv .rv-main > b {{ white-space: nowrap; }}
+  .act-watch .badge {{ background: transparent; border: 1px solid #cbd5e1; color: #64748b; font-weight: 600; }}
+  .filter-btn {{ padding-left: 11px; padding-right: 11px; white-space: nowrap; }}
+  .filter-bar {{ gap: 6px; }}
 </style>
 </head>
 <body>
