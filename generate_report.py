@@ -2844,6 +2844,7 @@ def build_html(
   }}
 
   /* ===== v7 總經收折 + 明天標示 ===== */
+  .summary-grid {{ margin-top: 2px; }}
   .macro-details.has-tomorrow {{ border-color: #fca5a5; border-left-color: #dc2626; }}
   .macro-tm {{ display: flex; align-items: baseline; gap: 6px; margin-top: 5px; font-size: 0.82rem; }}
   .macro-tm-tag {{ background: #dc2626; color: #fff; font-weight: 700; font-size: 0.68rem; padding: 0 6px; border-radius: 4px; flex-shrink: 0; }}
@@ -2925,6 +2926,11 @@ def build_html(
   </header>
   {stale_html}
 
+  <!-- 先看大盤：財經要聞、總經行事曆；再看持股：KPI、今日重點、個股 -->
+  {news_panel_html}
+
+  {macro_html}
+
   <div class="summary-grid">
     <div class="stat-card">
       <div class="k">今日漲跌</div>
@@ -2946,10 +2952,6 @@ def build_html(
       {alert_banner_html}
     </div>
   </div>
-
-  {news_panel_html}
-
-  {macro_html}
 
   <div class="filter-bar" role="tablist" aria-label="依建議篩選">
     <button class="filter-btn active" onclick="filterByAction('all', this)">全部 {len(rows)}</button>
