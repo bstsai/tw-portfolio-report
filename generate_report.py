@@ -1,3 +1,13 @@
+"""
+持股日報產生器（TW Portfolio Daily）
+
+流程：抓行情（yfinance，落後時以證交所／櫃買官方資料補齊）→ 三大法人 → 月營收（公開資訊觀測站為主）
+→ 個股與財經新聞（Google News RSS）→ 計算均線、量能、操作建議 → 輸出單一檔案 index.html。
+
+執行：  TZ=Asia/Taipei python generate_report.py
+輸出：  index.html、news_cache.json（新聞快取）、revenue_history.json（月營收歷史）
+維護：  持股清單見 PORTFOLIO，總經事件見 MACRO_EVENTS；細節請看 README.md。
+"""
 from datetime import datetime, date
 from html import escape
 import json
@@ -1960,6 +1970,17 @@ def build_html(
 <link rel="icon" type="image/svg+xml" href="{LOGO_DATA_URI}">
 <link rel="apple-touch-icon" href="{LOGO_DATA_URI}">
 <meta name="theme-color" content="#0f172a">
+<meta name="color-scheme" content="light dark">
+<script>
+  (function () {{
+    var t = null;
+    try {{ t = localStorage.getItem("theme"); }} catch (e) {{}}
+    if (t !== "dark" && t !== "light") {{
+      t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    }}
+    document.documentElement.setAttribute("data-theme", t);
+  }})();
+</script>
 <style>
   :root {{
     --bg: #f1f5f9;
@@ -2906,6 +2927,133 @@ def build_html(
     .news-list {{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }}
     .news-list li:nth-child(2) {{ border-top: 0; }}
   }}
+
+  /* ===== 切換鈕 ===== */
+  .theme-toggle {{
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #e0e7ff;
+    border-radius: 999px; padding: 2px 10px 2px 8px; font: inherit; font-size: 0.74rem; line-height: 1.6;
+  }}
+  .theme-toggle:hover {{ background: rgba(255,255,255,0.18); }}
+  .theme-toggle svg {{ width: 14px; height: 14px; }}
+  .theme-toggle .ico-sun {{ display: none; }}
+  html[data-theme="dark"] .theme-toggle .ico-sun {{ display: inline; }}
+  html[data-theme="dark"] .theme-toggle .ico-moon {{ display: none; }}
+
+  /* ===== 深色模式 ===== */
+  html[data-theme="dark"] {{
+    color-scheme: dark;
+    --bg: #0b1220; --card: #121b2f; --primary: #e8eef9; --text: #cdd7e6; --muted: #93a3bb;
+    --border: #25324b; --up: #f87171; --down: #4ade80; --up-bg: rgba(248,113,113,0.12); --down-bg: rgba(74,222,128,0.12);
+  }}
+  html[data-theme="dark"] body {{ background: var(--bg); color: var(--text); }}
+  html[data-theme="dark"] header {{ background: linear-gradient(135deg, #111c36 0%, #1b2f66 100%); box-shadow: 0 4px 14px rgba(0,0,0,0.45); }}
+  html[data-theme="dark"] .stat-card, html[data-theme="dark"] .stat-card.full-mobile,
+  html[data-theme="dark"] .news-panel, html[data-theme="dark"] .stock-card {{ background: var(--card); border-color: var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.35); }}
+  html[data-theme="dark"] .stock-card {{ border-left-color: #334564; }}
+  html[data-theme="dark"] .stock-card.act-buy {{ border-left-color: #3b82f6; }}
+  html[data-theme="dark"] .stock-card.act-trim {{ border-left-color: #f59e0b; }}
+  html[data-theme="dark"] .stock-card.has-high {{ background: linear-gradient(180deg, #1d1c1a, var(--card) 45%); }}
+  html[data-theme="dark"] .filter-bar {{ background: var(--bg); }}
+  html[data-theme="dark"] .filter-btn {{ background: var(--card); color: var(--text); border-color: var(--border); }}
+  html[data-theme="dark"] .filter-btn.active {{ background: #e8eef9; color: #0b1220; border-color: #e8eef9; }}
+  html[data-theme="dark"] .filter-btn.active .fdot {{ box-shadow: 0 0 0 2px #e8eef9; }}
+  html[data-theme="dark"] .rank {{ background: #25324b; color: #e8eef9; }}
+  html[data-theme="dark"] .rank.top {{ background: #2563eb; color: #fff; }}
+
+  /* 文字色 */
+  html[data-theme="dark"] .hl-k, html[data-theme="dark"] .hl-v, html[data-theme="dark"] .news-title,
+  html[data-theme="dark"] .news-t a, html[data-theme="dark"] dl.kv dd, html[data-theme="dark"] .macro-name,
+  html[data-theme="dark"] .dim-val, html[data-theme="dark"] .foot-brand {{ color: var(--text); }}
+  html[data-theme="dark"] .news-title, html[data-theme="dark"] .news-t a {{ color: #e8eef9; }}
+  html[data-theme="dark"] .news-t a:hover, html[data-theme="dark"] .hl-name:hover {{ color: #93c5fd; }}
+  html[data-theme="dark"] .hl-name {{ color: #93c5fd; text-decoration-color: #3b5a96; }}
+  html[data-theme="dark"] .sc-sub, html[data-theme="dark"] .sc-code, html[data-theme="dark"] .inst-split,
+  html[data-theme="dark"] .news-meta, html[data-theme="dark"] .k-hint, html[data-theme="dark"] .hl-sep {{ color: #7385a3; }}
+  html[data-theme="dark"] dl.kv .sep {{ color: #3a4a68; }}
+  html[data-theme="dark"] .more-summary, html[data-theme="dark"] .news-summary {{ color: #93c5fd; }}
+  html[data-theme="dark"] .more-details {{ border-top-color: #2f3e5c; }}
+  html[data-theme="dark"] .news-list li {{ border-top-color: #1f2b44; }}
+  html[data-theme="dark"] .kpi-warn {{ color: #fbbf24; }}
+
+  /* 今日重點／標籤 */
+  html[data-theme="dark"] .tag-trim {{ background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.45); }}
+  html[data-theme="dark"] .tag-high {{ background: rgba(249,115,22,0.16); color: #fdba74; border-color: rgba(249,115,22,0.45); }}
+  html[data-theme="dark"] .tag-up {{ background: rgba(248,113,113,0.16); color: #fca5a5; border-color: rgba(248,113,113,0.45); }}
+  html[data-theme="dark"] .tag-down, html[data-theme="dark"] .tag-ok {{ background: rgba(74,222,128,0.14); color: #86efac; border-color: rgba(74,222,128,0.4); }}
+  html[data-theme="dark"] .tag-vol {{ background: rgba(167,139,250,0.16); color: #c4b5fd; border-color: rgba(167,139,250,0.45); }}
+  html[data-theme="dark"] .news-tag.tw {{ background: rgba(59,130,246,0.2); color: #93c5fd; }}
+  html[data-theme="dark"] .news-tag.us {{ background: rgba(167,139,250,0.2); color: #c4b5fd; }}
+  html[data-theme="dark"] .sector-tag {{ background: rgba(59,130,246,0.14); color: #93c5fd; border-color: rgba(59,130,246,0.35); }}
+
+  /* 建議標籤與操作建議 */
+  html[data-theme="dark"] .badge-buy {{ background: #2563eb; border-color: #2563eb; }}
+  html[data-theme="dark"] .badge-trim {{ background: #d97706; border-color: #d97706; }}
+  html[data-theme="dark"] .badge-watch, html[data-theme="dark"] .act-watch .badge {{ background: transparent; color: #93a3bb; border-color: #35445f; }}
+  html[data-theme="dark"] .advice {{ background: #17223a; color: #b8c5db; }}
+  html[data-theme="dark"] .act-buy .advice {{ background: rgba(37,99,235,0.18); color: #bfdbfe; }}
+  html[data-theme="dark"] .act-trim .advice {{ background: rgba(245,158,11,0.14); color: #fcd34d; }}
+  html[data-theme="dark"] .vol-up-badge {{ background: rgba(249,115,22,0.16); color: #fdba74; border-color: rgba(249,115,22,0.45); }}
+
+  /* 均線 chips */
+  html[data-theme="dark"] .ma-chip, html[data-theme="dark"] .ma-pill {{ background: #17223a; border-color: #2b3a58; }}
+  html[data-theme="dark"] .ma-chip.chip-up {{ color: #fca5a5; }}
+  html[data-theme="dark"] .ma-chip.chip-down {{ color: #86efac; }}
+  html[data-theme="dark"] .ma-chip.chip-na, html[data-theme="dark"] .ma-na {{ color: #6b7c99; background: #17223a; border-color: #2b3a58; }}
+  html[data-theme="dark"] .ma-chip.cross.chip-up {{ background: rgba(248,113,113,0.16); border-color: rgba(248,113,113,0.55); }}
+  html[data-theme="dark"] .ma-chip.cross.chip-down {{ background: rgba(74,222,128,0.14); border-color: rgba(74,222,128,0.5); }}
+  html[data-theme="dark"] .ma-txt-up {{ color: #f87171; }} html[data-theme="dark"] .ma-txt-down {{ color: #4ade80; }}
+
+  /* 營收 */
+  html[data-theme="dark"] .rv-high {{ background: linear-gradient(135deg, #d97706, #c2410c); }}
+  html[data-theme="dark"] a.rv-src, html[data-theme="dark"] .rv-src {{ color: #8b9bb4; background: transparent; border-color: #2b3a58; }}
+  html[data-theme="dark"] .off-rev {{ color: #a9b6cc; }}
+  html[data-theme="dark"] .rev-row {{ background: #17223a; border-color: #2b3a58; }}
+  html[data-theme="dark"] .rev-row.is-high {{ background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.4); }}
+  html[data-theme="dark"] .rv-up {{ color: #fca5a5; background: rgba(248,113,113,0.14); border-color: rgba(248,113,113,0.35); }}
+  html[data-theme="dark"] .rv-down {{ color: #86efac; background: rgba(74,222,128,0.12); border-color: rgba(74,222,128,0.35); }}
+
+  /* 詳細分析 */
+  html[data-theme="dark"] .dim-item, html[data-theme="dark"] .cat-box {{ background: #17223a; border-color: #2b3a58; }}
+  html[data-theme="dark"] .dim-tech .dim-label {{ background: rgba(248,113,113,0.16); color: #fca5a5; }}
+  html[data-theme="dark"] .dim-flow .dim-label {{ background: rgba(59,130,246,0.18); color: #93c5fd; }}
+  html[data-theme="dark"] .dim-fund .dim-label {{ background: rgba(167,139,250,0.18); color: #c4b5fd; }}
+  html[data-theme="dark"] .cat-event {{ background: rgba(14,165,233,0.12); }}
+  html[data-theme="dark"] .cat-title {{ color: #7dd3fc; }}
+  html[data-theme="dark"] .ev-chip {{ background: #17223a; color: var(--text); border-color: #2b3a58; }}
+  html[data-theme="dark"] .cat-rev {{ background: #17223a; }}
+  html[data-theme="dark"] .cat-rev-pos {{ background: rgba(248,113,113,0.12); }}
+  html[data-theme="dark"] .cat-rev-pos .cat-title {{ color: #fca5a5; }}
+  html[data-theme="dark"] .cat-rev-val {{ color: var(--text); }}
+  html[data-theme="dark"] .news-list a {{ color: #93c5fd; }}
+  html[data-theme="dark"] .news-panel .news-t a {{ color: #e8eef9; }}
+  html[data-theme="dark"] .news-panel .news-t a:hover {{ color: #93c5fd; }}
+  html[data-theme="dark"] .sc-header {{ border-bottom-color: #25324b; }}
+  html[data-theme="dark"] tbody tr + tr td, html[data-theme="dark"] th, html[data-theme="dark"] td {{ border-color: #25324b; }}
+  html[data-theme="dark"] .sub-label {{ color: var(--muted); }}
+
+  /* 總經行事曆、提醒 */
+  html[data-theme="dark"] .macro-details, html[data-theme="dark"] .macro-panel {{ background: #20190d; border-color: rgba(245,158,11,0.4); border-left-color: #d97706; }}
+  html[data-theme="dark"] .macro-details.has-tomorrow {{ border-color: rgba(248,113,113,0.5); border-left-color: #ef4444; background: #241315; }}
+  html[data-theme="dark"] .macro-title, html[data-theme="dark"] .chevron, html[data-theme="dark"] .macro-more > summary {{ color: #fcd34d; }}
+  html[data-theme="dark"] .macro-sub {{ color: #d6a95a; }}
+  html[data-theme="dark"] .summary-pill {{ background: rgba(245,158,11,0.18); color: #fcd34d; border-color: rgba(245,158,11,0.5); }}
+  html[data-theme="dark"] .macro-card {{ background: #162036; border-color: rgba(245,158,11,0.3); }}
+  html[data-theme="dark"] .macro-card.urgent {{ background: #2a1620; border-color: rgba(248,113,113,0.5); }}
+  html[data-theme="dark"] .macro-impact {{ color: #fca5a5; }}
+  html[data-theme="dark"] .macro-time {{ color: #a9b6cc; }}
+  html[data-theme="dark"] .macro-note {{ color: #b8c5db; }}
+  html[data-theme="dark"] .macro-tm-text {{ color: #fca5a5; }}
+  html[data-theme="dark"] .macro-more {{ border-top-color: rgba(245,158,11,0.35); }}
+  html[data-theme="dark"] .stale-banner {{ background: #2a2110; border-color: rgba(245,158,11,0.45); color: #fcd34d; }}
+  html[data-theme="dark"] .dot-watch {{ background: #64748b; }}
+  html[data-theme="dark"] .limit-up-price {{ background-color: #dc2626; }}
+  html[data-theme="dark"] .limit-down-price {{ background-color: #15803d; }}
+  html[data-theme="dark"] footer, html[data-theme="dark"] footer a {{ color: var(--muted); }}
+  html[data-theme="dark"] .stat-card .v {{ color: var(--primary); }}
+  @media (prefers-reduced-motion: no-preference) {{
+    body, .stat-card, .stock-card, .news-panel, .macro-details, .filter-btn {{ transition: background-color .2s, border-color .2s, color .2s; }}
+  }}
 </style>
 </head>
 <body>
@@ -2922,6 +3070,11 @@ def build_html(
       <span class="meta-chip">行情 {latest_market_date}</span>
       <span class="meta-chip">法人 {inst_date}</span>
       <span class="meta-chip">更新 {generated_at[5:16]}<span class="rel-time" data-ts="{generated_iso}"></span></span>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span class="theme-label"></span>
+      </button>
     </div>
   </header>
   {stale_html}
@@ -3038,6 +3191,35 @@ def build_html(
     const bar = document.querySelector('.filter-bar');
     if (bar && currentSector !== 'all') bar.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
   }}
+
+  (function () {{
+    var btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    var root = document.documentElement;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    function apply(t) {{
+      root.setAttribute("data-theme", t);
+      if (meta) meta.setAttribute("content", t === "dark" ? "#0b1220" : "#0f172a");
+      var lab = btn.querySelector(".theme-label");
+      if (lab) lab.textContent = t === "dark" ? "淺色" : "深色";
+      btn.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+    }}
+    apply(root.getAttribute("data-theme") || "light");
+    btn.addEventListener("click", function () {{
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      apply(next);
+      try {{ localStorage.setItem("theme", next); }} catch (e) {{}}
+    }});
+    if (window.matchMedia) {{
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      var onChange = function (e) {{
+        var saved = null;
+        try {{ saved = localStorage.getItem("theme"); }} catch (err) {{}}
+        if (!saved) apply(e.matches ? "dark" : "light");
+      }};
+      if (mq.addEventListener) mq.addEventListener("change", onChange);
+    }}
+  }})();
 </script>
 </body>
 </html>

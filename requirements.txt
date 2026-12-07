@@ -1,2 +1,3 @@
+# 持股日報所需套件（Python 3.11+）
 yfinance
 pandas
