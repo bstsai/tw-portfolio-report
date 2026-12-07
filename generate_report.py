@@ -292,11 +292,13 @@ def _fetch_google_news_rss_once(query: str, max_items: int = 3) -> list[dict]:
         pub_raw = (pub_el.text or "").strip() if pub_el is not None else ""
 
         pub_short = pub_raw
+        ts = None
         if pub_raw:
             try:
                 from email.utils import parsedate_to_datetime
                 dt_tw = parsedate_to_datetime(pub_raw).astimezone(TZ_TW)
                 pub_short = dt_tw.strftime("%m/%d %H:%M")
+                ts = dt_tw.timestamp()
             except Exception:
                 pub_short = pub_raw[:16]
 
@@ -306,11 +308,106 @@ def _fetch_google_news_rss_once(query: str, max_items: int = 3) -> list[dict]:
                 "link": link,
                 "source": source,
                 "pub_date": pub_short,
+                "ts": ts,
             })
         if len(items) >= max_items:
             break
 
     return items
+
+
+MARKET_NEWS_QUERIES = [
+    ("tw", "台股 收盤 when:1d"),
+    ("tw", "台股 外資 when:1d"),
+    ("tw", "加權指數 台積電 when:1d"),
+    ("us", "美股 收盤 when:1d"),
+    ("us", "Fed 美股 那斯達克 when:1d"),
+    ("us", "輝達 費半 美股 when:1d"),
+]
+TRUSTED_NEWS_SOURCES = ("經濟日報", "工商時報", "鉅亨", "Anue", "中央社", "聯合新聞網", "自由財經", "財訊", "科技新報",
+                        "Yahoo", "MoneyDJ", "CMoney", "路透", "Reuters", "CNBC", "彭博", "Bloomberg", "華爾街日報", "天下", "商周")
+US_KEYWORDS = ("美股", "道瓊", "那斯達克", "標普", "費半", "費城半導體", "Fed", "聯準會", "華爾街", "輝達", "美債")
+SKIP_NEWS_WORDS = ("開箱", "評測", "優惠", "抽獎", "徵才", "訃", "彩券", "星座")
+
+
+def _bigrams(t: str) -> set[str]:
+    t = re.sub(r"[\s\W_]+", "", t)
+    return {t[i:i + 2] for i in range(len(t) - 1)}
+
+
+def _same_story(a: set[str], b: set[str]) -> bool:
+    if not a or not b:
+        return False
+    return len(a & b) / len(a | b) >= 0.3
+
+
+def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
+    """
+    抓取近 24 小時台、美股財經新聞，挑出最重大的 3~5 則。
+    「重大」的近似：多家媒體同時報導的事件（標題相似度高）、來源可信、越新越優先；
+    台股、美股至少各保留一則（有的話）。失敗時退回快取。
+    """
+    now_ts = time.time()
+    pool: list[dict] = []
+    try:
+        for market, q in MARKET_NEWS_QUERIES:
+            for n in fetch_google_news_rss(q, max_items=12):
+                if any(w in n["title"] for w in SKIP_NEWS_WORDS):
+                    continue
+                if n.get("ts") and now_ts - n["ts"] > 36 * 3600:
+                    continue
+                n = dict(n)
+                n["market"] = "us" if (market == "us" or any(k in n["title"] for k in US_KEYWORDS[:6])) else "tw"
+                pool.append(n)
+    except Exception as exc:
+        print(f"[WARN] 抓取財經要聞失敗：{exc}")
+    if not pool:
+        return cache.get("_market_news", {}).get("items", [])
+
+    # 分群：相似標題視為同一事件，群組大小 = 報導量
+    grams = [_bigrams(n["title"]) for n in pool]
+    clusters: list[list[int]] = []
+    for i, g in enumerate(grams):
+        for c in clusters:
+            if _same_story(g, grams[c[0]]):
+                c.append(i)
+                break
+        else:
+            clusters.append([i])
+
+    def score(idx: int, size: int) -> float:
+        n = pool[idx]
+        sc = 2.0 * (size - 1)
+        if any(k in n.get("source", "") for k in TRUSTED_NEWS_SOURCES):
+            sc += 1.5
+        if n.get("ts"):
+            hours = max(0.0, (now_ts - n["ts"]) / 3600)
+            sc += 2.0 if hours < 6 else (1.0 if hours < 12 else 0.0)
+        return sc
+
+    ranked = []
+    for c in clusters:
+        best = max(c, key=lambda i: score(i, len(c)))
+        ranked.append((score(best, len(c)), best))
+    ranked.sort(reverse=True)
+
+    picked: list[dict] = []
+    def take(market: str | None, quota: int) -> None:
+        for _, i in ranked:
+            if len(picked) >= limit or quota <= 0:
+                return
+            n = pool[i]
+            if n in picked or (market and n["market"] != market):
+                continue
+            picked.append(n)
+            quota -= 1
+    take("tw", 2)   # 先保證台股、美股各至少兩則（若有）
+    take("us", 2)
+    take(None, limit - len(picked))
+    picked.sort(key=lambda n: (n["market"] != "tw", -(n.get("ts") or 0)))
+    if picked:
+        cache["_market_news"] = {"updated_at": now_str, "items": picked}
+    return picked
 
 
 def get_stock_news(item: dict, cache: dict, now_str: str) -> list[dict]:
@@ -1438,6 +1535,29 @@ def _macro_card(ev: dict) -> str:
             </div>"""
 
 
+def build_market_news_html(items: list[dict]) -> str:
+    """財經要聞：3~5 則台、美股重大新聞，單欄清單，標題最多兩行。"""
+    if not items:
+        return ""
+    lis = []
+    for n in items:
+        mk = n.get("market", "tw")
+        tag = '<span class="news-tag us">美股</span>' if mk == "us" else '<span class="news-tag tw">台股</span>'
+        title = escape(n.get("title", ""))
+        link = n.get("link", "")
+        t_html = (f'<a href="{escape(link)}" target="_blank" rel="noopener noreferrer">{title}</a>'
+                  if link.startswith(("http://", "https://")) else title)
+        meta = "・".join(x for x in (escape(n.get("source", "")), escape(n.get("pub_date", ""))) if x)
+        lis.append(f'<li>{tag}<div class="news-body"><div class="news-t">{t_html}</div>'
+                   f'<div class="news-meta">{meta}</div></div></li>')
+    return f"""
+    <section class="news-panel">
+      <div class="news-head"><span class="news-title">財經要聞</span><span class="news-sub">台美股・近 24 小時重點</span></div>
+      <ol class="news-list">{"".join(lis)}</ol>
+    </section>
+    """
+
+
 def build_macro_html(events: list[dict]) -> str:
     """總經行事曆：預設收折；有明天的事件時，在標題列直接列出，展開後該事件以紅框標示。"""
     ico = ('<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
@@ -1684,6 +1804,7 @@ def build_html(
     generated_at: str,
     latest_market_date: str,
     inst_date: str,
+    market_news: list[dict] | None = None,
 ) -> str:
     up_count = sum(1 for r in rows if r["change"] > 0)
     down_count = sum(1 for r in rows if r["change"] < 0)
@@ -1691,6 +1812,7 @@ def build_html(
 
     alert_banner_html = build_alert_banner_html(rows)
     macro_html = build_macro_html(macro_events)
+    news_panel_html = build_market_news_html(market_news or [])
 
     mobile_cards_html = []
 
@@ -2733,6 +2855,27 @@ def build_html(
   .act-watch .badge {{ background: transparent; border: 1px solid #cbd5e1; color: #64748b; font-weight: 600; }}
   .filter-btn {{ padding-left: 11px; padding-right: 11px; white-space: nowrap; }}
   .filter-bar {{ gap: 6px; }}
+
+  /* ===== 財經要聞 ===== */
+  .news-panel {{ background: #fff; border: 1px solid var(--border, #e2e8f0); border-radius: 12px; padding: 12px 14px 4px; margin-bottom: 12px; }}
+  .news-head {{ display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }}
+  .news-title {{ font-weight: 800; font-size: 0.95rem; color: #0f172a; }}
+  .news-sub {{ font-size: 0.72rem; color: var(--muted); }}
+  .news-list {{ list-style: none; margin: 0; padding: 0; }}
+  .news-list li {{ display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid #f1f5f9; }}
+  .news-list li:first-child {{ border-top: 0; }}
+  .news-tag {{ flex-shrink: 0; font-size: 0.68rem; font-weight: 800; padding: 1px 7px; border-radius: 5px; margin-top: 2px; min-width: 2.9em; text-align: center; }}
+  .news-tag.tw {{ background: #dbeafe; color: #1d4ed8; }}
+  .news-tag.us {{ background: #ede9fe; color: #6d28d9; }}
+  .news-body {{ min-width: 0; }}
+  .news-t {{ font-size: 0.88rem; line-height: 1.5; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }}
+  .news-t a {{ color: #0f172a; text-decoration: none; }}
+  .news-t a:hover {{ color: #1d4ed8; text-decoration: underline; }}
+  .news-meta {{ font-size: 0.72rem; color: #94a3b8; margin-top: 1px; }}
+  @media (min-width: 900px) {{
+    .news-list {{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }}
+    .news-list li:nth-child(2) {{ border-top: 0; }}
+  }}
 </style>
 </head>
 <body>
@@ -2774,6 +2917,8 @@ def build_html(
       {alert_banner_html}
     </div>
   </div>
+
+  {news_panel_html}
 
   {macro_html}
 
@@ -2960,6 +3105,8 @@ def main() -> None:
         print("[FATAL] 所有持股皆無法取得行情，保留舊版 index.html 不覆寫。")
         sys.exit(1)
 
+    market_news = fetch_market_news(news_cache, generated_at)
+    print(f"[INFO] 財經要聞：{len(market_news)} 則")
     save_news_cache(news_cache)
     if revenue_map:
         save_revenue_history(revenue_history)
@@ -2971,6 +3118,7 @@ def main() -> None:
         generated_at=generated_at,
         latest_market_date=latest_market_date,
         inst_date=inst_date,
+        market_news=market_news,
     )
 
     with open("index.html", "w", encoding="utf-8") as f:
