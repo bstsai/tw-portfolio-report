@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -244,7 +245,27 @@ def clean_title(raw_title: str) -> str:
     return title.strip()
 
 
+_LAST_NEWS_CALL = [0.0]
+
+
 def fetch_google_news_rss(query: str, max_items: int = 3) -> list[dict]:
+    """Google News RSS；呼叫間隔至少 1.2 秒，遇到 429 退避重試（共 3 次）。"""
+    for attempt in range(3):
+        wait = 1.2 - (time.time() - _LAST_NEWS_CALL[0])
+        if wait > 0:
+            time.sleep(wait)
+        _LAST_NEWS_CALL[0] = time.time()
+        try:
+            return _fetch_google_news_rss_once(query, max_items)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429 and attempt < 2:
+                time.sleep(6 * (attempt + 1))
+                continue
+            raise
+    return []
+
+
+def _fetch_google_news_rss_once(query: str, max_items: int = 3) -> list[dict]:
     encoded_q = urllib.parse.quote(query)
     url = f"https://news.google.com/rss/search?q={encoded_q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
     req = urllib.request.Request(
@@ -737,7 +758,8 @@ def get_revenue_news(item: dict, months: set, cache: dict, now_str: str) -> list
                 t = n["title"]
                 if name[:2] in t and "營收" in t and not any(x["title"] == t for x in found):
                     found.append(n)
-            time.sleep(0.15)
+            if found:  # 最新月份已有結果就不再查舊月份，減少請求量
+                break
         if found:
             cache[key] = {"updated_at": now_str, "items": found}
             return found
