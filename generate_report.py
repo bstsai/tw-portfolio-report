@@ -640,7 +640,9 @@ def save_revenue_history(history: dict) -> None:
         json.dump(history, f, ensure_ascii=False, indent=1, sort_keys=True)
 
 
-REVENUE_HIGH_PATTERN = re.compile(r"營收[^｜]{0,24}?(?:創|改寫|締造|寫下)[^｜]{0,8}?(歷史|歷年|史上)?(同期)?(?:新高|紀錄)")
+REVENUE_HIGH_PATTERN = re.compile(r"營收[^｜]{0,24}?(?:創|改寫|締造|寫下|再創|登上|刷新)[^｜]{0,8}?(歷史|歷年|史上|單月)?(同期)?(?:新高|紀錄|高點)")
+REVENUE_HIGH_PATTERN2 = re.compile(r"營收[^｜]{0,6}?(歷史|歷年|史上|單月)?(同期)?新高")
+REVENUE_HIGH_PATTERN3 = re.compile(r"營收[^｜]{0,24}?創高")
 
 
 NEWS_REV_MONTH = re.compile(r"(?<!\d)(1[0-2]|[1-9])\s*月(?:份)?(?:合併)?營收")
@@ -658,7 +660,8 @@ def parse_news_revenue(news_items: list[dict]) -> dict | None:
         mm = NEWS_REV_MONTH.search(t)
         if not mm:
             continue
-        info = {"month": int(mm.group(1)), "amount": None, "yoy": None, "mom": None, "title": t}
+        info = {"month": int(mm.group(1)), "amount": None, "yoy": None, "mom": None, "title": t,
+                "link": n.get("link", ""), "source": n.get("source", "")}
         am = NEWS_REV_AMT.search(t)
         if am:
             info["amount"] = f"{am.group(1)} {am.group(2)}"
@@ -688,10 +691,10 @@ def news_amount_to_thousand(amount: str | None) -> float | None:
     return v * {"億": 100_000, "百萬": 1_000, "萬": 10}[m.group(2)]
 
 
-def detect_revenue_high_from_news(news_items: list[dict], months) -> str | None:
+def detect_revenue_high_ex(news_items: list[dict], months) -> tuple[str, dict] | None:
     """
     從新聞標題判斷營收是否創新高。months 為允許的月份（int、集合或 None）；
-    標題需提到其中一個月份，避免拿舊新聞誤判。回傳 '歷史新高'／'同期新高'／'新高' 或 None。
+    標題需提到其中一個月份，避免拿舊新聞誤判。回傳 ('歷史新高'／'同期新高'／'新高', 該則新聞) 或 None。
     """
     if isinstance(months, int):
         months = {months}
@@ -701,18 +704,46 @@ def detect_revenue_high_from_news(news_items: list[dict], months) -> str | None:
         t = n.get("title", "")
         if months and not any(re.search(rf"(?<!\d){m}月", t) for m in months):
             continue
-        m = REVENUE_HIGH_PATTERN.search(t)
-        if not m:
-            continue
-        if m.group(2):
-            label = "同期新高"
-        elif m.group(1):
-            label = "歷史新高"
-        else:
+        m = REVENUE_HIGH_PATTERN.search(t) or REVENUE_HIGH_PATTERN2.search(t)
+        if m:
+            if m.group(2):
+                label = "同期新高"
+            elif m.group(1) in ("歷史", "歷年", "史上"):
+                label = "歷史新高"
+            else:
+                label = "新高"
+        elif REVENUE_HIGH_PATTERN3.search(t):
             label = "新高"
-        if best is None or rank[label] > rank[best]:
-            best = label
+        else:
+            continue
+        if best is None or rank[label] > rank[best[0]]:
+            best = (label, n)
     return best
+
+
+def detect_revenue_high_from_news(news_items: list[dict], months) -> str | None:
+    res = detect_revenue_high_ex(news_items, months)
+    return res[0] if res else None
+
+
+def get_revenue_news(item: dict, months: set, cache: dict, now_str: str) -> list[dict]:
+    """專門搜尋「個股 N月營收」的財經新聞（營收公布後各家媒體會以標題報導金額、年增、是否創高）。"""
+    key = item["ticker"] + "_rev"
+    name = item["name"]
+    found: list[dict] = []
+    try:
+        for m in sorted(months, reverse=True):
+            for n in fetch_google_news_rss(f"{name} {m}月營收", max_items=8):
+                t = n["title"]
+                if name[:2] in t and "營收" in t and not any(x["title"] == t for x in found):
+                    found.append(n)
+            time.sleep(0.15)
+        if found:
+            cache[key] = {"updated_at": now_str, "items": found}
+            return found
+    except Exception as exc:
+        print(f"[WARN] 抓取 {name} 營收新聞失敗：{exc}")
+    return cache.get(key, {}).get("items", [])
 
 
 def fmt_revenue_amount(rev_thousand: float) -> str:
@@ -1518,6 +1549,15 @@ def build_inst_kv(r: dict) -> str:
             f'合計 {_signed(r["inst_total"])} <span class="muted">張</span>')
 
 
+def _src_tag(news_rv: dict) -> str:
+    link = news_rv.get("link", "")
+    label = escape(news_rv.get("source") or "新聞")
+    if link.startswith(("http://", "https://")):
+        return (f'<a class="rv-src" href="{escape(link)}" target="_blank" rel="noopener noreferrer" '
+                f'title="{escape(news_rv.get("title", ""))}">{label}</a>')
+    return f'<span class="rv-src">{label}</span>'
+
+
 def build_revenue_kv(r: dict, mode: str = "main") -> str:
     """營收一行版：優先顯示最新月份（新聞較新時用新聞），較舊的官方月份以小字附註。"""
     rv, news_rv = r.get("revenue"), r.get("revenue_news")
@@ -1531,7 +1571,13 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
 
     def badge(month):
         if high and (high_month is None or high_month == month):
-            return f' <span class="rv-high">★ {escape(high)}</span>'
+            hn = r.get("revenue_high_news") or {}
+            tip = escape(f'{hn.get("source", "")}：{hn.get("title", "")}'.strip("：")) if hn else "依歷史營收資料判斷"
+            link = hn.get("link", "")
+            if link.startswith(("http://", "https://")):
+                return (f' <a class="rv-high" href="{escape(link)}" target="_blank" rel="noopener noreferrer" '
+                        f'title="{tip}">★ {escape(high)}</a>')
+            return f' <span class="rv-high" title="{tip}">★ {escape(high)}</span>'
         return ""
 
     parts = []
@@ -1543,7 +1589,7 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
         if mom_txt and news_rv.get("mom_est"):
             mom_txt += '<span class="muted">（推算）</span>'
         parts.append(f'<span class="rv-main">{m}月{amt}{yoy_txt}{mom_txt}'
-                     f'{badge(m)} <span class="rv-src">新聞</span></span>')
+                     f'{badge(m)} {_src_tag(news_rv)}</span>')
     if rv and (mode == "official" or not news_rv):
         m = _ym_month(rv.get("ym", ""))
         line = (f'{m or ""}月 <b>{fmt_revenue_amount(rv["rev"])}</b>'
@@ -2632,6 +2678,9 @@ def build_html(
   .ma-chip.cross {{ border-width: 1.5px; font-weight: 800; }}
   dl.kv .ma-chip {{ font-size: 0.72rem; }}
   .inst-split {{ display: none; }}
+  a.rv-high, a.rv-src {{ text-decoration: none; }}
+  a.rv-src {{ color: #64748b; }}
+  a.rv-high:hover, a.rv-src:hover {{ text-decoration: underline; }}
 </style>
 </head>
 <body>
@@ -2809,10 +2858,15 @@ def main() -> None:
         news_items = get_stock_news(item, cache=news_cache, now_str=generated_at)
         catalysts = extract_stock_catalysts(item, news_items)
         rev_info = revenue_map.get(stock_code)
-        news_rev = parse_news_revenue(news_items)
-        rev_high, rev_high_month = None, None
+        off_month = _ym_month(rev_info.get("ym", "")) if rev_info else None
+        cand_months = {m for m in (off_month, (off_month % 12) + 1 if off_month else None) if m}
+        if not cand_months:
+            cand_months = {(datetime.now(TZ_TW).month - 2) % 12 + 1}
+        rev_news = get_revenue_news(item, cand_months, news_cache, generated_at)
+        news_pool = rev_news + [n for n in news_items if all(n["title"] != x["title"] for x in rev_news)]
+        news_rev = parse_news_revenue(news_pool)
+        rev_high, rev_high_month, rev_high_news = None, None, None
         if rev_info:
-            off_month = _ym_month(rev_info.get("ym", ""))
             n_high = update_revenue_history(revenue_history, stock_code, rev_info)
             # 新聞只採用「官方資料的下一個月」（官方彙總表尚未更新時）
             next_month = (off_month % 12) + 1 if off_month else None
@@ -2826,21 +2880,26 @@ def main() -> None:
                     if -70 <= est <= 400:  # 差距過大多半是單位或月份對不上，寧可不顯示
                         news_rev["mom"] = round(est, 1)
                         news_rev["mom_est"] = True
-            if news_rev:
-                rev_high = detect_revenue_high_from_news(news_items, news_rev["month"])
-                rev_high_month = news_rev["month"] if rev_high else None
-            if rev_high is None:
-                rev_high = detect_revenue_high_from_news(news_items, off_month)
-                if rev_high is None and n_high:
+            res = detect_revenue_high_ex(news_pool, news_rev["month"]) if news_rev else None
+            if res:
+                rev_high, rev_high_news = res[0], res[1]
+                rev_high_month = news_rev["month"]
+            else:
+                res = detect_revenue_high_ex(news_pool, off_month)
+                if res:
+                    rev_high, rev_high_news = res[0], res[1]
+                elif n_high:
                     rev_high = f"近 {n_high} 個月新高"
                 rev_high_month = off_month if rev_high else None
         else:
-            rev_high = detect_revenue_high_from_news(news_items, news_rev["month"] if news_rev else None)
+            res = detect_revenue_high_ex(news_pool, news_rev["month"] if news_rev else None)
+            if res:
+                rev_high, rev_high_news = res[0], res[1]
             rev_high_month = news_rev["month"] if (rev_high and news_rev) else None
         results.append({
             **item, **metrics, **catalysts, "news": news_items,
             "revenue": rev_info, "revenue_news": news_rev,
-            "revenue_high": rev_high, "revenue_high_month": rev_high_month,
+            "revenue_high": rev_high, "revenue_high_month": rev_high_month, "revenue_high_news": rev_high_news,
         })
         time.sleep(0.15)
 
