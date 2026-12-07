@@ -2,9 +2,15 @@ name: Daily TW Portfolio Report
 
 on:
   schedule:
-    # 台灣時間 (UTC+8) 週一至週五 15:45 執行 -> UTC 07:45
-    - cron: "45 7 * * 1-5"
+    # 台灣時間 (UTC+8) 週一至週五：16:17 主要執行、17:47 備援（GitHub 排程常延遲或漏跑）
+    # 刻意避開整點與 :45，這些時段排程最擁擠、最容易被丟棄
+    - cron: "17 8 * * 1-5"
+    - cron: "47 9 * * 1-5"
   workflow_dispatch: # 支援在 GitHub 網頁手動一鍵觸發測試
+
+concurrency:
+  group: daily-report
+  cancel-in-progress: false
 
 permissions:
   contents: write # 允許工作流程將更新後的檔案推回儲存庫
