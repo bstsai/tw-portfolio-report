@@ -3094,7 +3094,7 @@ def build_html(
   .theme-toggle svg {{ width: 18px; height: 18px; }}
   .theme-toggle .theme-label {{ display: none; }}
   @media (max-width: 899px) {{
-    .theme-toggle {{ position: absolute; top: 12px; right: 12px; }}
+    .theme-toggle {{ position: absolute; bottom: 12px; right: 12px; top: auto; }}
   }}
   @media (min-width: 900px) {{
     header .meta {{ margin-left: auto; }}
@@ -3125,6 +3125,10 @@ def build_html(
   }}
   html[data-theme="dark"] .stock-card:hover {{ border-color: #2f4166; }}
   html[data-theme="dark"] .stale-banner {{ background: #231d10; }}
+
+  /* ===== 資料落後提醒：與總經行事曆（琥珀）區隔，改用靛藍資訊色 ===== */
+  .stale-banner {{ background: #eef2ff; border: 1px solid #c7d2fe; color: #3730a3; }}
+  html[data-theme="dark"] .stale-banner {{ background: rgba(99,102,241,0.14); border-color: rgba(129,140,248,0.4); color: #c7d2fe; }}
 </style>
 </head>
 <body>
