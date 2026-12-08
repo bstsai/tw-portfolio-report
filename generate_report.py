@@ -469,9 +469,14 @@ def get_stock_news(item: dict, cache: dict, now_str: str) -> list[dict]:
 
 def fetch_institutional_flows(trade_date_str: str) -> dict[str, dict]:
     """
-    抓取指定交易日（若當日尚未公布或休市則自動往前嘗試最近 5 天）的上市/上櫃三大法人買賣超（張）
+    抓取三大法人買賣超（張）。上市（TWSE T86）與上櫃（TPEx）公布時間不同（上櫃通常較早），
+    為了讓所有持股的籌碼資料在同一天、避免「有些更新有些沒更新」，
+    只採用「上市、上櫃都已公布」的最近一個交易日；往前找最多 5 天。
+    若找不到兩邊都齊全的日期，退而求其次使用最新的單邊資料，並在日誌標示缺漏。
     """
     base_dt = datetime.strptime(trade_date_str, "%Y-%m-%d").date()
+    best_partial: dict[str, dict] = {}
+    best_partial_day = ""
 
     for offset in range(6):
         target_dt = date.fromordinal(base_dt.toordinal() - offset)
@@ -543,14 +548,19 @@ def fetch_institutional_flows(trade_date_str: str) -> dict[str, dict]:
 
         twse_cnt = sum(1 for v in flows.values() if v.get("market") == "TWSE")
         tpex_cnt = sum(1 for v in flows.values() if v.get("market") == "TPEx")
-        if twse_cnt > 100 or tpex_cnt > 100:
-            print(f"[INFO] 取得 {target_dt.strftime('%Y-%m-%d')} 三大法人買賣超：上市 {twse_cnt} 檔、上櫃 {tpex_cnt} 檔")
-            if twse_cnt <= 100:
-                print("[WARN] 上市（TWSE T86）法人資料缺漏，上市持股的籌碼面將顯示為未更新")
-            if tpex_cnt <= 100:
-                print("[WARN] 上櫃（TPEx）法人資料缺漏，上櫃持股的籌碼面將顯示為未更新")
+        day = target_dt.strftime("%Y-%m-%d")
+        if twse_cnt > 100 and tpex_cnt > 100:
+            if best_partial:
+                print(f"[INFO] {best_partial_day} 上市／上櫃法人資料尚未齊全，暫以 {day} 為準（所有持股同一天）")
+            print(f"[INFO] 取得 {day} 三大法人買賣超：上市 {twse_cnt} 檔、上櫃 {tpex_cnt} 檔")
             return flows
+        if (twse_cnt > 100 or tpex_cnt > 100) and not best_partial:
+            best_partial, best_partial_day = flows, day
+            print(f"[INFO] {day} 法人資料只有單邊：上市 {twse_cnt} 檔、上櫃 {tpex_cnt} 檔，繼續往前找兩邊齊全的日期")
 
+    if best_partial:
+        print(f"[WARN] 找不到上市、上櫃都齊全的日期，退而使用 {best_partial_day} 單邊資料")
+        return best_partial
     return {}
 
 
@@ -1743,7 +1753,8 @@ def build_inst_kv(r: dict) -> str:
         return '<span class="muted">盤後更新中</span>'
     return (f'外資 {_signed(r["inst_f"])}<span class="sep">・</span>'
             f'投信 {_signed(r["inst_t"])}<span class="sep">・</span>'
-            f'合計 {_signed(r["inst_total"])} <span class="muted">張</span>')
+            f'合計 {_signed(r["inst_total"])} <span class="muted">張</span>'
+            + (f' <span class="inst-date">（{r["inst_date"][5:].replace("-", "/")} 資料）</span>' if r.get("inst_stale") else ""))
 
 
 def _src_tag(news_rv: dict) -> str:
@@ -3136,6 +3147,9 @@ def build_html(
   /* ===== 資料落後提醒：與總經行事曆（琥珀）區隔，改用靛藍資訊色 ===== */
   .stale-banner {{ background: #eef2ff; border: 1px solid #c7d2fe; color: #3730a3; }}
   html[data-theme="dark"] .stale-banner {{ background: rgba(99,102,241,0.14); border-color: rgba(129,140,248,0.4); color: #c7d2fe; }}
+
+  .inst-date {{ font-size: 0.72rem; color: #b45309; white-space: nowrap; }}
+  html[data-theme="dark"] .inst-date {{ color: #fbbf24; }}
 </style>
 </head>
 <body>
@@ -3347,6 +3361,8 @@ def main() -> None:
             print(f"[ERROR] {item['name']} ({item['ticker']}) 計算失敗，本次略過：{exc}")
             failed.append(f"{item['name']} ({item['ticker']})")
             continue
+        metrics["inst_date"] = flow["date"] if flow else None
+        metrics["inst_stale"] = bool(flow) and flow["date"] < latest_market_date
         news_items = get_stock_news(item, cache=news_cache, now_str=generated_at)
         catalysts = extract_stock_catalysts(item, news_items)
         rev_info = revenue_map.get(stock_code)
