@@ -1757,7 +1757,7 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
         if v is None:
             return ""
         cls = "up" if v > 0 else ("down" if v < 0 else "flat")
-        return f'<span class="sep">・</span>{label} <b class="{cls}">{v:+.1f}%</b>'
+        return f'<span class="sep">・</span><span class="pc">{label} <b class="{cls}">{v:+.1f}%</b></span>'
 
     def badge(month):
         if high and (high_month is None or high_month == month):
@@ -3082,6 +3082,49 @@ def build_html(
     box-shadow: 0 2px 8px rgba(250,204,21,0.18);
   }}
   html[data-theme="dark"] .theme-toggle:hover {{ box-shadow: 0 3px 10px rgba(250,204,21,0.3); }}
+
+  /* ===== v17：切換鈕獨立、版面與配色整理 ===== */
+  header {{
+    position: relative;
+  }}
+  .theme-toggle, .theme-toggle:hover {{
+    width: 36px; height: 36px; padding: 0; border-radius: 50%; justify-content: center; flex-shrink: 0;
+    gap: 0;
+  }}
+  .theme-toggle svg {{ width: 18px; height: 18px; }}
+  .theme-toggle .theme-label {{ display: none; }}
+  @media (max-width: 899px) {{
+    .theme-toggle {{ position: absolute; top: 12px; right: 12px; }}
+  }}
+  @media (min-width: 900px) {{
+    header .meta {{ margin-left: auto; }}
+    .theme-toggle {{ margin-left: 18px; }}
+  }}
+  .pc {{ white-space: nowrap; }}
+
+  /* 區塊間距一致 */
+  .news-panel, .macro-details, .stale-banner, .summary-grid {{ margin-bottom: 14px; }}
+  .stale-banner {{
+    margin-top: 0; padding: 8px 12px; font-size: 0.8rem; border-radius: 10px;
+  }}
+
+  /* 卡片等高、細節收合列貼底，網格更整齊 */
+  .mobile-list {{ align-items: stretch; }}
+  .stock-card {{ display: flex; flex-direction: column; }}
+  .stock-card .more-details {{ margin-top: auto; }}
+  .stock-card .advice {{ margin-top: 2px; }}
+
+  /* 色彩：降低邊框雜訊、強化層次 */
+  .stat-card, .news-panel, .stock-card {{ border-color: #e3e9f2; box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 4px 14px rgba(15,23,42,0.035); }}
+  .stat-card .k, .news-sub, .macro-sub {{ letter-spacing: 0.2px; }}
+  .stat-card .v {{ letter-spacing: 0.2px; }}
+  .stock-card:hover {{ box-shadow: 0 2px 4px rgba(15,23,42,0.06), 0 8px 22px rgba(15,23,42,0.07); }}
+  .news-title, .macro-title {{ letter-spacing: 0.3px; }}
+  html[data-theme="dark"] .stat-card, html[data-theme="dark"] .news-panel, html[data-theme="dark"] .stock-card {{
+    border-color: #223049; box-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 6px 18px rgba(0,0,0,0.25);
+  }}
+  html[data-theme="dark"] .stock-card:hover {{ border-color: #2f4166; }}
+  html[data-theme="dark"] .stale-banner {{ background: #231d10; }}
 </style>
 </head>
 <body>
@@ -3098,19 +3141,19 @@ def build_html(
       <span class="meta-chip">行情 {latest_market_date}</span>
       <span class="meta-chip">法人 {inst_date}</span>
       <span class="meta-chip">更新 {generated_at[5:16]}<span class="rel-time" data-ts="{generated_iso}"></span></span>
-      <button type="button" class="theme-toggle" id="themeToggle" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">
-        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <span class="theme-label"></span>
-      </button>
     </div>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">
+      <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
   </header>
-  {stale_html}
 
   <!-- 先看大盤：財經要聞、總經行事曆；再看持股：KPI、今日重點、個股 -->
   {news_panel_html}
 
   {macro_html}
+
+  {stale_html}
 
   <div class="summary-grid">
     <div class="stat-card">
