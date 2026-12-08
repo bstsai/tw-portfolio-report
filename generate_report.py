@@ -1315,6 +1315,13 @@ def download_latest_daily_df(ticker: str) -> pd.DataFrame:
     except Exception:
         pass
 
+    # 盤中（週一至週五 13:45 前）yfinance 會回傳「今天尚未收盤」的即時 K 棒，
+    # 若直接採用會把盤中價當成收盤價，所以先剔除，改以前一個交易日為準
+    now_tw = datetime.now(TZ_TW)
+    if not df.empty and now_tw.weekday() < 5 and (now_tw.hour, now_tw.minute) < (13, 45):
+        if df.index[-1].date() == now_tw.date():
+            df = df.iloc[:-1]
+
     # 若仍可能落後最新台股交易日，直接抓證交所／櫃買中心最新日線補齊
     # 只有在 yfinance 確實落後「最近一個應有資料的交易日」時才查官方 API，減少請求次數
     latest_in_df = df.index[-1].date() if not df.empty else None
