@@ -3070,6 +3070,18 @@ def build_html(
     box-shadow: 0 2px 8px rgba(251,146,60,0.4);
   }}
   html[data-theme="dark"] .theme-toggle:hover {{ background: linear-gradient(135deg, #fbbf24, #f97316); box-shadow: 0 4px 12px rgba(251,146,60,0.55); }}
+
+  /* ===== 切換鈕配色微調 ===== */
+  .theme-toggle, .theme-toggle:hover {{
+    background: linear-gradient(135deg, #0b1220, #151f38); border: 1px solid rgba(255,255,255,0.32); color: #f1f5f9;
+    box-shadow: 0 2px 8px rgba(2,6,23,0.55);
+  }}
+  .theme-toggle:hover {{ border-color: rgba(255,255,255,0.55); }}
+  html[data-theme="dark"] .theme-toggle, html[data-theme="dark"] .theme-toggle:hover {{
+    background: linear-gradient(135deg, #fde9a8, #f8d98a); border-color: rgba(255,255,255,0.45); color: #3b2a07;
+    box-shadow: 0 2px 8px rgba(250,204,21,0.18);
+  }}
+  html[data-theme="dark"] .theme-toggle:hover {{ box-shadow: 0 3px 10px rgba(250,204,21,0.3); }}
 </style>
 </head>
 <body>
