@@ -3054,6 +3054,22 @@ def build_html(
   @media (prefers-reduced-motion: no-preference) {{
     body, .stat-card, .stock-card, .news-panel, .macro-details, .filter-btn {{ transition: background-color .2s, border-color .2s, color .2s; }}
   }}
+
+  /* ===== 切換鈕：與資訊 chip 區隔 ===== */
+  .theme-toggle {{
+    background: linear-gradient(135deg, #6366f1, #8b5cf6); border: 1px solid rgba(255,255,255,0.35); color: #fff;
+    font-weight: 700; padding: 3px 12px 3px 9px; box-shadow: 0 2px 8px rgba(99,102,241,0.45);
+    transition: transform .15s, box-shadow .15s, filter .15s;
+  }}
+  .theme-toggle:hover {{ background: linear-gradient(135deg, #6366f1, #8b5cf6); filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,0.55); }}
+  .theme-toggle:active {{ transform: translateY(0); }}
+  .theme-toggle:focus-visible {{ outline: 2px solid #fde68a; outline-offset: 2px; }}
+  .theme-toggle svg {{ width: 15px; height: 15px; }}
+  html[data-theme="dark"] .theme-toggle {{
+    background: linear-gradient(135deg, #fbbf24, #f97316); border-color: rgba(255,255,255,0.4); color: #1c1203;
+    box-shadow: 0 2px 8px rgba(251,146,60,0.4);
+  }}
+  html[data-theme="dark"] .theme-toggle:hover {{ background: linear-gradient(135deg, #fbbf24, #f97316); box-shadow: 0 4px 12px rgba(251,146,60,0.55); }}
 </style>
 </head>
 <body>
