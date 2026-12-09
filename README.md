@@ -63,6 +63,7 @@ GitHub Actions（週一至週五排程）
 ```
 
 - **排程**（`.github/workflows/daily.yml`）：台灣時間 **13:52** 收盤後先更新收盤價（此時法人尚未公布，沿用前一交易日並標示日期），**14:22** 再確認一次，之後 **15:07、15:37、16:17、16:52、17:27、18:17** 陸續補上法人與營收資料。法人資料需上市、上櫃都公布才會採用。時間刻意避開整點與 :45，這些時段 GitHub 排程最擁擠。
+- **想要固定時間更新**：GitHub 內建排程沒有準時保證（常延遲數小時）。可搭配外部排程服務觸發 workflow，設定方式見 [docs/external-scheduler.md](docs/external-scheduler.md)。
 - **手動執行**：GitHub → Actions → *Daily TW Portfolio Report* → *Run workflow*。
 - **失敗保護**：單一股票失敗會略過並在日誌顯示 `[WARN]`；若全部股票都失敗，會直接結束並保留舊的 `index.html`，不會被空白頁覆蓋。
 - **快取**：`news_cache.json` 在新聞抓取失敗時作為後備；`revenue_history.json` 累積每月營收，用來判斷「近 N 個月新高」。
@@ -78,6 +79,7 @@ GitHub Actions（週一至週五排程）
 ├── news_cache.json             # 新聞快取（自動更新）
 ├── revenue_history.json        # 月營收歷史（自動更新）
 ├── requirements.txt            # Python 套件
+├── docs/external-scheduler.md  # 外部排程設定教學（固定時間更新）
 └── .github/workflows/daily.yml # 排程與部署
 ```
 
