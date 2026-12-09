@@ -3162,6 +3162,42 @@ def build_html(
 
   .inst-old {{ color: #94a3b8; font-size: 0.8rem; }}
   html[data-theme="dark"] .inst-old {{ color: #6b7c99; }}
+
+  /* ===== 深色模式 v2：統一冷灰藍底色，暖色/紅色只做重點點綴 ===== */
+  html[data-theme="dark"] {{
+    --bg: #0d1424; --card: #131c30; --border: #232f48; --text: #d3dbe8; --muted: #8d9bb3;
+    --surface2: #18233a;
+  }}
+  html[data-theme="dark"] header {{ background: linear-gradient(135deg, #131c30 0%, #1a2747 100%); border: 1px solid #243251; box-shadow: 0 2px 10px rgba(0,0,0,0.35); }}
+  html[data-theme="dark"] .stock-card.has-high {{ background: var(--card); }}
+  html[data-theme="dark"] .stock-card.act-trim {{ border-left-color: #d97706; }}
+  /* 總經行事曆：中性底色 + 左側色條，不再整塊染色 */
+  html[data-theme="dark"] .macro-details, html[data-theme="dark"] .macro-panel {{
+    background: var(--card); border-color: var(--border); border-left-color: #d9a441; }}
+  html[data-theme="dark"] .macro-details.has-tomorrow {{
+    background: var(--card); border-color: var(--border); border-left-color: #ef6a6a; }}
+  html[data-theme="dark"] .macro-title, html[data-theme="dark"] .chevron, html[data-theme="dark"] .macro-more > summary {{ color: #e9c777; }}
+  html[data-theme="dark"] .macro-sub {{ color: var(--muted); }}
+  html[data-theme="dark"] .summary-pill {{ background: rgba(217,164,65,0.14); color: #e9c777; border-color: rgba(217,164,65,0.4); }}
+  html[data-theme="dark"] .macro-card {{ background: var(--surface2); border-color: var(--border); }}
+  html[data-theme="dark"] .macro-card.urgent {{ background: var(--surface2); border-color: var(--border); box-shadow: inset 3px 0 0 #ef6a6a; }}
+  html[data-theme="dark"] .macro-more {{ border-top-color: var(--border); }}
+  html[data-theme="dark"] .macro-impact {{ color: #f19a9a; }}
+  html[data-theme="dark"] .macro-tm-tag {{ background: #c94a4a; }}
+  html[data-theme="dark"] .macro-tm-text {{ color: #f4b4b4; }}
+  /* 次層底色一致 */
+  html[data-theme="dark"] .advice, html[data-theme="dark"] .ma-chip, html[data-theme="dark"] .ma-pill,
+  html[data-theme="dark"] .rev-row, html[data-theme="dark"] .dim-item, html[data-theme="dark"] .cat-box,
+  html[data-theme="dark"] .ev-chip, html[data-theme="dark"] .cat-rev {{ background: var(--surface2); border-color: var(--border); }}
+  html[data-theme="dark"] .act-trim .advice {{ background: rgba(217,164,65,0.10); color: #ecd08f; box-shadow: inset 3px 0 0 #d9a441; }}
+  html[data-theme="dark"] .act-buy .advice {{ background: rgba(59,130,246,0.12); }}
+  html[data-theme="dark"] .rev-row.is-high {{ background: rgba(217,164,65,0.10); border-color: rgba(217,164,65,0.35); }}
+  html[data-theme="dark"] .cat-rev-pos {{ background: rgba(240,120,120,0.08); }}
+  html[data-theme="dark"] .rv-high {{ background: linear-gradient(135deg, #c98a1c, #b8541a); }}
+  html[data-theme="dark"] .rank {{ background: #263654; }}
+  html[data-theme="dark"] .more-details, html[data-theme="dark"] .news-list li, html[data-theme="dark"] .sc-header {{ border-color: var(--border); }}
+  html[data-theme="dark"] .filter-btn {{ background: var(--card); border-color: var(--border); }}
+  html[data-theme="dark"] .stale-banner {{ background: rgba(99,102,241,0.10); }}
 </style>
 </head>
 <body>
