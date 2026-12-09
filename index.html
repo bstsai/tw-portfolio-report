@@ -1174,6 +1174,42 @@
 
   .inst-old { color: #94a3b8; font-size: 0.8rem; }
   html[data-theme="dark"] .inst-old { color: #6b7c99; }
+
+  /* ===== 深色模式 v2：統一冷灰藍底色，暖色/紅色只做重點點綴 ===== */
+  html[data-theme="dark"] {
+    --bg: #0d1424; --card: #131c30; --border: #232f48; --text: #d3dbe8; --muted: #8d9bb3;
+    --surface2: #18233a;
+  }
+  html[data-theme="dark"] header { background: linear-gradient(135deg, #131c30 0%, #1a2747 100%); border: 1px solid #243251; box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+  html[data-theme="dark"] .stock-card.has-high { background: var(--card); }
+  html[data-theme="dark"] .stock-card.act-trim { border-left-color: #d97706; }
+  /* 總經行事曆：中性底色 + 左側色條，不再整塊染色 */
+  html[data-theme="dark"] .macro-details, html[data-theme="dark"] .macro-panel {
+    background: var(--card); border-color: var(--border); border-left-color: #d9a441; }
+  html[data-theme="dark"] .macro-details.has-tomorrow {
+    background: var(--card); border-color: var(--border); border-left-color: #ef6a6a; }
+  html[data-theme="dark"] .macro-title, html[data-theme="dark"] .chevron, html[data-theme="dark"] .macro-more > summary { color: #e9c777; }
+  html[data-theme="dark"] .macro-sub { color: var(--muted); }
+  html[data-theme="dark"] .summary-pill { background: rgba(217,164,65,0.14); color: #e9c777; border-color: rgba(217,164,65,0.4); }
+  html[data-theme="dark"] .macro-card { background: var(--surface2); border-color: var(--border); }
+  html[data-theme="dark"] .macro-card.urgent { background: var(--surface2); border-color: var(--border); box-shadow: inset 3px 0 0 #ef6a6a; }
+  html[data-theme="dark"] .macro-more { border-top-color: var(--border); }
+  html[data-theme="dark"] .macro-impact { color: #f19a9a; }
+  html[data-theme="dark"] .macro-tm-tag { background: #c94a4a; }
+  html[data-theme="dark"] .macro-tm-text { color: #f4b4b4; }
+  /* 次層底色一致 */
+  html[data-theme="dark"] .advice, html[data-theme="dark"] .ma-chip, html[data-theme="dark"] .ma-pill,
+  html[data-theme="dark"] .rev-row, html[data-theme="dark"] .dim-item, html[data-theme="dark"] .cat-box,
+  html[data-theme="dark"] .ev-chip, html[data-theme="dark"] .cat-rev { background: var(--surface2); border-color: var(--border); }
+  html[data-theme="dark"] .act-trim .advice { background: rgba(217,164,65,0.10); color: #ecd08f; box-shadow: inset 3px 0 0 #d9a441; }
+  html[data-theme="dark"] .act-buy .advice { background: rgba(59,130,246,0.12); }
+  html[data-theme="dark"] .rev-row.is-high { background: rgba(217,164,65,0.10); border-color: rgba(217,164,65,0.35); }
+  html[data-theme="dark"] .cat-rev-pos { background: rgba(240,120,120,0.08); }
+  html[data-theme="dark"] .rv-high { background: linear-gradient(135deg, #c98a1c, #b8541a); }
+  html[data-theme="dark"] .rank { background: #263654; }
+  html[data-theme="dark"] .more-details, html[data-theme="dark"] .news-list li, html[data-theme="dark"] .sc-header { border-color: var(--border); }
+  html[data-theme="dark"] .filter-btn { background: var(--card); border-color: var(--border); }
+  html[data-theme="dark"] .stale-banner { background: rgba(99,102,241,0.10); }
 </style>
 </head>
 <body>
@@ -1189,7 +1225,7 @@
     <div class="meta">
       <span class="meta-chip">行情 2026-12-09</span>
       <span class="meta-chip">法人 2026-12-09</span>
-      <span class="meta-chip">更新 12-09 20:43<span class="rel-time" data-ts="2026-12-09T20:43:39+08:00"></span></span>
+      <span class="meta-chip">更新 12-09 20:58<span class="rel-time" data-ts="2026-12-09T20:58:15+08:00"></span></span>
     </div>
     <button type="button" class="theme-toggle" id="themeToggle" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">
       <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -1201,7 +1237,7 @@
   
     <section class="news-panel">
       <div class="news-head"><span class="news-title">財經要聞</span><span class="news-sub">台美股・近 24 小時重點</span></div>
-      <ol class="news-list"><li><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMi8gJBVV95cUxPUmFDTUpuNEpiX1d4UGtSMWFmUmVBMzZLeUNaLV9jdTlLZzJMZ1pfeVl5di05RDlXbllrbEZjazFTTUN2ZzFvYnVnMDZWOGVwUlcyN1RvLUN0Rlp5ejcyOTVOSThJal9sNHZsRDlibkFsRmZpdEIxMFI0Sll0SDhOUEhDUU5LUVFmY3FBWXdLeUZnUlpaTzJzVU85LXU5d1lPZU9tVU1PUWlBY1BDTVRRQVlrTkRTQ2RIV1dkSnpvUElZdUFmNC13RVk4cXpwa2xwYWxyRlpzNFJmTnk4dkdHZzdYMmZuREhFQXV0OFVleGZreVdaMlhodEJxTWJuQ25hVXdJQ2luU05ZVE9lZGJKSXNra1BTNUdwSUJsSGtzc2VhTDdzZHlpQUZCd0daeTZpY2Q1T1JQcHpFMkwyMDFBZlFfTHh0dThxRFRHdXdIbTFKYnRkbWpoQTdpcXM1dDJIQUVwSGdfNGhLMDRCYVFtSjNn?oc=5" target="_blank" rel="noopener noreferrer">台股量能續縮 外資連四賣再砍357億、三大法人賣超354.93億元</a></div><div class="news-meta">Yahoo股市・12/09 15:55</div></div></li><li><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTE1pT09VWVIzM21pSHQzSC1wT19mcHc0SXdvTmpUbWhvM2cyUjVraHMyR1NsTnUwOXZHcnBWWVNkXzBSZTgyUmRSanQteHFyYUxWYnfSAVBBVV95cUxOdHN0NXRhazZCWlZKOG9PellGeS0wRGpzWF9pSUxsZG4xeXA3NmEyczdOTkhaU0dycENuRmJGTS1qM0M2VHE0elMweGZrTHpRWQ?oc=5" target="_blank" rel="noopener noreferrer">台積電跌15元至2115　台股跌近300點至38676</a></div><div class="news-meta">ETtoday財經雲・12/09 09:02</div></div></li><li><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMixgJBVV95cUxOUjRkZjh6VnNjaXN4Z3hoZ0Q1aGhUd2MzejhTZUdiSFk1NUc2SzNpY0toOFdhLV94NVZDUENxZDdHSmNzeGRobk0wM044ZHJBb3FpS3pxdV9CaC05WmFpQzd4RjlPWXdXc2dneDZKUHI4X0V3eksxNEJyeS1GRllubk1HUmV1c0lueGFLTlVuZ3htLXpBR2hUelJfYml2Tl9ZUkNxVXpKVURjSmVRa2lDX0c4N0dLYlFINGM1SXUweUc3QTJYeGFfYmNWWl9zUlM5NndRMktyYnY2WmF2bURubVFuUFZ1bURBNjItYWFycnlfYUFjbkJYeEpGb3E4LWMyOEZiU2dtVVFZOEhNMXhwVUNVWWVsNmNlcW1BSTd6RkdJUEZydWNIZXg1Y0dUWkRjZHJBNnhPZW53M0dUY3JoSC1vdVVNQQ?oc=5" target="_blank" rel="noopener noreferrer">美股收紅沒用！台股小跌343點 台積電收盤價曝光</a></div><div class="news-meta">Yahoo股市・12/09 14:13</div></div></li><li><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMikwFBVV95cUxOZXp4U3A5MDE4T1oxeTJmUDlNM0tjS1k4VER2UzlxeDRrcTRrdjV2bXd5X25oSTNXM0ZJVUJ3UTFRYVQ4Z1Fva3NUQ05lSGlTbnJnYmYtOVFEZ1BKbG5nb25iRjVMd3oxLUZ5S1dwak9TZTRMNlZRRFR3UkhjeUVNaGw2NEZlSThRME5Kb184QzJrRVE?oc=5" target="_blank" rel="noopener noreferrer">MoneyDJ新聞 2026-12-09 14:03:47 郭妍希 發佈</a></div><div class="news-meta">MoneyDJ・12/09 14:05</div></div></li><li><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE13YW96aTViVXNTQ0JFcU8tSXRIU01aVE40c281TXFKN2RkcFVXQ19jeHh5RnVqU0xjdlNKSlE1Z0JScG44U2dONHAybmliNEdIZ2tOaWRPRkhQLWZjQWRZ0gFkQVVfeXFMTjZMdHprMWlGczhTZ09zUGVIOWRRYTJlTU5uQnZrbWZ2clBkcXQtdXF5MmtNUWFheVJJSlJwazF6aGR4aW83OVc2bFNuTDdJampiOHpnOVl4Tk5zU2lldnhjVFNLSA?oc=5" target="_blank" rel="noopener noreferrer">美股收盤》科技股領漲！ 美股多收紅 台積電ADR跌0.93％</a></div><div class="news-meta">自由財經・12/09 06:32</div></div></li></ol>
+      <ol class="news-list"><li><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE95cGZBa1hDbGFod05wVkRxTUxsRmVfSUtybEpFam1CdkZTeENGclZ3S2JENnUxcHM1bzg4ZHE0X0FzcjQxeVh6YjBGUUMwWVIwTmRpY09icHVMUW4waDk4?oc=5" target="_blank" rel="noopener noreferrer">台積電、迅得12／10除息 影響加權指數約55點</a></div><div class="news-meta">工商時報・12/09 17:35</div></div></li><li><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMi8gJBVV95cUxPUmFDTUpuNEpiX1d4UGtSMWFmUmVBMzZLeUNaLV9jdTlLZzJMZ1pfeVl5di05RDlXbllrbEZjazFTTUN2ZzFvYnVnMDZWOGVwUlcyN1RvLUN0Rlp5ejcyOTVOSThJal9sNHZsRDlibkFsRmZpdEIxMFI0Sll0SDhOUEhDUU5LUVFmY3FBWXdLeUZnUlpaTzJzVU85LXU5d1lPZU9tVU1PUWlBY1BDTVRRQVlrTkRTQ2RIV1dkSnpvUElZdUFmNC13RVk4cXpwa2xwYWxyRlpzNFJmTnk4dkdHZzdYMmZuREhFQXV0OFVleGZreVdaMlhodEJxTWJuQ25hVXdJQ2luU05ZVE9lZGJKSXNra1BTNUdwSUJsSGtzc2VhTDdzZHlpQUZCd0daeTZpY2Q1T1JQcHpFMkwyMDFBZlFfTHh0dThxRFRHdXdIbTFKYnRkbWpoQTdpcXM1dDJIQUVwSGdfNGhLMDRCYVFtSjNn?oc=5" target="_blank" rel="noopener noreferrer">台股量能續縮 外資連四賣再砍357億、三大法人賣超354.93億元</a></div><div class="news-meta">Yahoo股市・12/09 15:55</div></div></li><li><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMixgJBVV95cUxOUjRkZjh6VnNjaXN4Z3hoZ0Q1aGhUd2MzejhTZUdiSFk1NUc2SzNpY0toOFdhLV94NVZDUENxZDdHSmNzeGRobk0wM044ZHJBb3FpS3pxdV9CaC05WmFpQzd4RjlPWXdXc2dneDZKUHI4X0V3eksxNEJyeS1GRllubk1HUmV1c0lueGFLTlVuZ3htLXpBR2hUelJfYml2Tl9ZUkNxVXpKVURjSmVRa2lDX0c4N0dLYlFINGM1SXUweUc3QTJYeGFfYmNWWl9zUlM5NndRMktyYnY2WmF2bURubVFuUFZ1bURBNjItYWFycnlfYUFjbkJYeEpGb3E4LWMyOEZiU2dtVVFZOEhNMXhwVUNVWWVsNmNlcW1BSTd6RkdJUEZydWNIZXg1Y0dUWkRjZHJBNnhPZW53M0dUY3JoSC1vdVVNQQ?oc=5" target="_blank" rel="noopener noreferrer">美股收紅沒用！台股小跌343點 台積電收盤價曝光</a></div><div class="news-meta">Yahoo股市・12/09 14:13</div></div></li><li><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMikwFBVV95cUxOZXp4U3A5MDE4T1oxeTJmUDlNM0tjS1k4VER2UzlxeDRrcTRrdjV2bXd5X25oSTNXM0ZJVUJ3UTFRYVQ4Z1Fva3NUQ05lSGlTbnJnYmYtOVFEZ1BKbG5nb25iRjVMd3oxLUZ5S1dwak9TZTRMNlZRRFR3UkhjeUVNaGw2NEZlSThRME5Kb184QzJrRVE?oc=5" target="_blank" rel="noopener noreferrer">MoneyDJ新聞 2026-12-09 14:03:47 郭妍希 發佈</a></div><div class="news-meta">MoneyDJ・12/09 14:05</div></div></li><li><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiwwJBVV95cUxQbG9vLVI3TzdYWkluY1BwbmtpTjNvSDR0Y1I1blRscmEzRmMwMUp4ekRPTzRDVWtPYWMzbHBraUtoOTFlNmFYSzctSlNSM0tDcG8xUFViRndDWkdTZHFYYnBpeVF4ZThlSWFMWEFDMFJKcFNTU0VJV295MnZiV1g4bGFhc3pCaEpHVUFGeURCR2t4elJFMXpKV0RQbzBHeVdoQ3ZXdGx2cXlIamVteWJhcHpiaWdwc3RGcjVObUF0MGVWbGRaSU9sSVNySGFaY2Q3SUVRRURtdmp2cjc5bGt6WlA2N0R4THNMdDhBQk1UcWY4b2c5S2cwZEc0Xy1oSXA2YnBxcTQyaVNPb3RwWkhnTmVLeHJORkNYWUN2TmV6MDZyeWJIM3dCLWNmUXRGR1ZYejJDUWZaSGJ3SEFKLThPOGZDVQ?oc=5" target="_blank" rel="noopener noreferrer">聯準會利率決策在即 美股漲跌互見.台積電ADR跌0.93%</a></div><div class="news-meta">Yahoo新聞・12/09 07:49</div></div></li></ol>
     </section>
     
 
@@ -1763,7 +1799,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQR1Z4aFFPaTIxUVlkRHNQZUxJTVpJS1pFVEd0N2NEN3V5dEpZY3ZBaDdyS2hLTHBNY3FrMVExMkxYQS1lS0Zya3JpeTBsQ1FVNkZTaGhCWGY2T1dMaHY3Vmh0S2JOU1VKaTdZSXpXbHFSUDR6OXB3SUR2eEpHakk3b3hKZnA3US1vLVFmSE5JakE?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】台光電(2383)營收飆203%創高，攻上漲停後還能追？</a> <span class="news-meta">(CMoney投資網誌 · 12/04 10:52)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9WT1N5TzhfUXUyV0lvSWJYanlwNjVJNkwtNWxtbzZzdTVWaHpBTzVfX2FWTUNlWjBVbExPWGR3WldKRUxSQm42QlpIN1pMXzJHUTdCQ3Y3WTczcWlkaktuTjRkUXJqTHM?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】台光電(2383)營收飆203％創高，攻上漲停後還能追？</a> <span class="news-meta">(CMoney · 12/04 10:52)</span></li><li><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBObnZ2aWlLbUwtcjlIcktuM2hKUTVFcjltdXFfcWV4S0E4MlV6ZjA2ZWwxRU91MXFaUUdRWWJJRWNEZ2NBbjRPN2YwaVRrYV9oU2dEMXNYMVFvUdIBX0FVX3lxTFBIWWtKNlJLZHNhdHV4VFQ1RUdSSGlsalVsaFFjSlI1TkpGQUxVRnRTbjNLSExiNC1zN244RnRKcV9wVC10UlNhX240SUI0MnJoVUlRcTlzZ0FMeEVDUlhZ?oc=5" target="_blank" rel="noopener noreferrer">PCB 高階 CCL 升級推進 M9等級材料將成主流 台光電、台燿、聯茂沾光</a> <span class="news-meta">(經濟日報 · 12/07 16:00)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE5QRE5JUHpLV3N5THpXSUZDS2E4Q3FXLW1IMk9rZVdJNmpXZ1VDbFlFSzV4YXBXaEdSM1dNOWdvXzFFR3ZYdG1iMnJVSUI1cnJaSmkwLUszQjFGT3pkS0pmLWZCN0JWUFJ4ZUE?oc=5" target="_blank" rel="noopener noreferrer">小摩喊超車南電、台光電！南亞最新目標價曝光台塑3寶也藏「1利多」：跟0050、0056有關 - 上市櫃</a> <span class="news-meta">(旺得富理財網 · 12/09 10:16)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQR1Z4aFFPaTIxUVlkRHNQZUxJTVpJS1pFVEd0N2NEN3V5dEpZY3ZBaDdyS2hLTHBNY3FrMVExMkxYQS1lS0Zya3JpeTBsQ1FVNkZTaGhCWGY2T1dMaHY3Vmh0S2JOU1VKaTdZSXpXbHFSUDR6OXB3SUR2eEpHakk3b3hKZnA3US1vLVFmSE5JakE?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】台光電(2383)營收飆203%創高，攻上漲停後還能追？</a> <span class="news-meta">(CMoney投資網誌 · 12/04 10:52)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9WT1N5TzhfUXUyV0lvSWJYanlwNjVJNkwtNWxtbzZzdTVWaHpBTzVfX2FWTUNlWjBVbExPWGR3WldKRUxSQm42QlpIN1pMXzJHUTdCQ3Y3WTczcWlkaktuTjRkUXJqTHM?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】台光電(2383)營收飆203％創高，攻上漲停後還能追？</a> <span class="news-meta">(CMoney · 12/04 10:52)</span></li></ul>
             </div>
             </div>
           </details>
