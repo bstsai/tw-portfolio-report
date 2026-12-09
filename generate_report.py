@@ -1190,13 +1190,22 @@ def _ohlc_is_sane(o: float, h: float, l: float, c: float) -> bool:
     return c > 0 and h > 0 and l > 0 and l <= h and l <= c <= h and (o <= 0 or l <= o <= h)
 
 
-def _fetch_official_json(url: str) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    finally:
-        time.sleep(OFFICIAL_API_DELAY_SEC)
+def _fetch_official_json(url: str, attempts: int = 3, timeout: int = 25) -> dict:
+    """官方 API 偶爾逾時（如 TPEx 三大法人），逾時／連線錯誤時重試，間隔遞增。"""
+    last_exc: Exception | None = None
+    for i in range(attempts):
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            last_exc = exc
+            if i < attempts - 1:
+                print(f"[WARN] 官方 API 第 {i + 1} 次失敗（{exc}），{3 * (i + 1)} 秒後重試")
+                time.sleep(3 * (i + 1))
+        finally:
+            time.sleep(OFFICIAL_API_DELAY_SEC)
+    raise last_exc  # type: ignore[misc]
 
 
 def _fetch_twse_tpex_recent_close(ticker: str, days: int = 8) -> pd.DataFrame:
