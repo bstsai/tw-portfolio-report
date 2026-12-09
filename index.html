@@ -869,7 +869,12 @@
   dd.rv .rv-sub { display: block; color: var(--muted); font-size: 0.74rem; margin-top: 2px; }
   dd.rv .rv-sub b { font-weight: 600; }
   dd.rv .rv-src { margin-left: 4px; }
-  dd.rv .rv-high { display: inline-block; }
+  dd.rv .rv-high { display: inline-block; margin: 2px 0 2px 12px; line-height: 1.5; vertical-align: baseline; }
+  dd.rv .rv-main { line-height: 1.9; }
+  dd.rv .rv-src { margin-left: 8px; white-space: nowrap; display: inline-block; max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+  dd.rv .rv-tail { display: inline-block; white-space: nowrap; }
+  dd.rv .rv-high + .rv-src { margin-left: 6px; }
+  @media (max-width: 600px) { dd.rv .rv-high { margin-left: 8px; } }
   .stock-card.has-high { background: linear-gradient(180deg, #fffdf5, #ffffff 40%); }
   .advice { margin: 0 0 8px; padding: 7px 10px; border-radius: 8px; font-size: 0.84rem; line-height: 1.55; background: #f8fafc; color: #334155; }
   .act-buy .advice { background: #eff6ff; color: #1e3a8a; }
@@ -1225,7 +1230,7 @@
     <div class="meta">
       <span class="meta-chip">行情 2026-12-09</span>
       <span class="meta-chip">法人 2026-12-09</span>
-      <span class="meta-chip">更新 12-09 20:58<span class="rel-time" data-ts="2026-12-09T20:58:15+08:00"></span></span>
+      <span class="meta-chip">更新 12-09 21:10<span class="rel-time" data-ts="2026-12-09T21:10:22+08:00"></span></span>
     </div>
     <button type="button" class="theme-toggle" id="themeToggle" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">
       <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
