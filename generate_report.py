@@ -1806,7 +1806,7 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
         if mom_txt and news_rv.get("mom_est"):
             mom_txt += '<span class="muted">（推算）</span>'
         parts.append(f'<span class="rv-main">{m}月{amt}{yoy_txt}{mom_txt}'
-                     f'{badge(m)} {_src_tag(news_rv)}</span>')
+                     f'<span class="rv-tail">{badge(m)} {_src_tag(news_rv)}</span></span>')
     if rv and (mode == "official" or not news_rv):
         m = _ym_month(rv.get("ym", ""))
         line = (f'{m or ""}月 <b>{fmt_revenue_amount(rv["rev"])}</b>'
@@ -2857,7 +2857,12 @@ def build_html(
   dd.rv .rv-sub {{ display: block; color: var(--muted); font-size: 0.74rem; margin-top: 2px; }}
   dd.rv .rv-sub b {{ font-weight: 600; }}
   dd.rv .rv-src {{ margin-left: 4px; }}
-  dd.rv .rv-high {{ display: inline-block; }}
+  dd.rv .rv-high {{ display: inline-block; margin: 2px 0 2px 12px; line-height: 1.5; vertical-align: baseline; }}
+  dd.rv .rv-main {{ line-height: 1.9; }}
+  dd.rv .rv-src {{ margin-left: 8px; white-space: nowrap; display: inline-block; max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }}
+  dd.rv .rv-tail {{ display: inline-block; white-space: nowrap; }}
+  dd.rv .rv-high + .rv-src {{ margin-left: 6px; }}
+  @media (max-width: 600px) {{ dd.rv .rv-high {{ margin-left: 8px; }} }}
   .stock-card.has-high {{ background: linear-gradient(180deg, #fffdf5, #ffffff 40%); }}
   .advice {{ margin: 0 0 8px; padding: 7px 10px; border-radius: 8px; font-size: 0.84rem; line-height: 1.55; background: #f8fafc; color: #334155; }}
   .act-buy .advice {{ background: #eff6ff; color: #1e3a8a; }}
