@@ -944,7 +944,7 @@ def build_revenue_html(r: dict, compact: bool = False) -> str:
 
     def high_badge(month: int | None) -> str:
         if high and (high_month is None or high_month == month):
-            return f'<span class="rv-high" title="營收{escape(high)}">★ 創新高</span>'
+            return f'<span class="rv-high" title="營收{escape(high)}">★ 新高</span>'
         return ""
 
     if news_rv:
@@ -1793,8 +1793,8 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
             link = hn.get("link", "")
             if link.startswith(("http://", "https://")):
                 return (f' <a class="rv-high" href="{escape(link)}" target="_blank" rel="noopener noreferrer" '
-                        f'title="{tip}">★ 創新高</a>')
-            return f' <span class="rv-high" title="{tip}">★ 創新高</span>'
+                        f'title="{tip}">★ 新高</a>')
+            return f' <span class="rv-high" title="{tip}">★ 新高</span>'
         return ""
 
     parts = []
