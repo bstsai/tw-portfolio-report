@@ -1748,8 +1748,17 @@ def build_ma_kv(r: dict) -> str:
     return r.get("ma_compact_html", "")
 
 
+def _plain(v: int) -> str:
+    return f"{v:+,}" if v else "0"
+
+
 def build_inst_kv(r: dict) -> str:
     if not r.get("has_inst"):
+        prev = r.get("inst_prev")
+        if prev:
+            d = prev["date"][5:].replace("-", "/")
+            return (f'<span class="inst-old">外資 {_plain(prev["foreign"])}・投信 {_plain(prev["trust"])}・合計 {_plain(prev["total"])} 張</span>'
+                    f' <span class="inst-date">（{d}，今日待更新）</span>')
         return '<span class="muted">盤後更新中</span>'
     return (f'外資 {_signed(r["inst_f"])}<span class="sep">・</span>'
             f'投信 {_signed(r["inst_t"])}<span class="sep">・</span>'
@@ -1971,7 +1980,7 @@ def build_html(
     if inst_date == "尚未更新":
         stale_msgs.append("三大法人資料尚未取得")
     elif inst_date < latest_market_date:
-        stale_msgs.append(f"三大法人資料為 {inst_date}，比行情日舊")
+        stale_msgs.append(f"收盤價已更新至 {latest_market_date}；三大法人資料目前為 {inst_date}，公布後會自動更新")
     stale_html = (
         '<div class="stale-banner">⚠️ ' + "；".join(stale_msgs) + "</div>" if stale_msgs else ""
     )
@@ -3150,6 +3159,9 @@ def build_html(
 
   .inst-date {{ font-size: 0.72rem; color: #b45309; white-space: nowrap; }}
   html[data-theme="dark"] .inst-date {{ color: #fbbf24; }}
+
+  .inst-old {{ color: #94a3b8; font-size: 0.8rem; }}
+  html[data-theme="dark"] .inst-old {{ color: #6b7c99; }}
 </style>
 </head>
 <body>
@@ -3356,13 +3368,16 @@ def main() -> None:
         flow = inst_flows.get(stock_code)
         # 單一個股出錯（下市、代號錯誤、資料源暫時失效）時略過該檔，不讓整份報告停擺
         try:
-            metrics = fetch_stock_metrics(item, inst_flow=flow, preloaded_df=preloaded_dfs.get(item["ticker"]))
+            # 法人資料比行情日舊時，不把前一天的籌碼拿來下今日的操作判斷，只在法人列以淡色顯示供參考
+            fresh_flow = flow if (flow and flow["date"] >= latest_market_date) else None
+            metrics = fetch_stock_metrics(item, inst_flow=fresh_flow, preloaded_df=preloaded_dfs.get(item["ticker"]))
+            metrics["inst_prev"] = flow if (flow and fresh_flow is None) else None
         except Exception as exc:
             print(f"[ERROR] {item['name']} ({item['ticker']}) 計算失敗，本次略過：{exc}")
             failed.append(f"{item['name']} ({item['ticker']})")
             continue
         metrics["inst_date"] = flow["date"] if flow else None
-        metrics["inst_stale"] = bool(flow) and flow["date"] < latest_market_date
+        metrics["inst_stale"] = False
         news_items = get_stock_news(item, cache=news_cache, now_str=generated_at)
         catalysts = extract_stock_catalysts(item, news_items)
         rev_info = revenue_map.get(stock_code)
