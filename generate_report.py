@@ -871,10 +871,12 @@ def detect_revenue_high_ex(news_items: list[dict], months) -> tuple[str, dict] |
         t = n.get("title", "")
         if months and not any(re.search(rf"(?<!\d){m}月", t) for m in months):
             continue
+        if "次高" in t:  # 「歷史次高」不是新高，且標題常同時提到多家公司，寧可略過
+            continue
         m = REVENUE_HIGH_PATTERN.search(t) or REVENUE_HIGH_PATTERN2.search(t)
         if m:
             if m.group(2):
-                label = "同期新高"
+                continue  # 「同期新高」只是與去年同月相比，不代表營收創高，不標示
             elif m.group(1) in ("歷史", "歷年", "史上"):
                 label = "歷史新高"
             else:
@@ -976,33 +978,42 @@ def build_revenue_html(r: dict, compact: bool = False) -> str:
     return f'<div class="rev-stack">{"".join(rows)}</div>' if rows else ""
 
 
-def get_upcoming_macro_events(today_tw: date, days_ahead: int = 14) -> list[dict]:
+def _macro_event_dt(ev: dict) -> datetime:
+    """事件的台灣時間（time_tw 開頭的 HH:MM；解析失敗當作當天 21:30）。"""
+    m = re.match(r"\s*(\d{1,2}):(\d{2})", ev.get("time_tw", ""))
+    hh, mm = (int(m.group(1)), int(m.group(2))) if m else (21, 30)
+    return datetime.combine(date.fromisoformat(ev["date"]), datetime.min.time(), tzinfo=TZ_TW).replace(hour=hh, minute=mm)
+
+
+def get_upcoming_macro_events(now_tw, days_ahead: int = 14) -> list[dict]:
+    """依「實際時間」標示：已公布的不再寫今晚／明天。now_tw 為台灣時間 datetime（也接受 date）。"""
+    if not isinstance(now_tw, datetime):
+        now_tw = datetime.combine(now_tw, datetime.min.time(), tzinfo=TZ_TW).replace(hour=0, minute=1)
+    today = now_tw.date()
     upcoming = []
     for ev in MACRO_EVENTS:
-        ev_date = date.fromisoformat(ev["date"])
-        diff_days = (ev_date - today_tw).days
-        if -1 <= diff_days <= days_ahead:
-            if diff_days < 0:
-                countdown = "昨日公布（留意盤後消化）"
-                urgency = "past"
-            elif diff_days == 0:
-                countdown = "🔥 今晚公布"
-                urgency = "today"
-            elif diff_days == 1:
-                countdown = "⚡ 明天公布"
-                urgency = "tomorrow"
+        ev_dt = _macro_event_dt(ev)
+        diff_days = (ev_dt.date() - today).days
+        if not (-1 <= diff_days <= days_ahead):
+            continue
+        if ev_dt <= now_tw:
+            urgency = "past"
+            if diff_days == 0:
+                countdown = f"已公布（{'今天凌晨' if ev_dt.hour < 6 else '今天'} {ev_dt:%H:%M}）"
             else:
-                countdown = f"{diff_days} 天後"
-                urgency = "normal"
-
-            upcoming.append({
-                **ev,
-                "diff_days": diff_days,
-                "countdown": countdown,
-                "urgency": urgency,
-            })
-
-    upcoming.sort(key=lambda x: x["diff_days"])
+                countdown = f"已公布（昨天 {ev_dt:%H:%M}）"
+        elif diff_days == 0:
+            urgency = "today"
+            countdown = "🔥 今晚公布" if ev_dt.hour >= 18 else f"🔥 今天 {ev_dt:%H:%M} 公布"
+        elif diff_days == 1:
+            urgency = "tomorrow"
+            countdown = "⚡ 明天公布"
+        else:
+            urgency = "normal"
+            countdown = f"{diff_days} 天後"
+        upcoming.append({**ev, "diff_days": diff_days, "countdown": countdown,
+                         "urgency": urgency, "_dt": ev_dt})
+    upcoming.sort(key=lambda x: x["_dt"])
     return upcoming
 
 
@@ -3469,6 +3480,12 @@ def main() -> None:
             if res:
                 rev_high, rev_high_news = res[0], res[1]
             rev_high_month = news_rev["month"] if (rev_high and news_rev) else None
+        # 月增為負代表低於上月，不可能是歷史／近 N 個月新高，視為誤判
+        if rev_high:
+            shown = news_rev if (news_rev and rev_high_month == news_rev.get("month")) else rev_info
+            mom_v = (shown or {}).get("mom")
+            if mom_v is not None and mom_v < 0:
+                rev_high, rev_high_month, rev_high_news = None, None, None
         results.append({
             **item, **metrics, **catalysts, "news": news_items,
             "revenue": rev_info, "revenue_news": news_rev,
@@ -3487,7 +3504,7 @@ def main() -> None:
     if revenue_map:
         save_revenue_history(revenue_history)
 
-    upcoming_events = get_upcoming_macro_events(now_tw.date(), days_ahead=14)
+    upcoming_events = get_upcoming_macro_events(now_tw, days_ahead=14)
     html = build_html(
         results,
         macro_events=upcoming_events,
