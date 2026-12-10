@@ -3161,26 +3161,11 @@ def build_html(
     margin-top: 0; padding: 8px 12px; font-size: 0.8rem; border-radius: 10px;
   }}
 
-  /* 卡片等高、細節收合列貼底，網格更整齊 */
-  .mobile-list {{ align-items: stretch; }}
-  /* 有任一張卡片展開時，各卡片維持自身高度，避免旁邊的卡片被拉長出現大片空白 */
-  .mobile-list:has(.more-details[open]) {{ align-items: start; }}
-  .mobile-list:has(.more-details[open]) .stock-card .more-details {{ margin-top: 8px; }}
-  /* 電腦版：展開的卡片獨佔一整列，詳細內容分三欄，避免單張卡片拉很高、鄰近卡片留白 */
-  @media (min-width: 1100px) {{
-    .mobile-list:has(.more-details[open]) {{ grid-auto-flow: row dense; }}
-    .stock-card:has(.more-details[open]) {{ grid-column: 1 / -1; }}
-    .stock-card:has(.more-details[open]) > .sc-header,
-    .stock-card:has(.more-details[open]) > .sig-row,
-    .stock-card:has(.more-details[open]) > .kv,
-    .stock-card:has(.more-details[open]) > .advice {{ max-width: 560px; }}
-    .stock-card .more-details[open] .more-body {{ column-count: 3; column-gap: 28px; column-rule: 1px solid #eef2f7; }}
-    .stock-card .more-details[open] .more-body > * {{ break-inside: avoid; }}
-    .stock-card .more-details[open] .more-body > .sub-label {{ break-after: avoid; }}
-    html[data-theme="dark"] .stock-card .more-details[open] .more-body {{ column-rule-color: #25324b; }}
-  }}
+  /* 電腦版：卡片依序分配到各欄（由左到右），展開的卡片只讓自己那一欄變長，其他欄不受影響 */
+  .mobile-list.is-masonry {{ display: flex; flex-direction: row; align-items: flex-start; gap: 14px; }}
+  .mobile-list .mcol {{ flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }}
   .stock-card {{ display: flex; flex-direction: column; }}
-  .stock-card .more-details {{ margin-top: auto; }}
+  .stock-card .more-details {{ margin-top: 8px; }}
   .stock-card .advice {{ margin-top: 2px; }}
 
   /* 色彩：降低邊框雜訊、強化層次 */
@@ -3326,7 +3311,39 @@ def build_html(
       else if (currentSector.startsWith('s:')) matchSector = el.getAttribute('data-sub') === currentSector.slice(2);
       el.style.display = (matchAction && matchSector) ? '' : 'none';
     }});
+    if (window.layoutCards) window.layoutCards(true);
   }}
+
+  // 瀑布流：電腦版把可見卡片依序分到 N 欄；欄數不足 2 時還原成單欄
+  (function () {{
+    const list = document.getElementById('mobileList');
+    if (!list) return;
+    const cards = Array.from(list.querySelectorAll(':scope > .stock-card'));
+    let lastN = 0;
+    window.layoutCards = function (force) {{
+      const n = Math.max(1, Math.floor((list.clientWidth + 14) / (380 + 14)));
+      if (n === lastN && !force) {{ if (n < 2) return; }}
+      lastN = n;
+      if (n < 2) {{
+        list.classList.remove('is-masonry');
+        cards.forEach(c => list.appendChild(c));
+        list.querySelectorAll(':scope > .mcol').forEach(c => c.remove());
+        return;
+      }}
+      list.classList.add('is-masonry');
+      const cols = Array.from({{ length: n }}, () => {{ const d = document.createElement('div'); d.className = 'mcol'; return d; }});
+      let i = 0;
+      cards.forEach(c => {{
+        if (c.style.display === 'none') cols[0].appendChild(c);
+        else cols[i++ % n].appendChild(c);
+      }});
+      list.querySelectorAll(':scope > .mcol').forEach(c => c.remove());
+      cols.forEach(c => list.appendChild(c));
+    }};
+    window.layoutCards(true);
+    let t = null;
+    window.addEventListener('resize', () => {{ clearTimeout(t); t = setTimeout(() => window.layoutCards(false), 120); }});
+  }})();
 
   function filterByAction(type, btn) {{
     currentAction = type;
