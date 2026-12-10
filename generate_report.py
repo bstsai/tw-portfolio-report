@@ -3161,14 +3161,10 @@ def build_html(
     margin-top: 0; padding: 8px 12px; font-size: 0.8rem; border-radius: 10px;
   }}
 
-  /* 電腦版：卡片依序分配到各欄（由左到右），展開的卡片只讓自己那一欄變長，其他欄不受影響 */
-  .mobile-list.is-masonry {{ display: flex; flex-direction: row; align-items: flex-start; gap: 14px; }}
-  .mobile-list .mcol {{ flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }}
+  /* 電腦版：網格列對齊；展開的卡片只向下延伸自己那一欄（其餘欄位列高、對齊不變，見 layoutCards） */
+  .mobile-list {{ align-items: stretch; }}
+  .stock-card .more-details {{ margin-top: auto; }}
   .stock-card {{ display: flex; flex-direction: column; }}
-  /* 沒有任何卡片展開時：網格列對齊（等高、細節列貼底）；有展開時改為瀑布流 */
-  .mobile-list:not(.is-masonry) {{ align-items: stretch; }}
-  .mobile-list:not(.is-masonry) .stock-card .more-details {{ margin-top: auto; }}
-  .mobile-list.is-masonry .stock-card .more-details {{ margin-top: 8px; }}
   .stock-card .advice {{ margin-top: 2px; }}
 
   /* 色彩：降低邊框雜訊、強化層次 */
@@ -3314,40 +3310,45 @@ def build_html(
       else if (currentSector.startsWith('s:')) matchSector = el.getAttribute('data-sub') === currentSector.slice(2);
       el.style.display = (matchAction && matchSector) ? '' : 'none';
     }});
-    if (window.layoutCards) window.layoutCards(true);
+    if (window.layoutCards) window.layoutCards();
   }}
 
-  // 瀑布流：電腦版把可見卡片依序分到 N 欄；欄數不足 2 時還原成單欄
+  // 展開卡片只延伸自己那一欄：展開的卡片以負 margin 不撐高所在列（其餘欄位列高與對齊不變），
+  // 同欄下方的卡片整體往下位移多出的高度。單欄（手機）時不處理。
   (function () {{
     const list = document.getElementById('mobileList');
     if (!list) return;
     const cards = Array.from(list.querySelectorAll(':scope > .stock-card'));
-    let lastN = 0, lastOpen = null;
-    window.layoutCards = function (force) {{
-      const n = Math.max(1, Math.floor((list.clientWidth + 14) / (380 + 14)));
-      const anyOpen = cards.some(c => c.querySelector('.more-details[open]'));
-      if (n === lastN && anyOpen === lastOpen && !force) return;
-      lastN = n; lastOpen = anyOpen;
-      if (n < 2 || !anyOpen) {{
-        list.classList.remove('is-masonry');
-        cards.forEach(c => list.appendChild(c));
-        list.querySelectorAll(':scope > .mcol').forEach(c => c.remove());
-        return;
-      }}
-      list.classList.add('is-masonry');
-      const cols = Array.from({{ length: n }}, () => {{ const d = document.createElement('div'); d.className = 'mcol'; return d; }});
-      let i = 0;
-      cards.forEach(c => {{
-        if (c.style.display === 'none') cols[0].appendChild(c);
-        else cols[i++ % n].appendChild(c);
-      }});
-      list.querySelectorAll(':scope > .mcol').forEach(c => c.remove());
-      cols.forEach(c => list.appendChild(c));
+    const isOpen = c => !!c.querySelector('.more-details[open]');
+    window.layoutCards = function () {{
+      cards.forEach(c => {{ c.style.marginBottom = ''; c.style.transform = ''; c.style.alignSelf = ''; }});
+      list.style.paddingBottom = '';
+      const nCols = getComputedStyle(list).gridTemplateColumns.split(' ').filter(Boolean).length;
+      if (nCols < 2) return;
+      const vis = cards.filter(c => c.style.display !== 'none');
+      const rows = [];
+      vis.forEach((c, i) => {{ (rows[Math.floor(i / nCols)] = rows[Math.floor(i / nCols)] || []).push(c); }});
+      rows.forEach(r => r.forEach(c => {{
+        if (isOpen(c) && r.some(o => !isOpen(o))) {{ c.style.alignSelf = 'start'; c.style.marginBottom = '-5000px'; }}
+      }}));
+      const rowH = rows.map(r => {{ const o = r.find(x => !isOpen(x)); return o ? o.offsetHeight : null; }});
+      const shift = new Array(nCols).fill(0);
+      rows.forEach((r, ri) => r.forEach((c, ci) => {{
+        if (shift[ci]) c.style.transform = 'translateY(' + shift[ci] + 'px)';
+        if (isOpen(c) && rowH[ri] != null) {{
+          const extra = Math.max(0, c.offsetHeight - rowH[ri]);
+          c.style.marginBottom = '-' + extra + 'px';
+          shift[ci] += extra;
+        }}
+      }}));
+      const pad = Math.max.apply(null, shift);
+      if (pad > 0) list.style.paddingBottom = pad + 'px';
     }};
-    window.layoutCards(true);
-    list.addEventListener('toggle', () => window.layoutCards(false), true);
+    window.layoutCards();
+    list.addEventListener('toggle', () => window.layoutCards(), true);
+    window.addEventListener('load', () => window.layoutCards());
     let t = null;
-    window.addEventListener('resize', () => {{ clearTimeout(t); t = setTimeout(() => window.layoutCards(false), 120); }});
+    window.addEventListener('resize', () => {{ clearTimeout(t); t = setTimeout(() => window.layoutCards(), 100); }});
   }})();
 
   function filterByAction(type, btn) {{
