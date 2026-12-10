@@ -3165,7 +3165,10 @@ def build_html(
   .mobile-list.is-masonry {{ display: flex; flex-direction: row; align-items: flex-start; gap: 14px; }}
   .mobile-list .mcol {{ flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }}
   .stock-card {{ display: flex; flex-direction: column; }}
-  .stock-card .more-details {{ margin-top: 8px; }}
+  /* 沒有任何卡片展開時：網格列對齊（等高、細節列貼底）；有展開時改為瀑布流 */
+  .mobile-list:not(.is-masonry) {{ align-items: stretch; }}
+  .mobile-list:not(.is-masonry) .stock-card .more-details {{ margin-top: auto; }}
+  .mobile-list.is-masonry .stock-card .more-details {{ margin-top: 8px; }}
   .stock-card .advice {{ margin-top: 2px; }}
 
   /* 色彩：降低邊框雜訊、強化層次 */
@@ -3319,12 +3322,13 @@ def build_html(
     const list = document.getElementById('mobileList');
     if (!list) return;
     const cards = Array.from(list.querySelectorAll(':scope > .stock-card'));
-    let lastN = 0;
+    let lastN = 0, lastOpen = null;
     window.layoutCards = function (force) {{
       const n = Math.max(1, Math.floor((list.clientWidth + 14) / (380 + 14)));
-      if (n === lastN && !force) {{ if (n < 2) return; }}
-      lastN = n;
-      if (n < 2) {{
+      const anyOpen = cards.some(c => c.querySelector('.more-details[open]'));
+      if (n === lastN && anyOpen === lastOpen && !force) return;
+      lastN = n; lastOpen = anyOpen;
+      if (n < 2 || !anyOpen) {{
         list.classList.remove('is-masonry');
         cards.forEach(c => list.appendChild(c));
         list.querySelectorAll(':scope > .mcol').forEach(c => c.remove());
@@ -3341,6 +3345,7 @@ def build_html(
       cols.forEach(c => list.appendChild(c));
     }};
     window.layoutCards(true);
+    list.addEventListener('toggle', () => window.layoutCards(false), true);
     let t = null;
     window.addEventListener('resize', () => {{ clearTimeout(t); t = setTimeout(() => window.layoutCards(false), 120); }});
   }})();
