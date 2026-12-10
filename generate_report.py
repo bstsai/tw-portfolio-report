@@ -3163,6 +3163,22 @@ def build_html(
 
   /* 卡片等高、細節收合列貼底，網格更整齊 */
   .mobile-list {{ align-items: stretch; }}
+  /* 有任一張卡片展開時，各卡片維持自身高度，避免旁邊的卡片被拉長出現大片空白 */
+  .mobile-list:has(.more-details[open]) {{ align-items: start; }}
+  .mobile-list:has(.more-details[open]) .stock-card .more-details {{ margin-top: 8px; }}
+  /* 電腦版：展開的卡片獨佔一整列，詳細內容分三欄，避免單張卡片拉很高、鄰近卡片留白 */
+  @media (min-width: 1100px) {{
+    .mobile-list:has(.more-details[open]) {{ grid-auto-flow: row dense; }}
+    .stock-card:has(.more-details[open]) {{ grid-column: 1 / -1; }}
+    .stock-card:has(.more-details[open]) > .sc-header,
+    .stock-card:has(.more-details[open]) > .sig-row,
+    .stock-card:has(.more-details[open]) > .kv,
+    .stock-card:has(.more-details[open]) > .advice {{ max-width: 560px; }}
+    .stock-card .more-details[open] .more-body {{ column-count: 3; column-gap: 28px; column-rule: 1px solid #eef2f7; }}
+    .stock-card .more-details[open] .more-body > * {{ break-inside: avoid; }}
+    .stock-card .more-details[open] .more-body > .sub-label {{ break-after: avoid; }}
+    html[data-theme="dark"] .stock-card .more-details[open] .more-body {{ column-rule-color: #25324b; }}
+  }}
   .stock-card {{ display: flex; flex-direction: column; }}
   .stock-card .more-details {{ margin-top: auto; }}
   .stock-card .advice {{ margin-top: 2px; }}
