@@ -2967,6 +2967,7 @@ def build_html(
   .news-list {{ list-style: none; margin: 0; padding: 0; }}
   .news-list li {{ display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid #f1f5f9; }}
   .news-list li:first-child {{ border-top: 0; }}
+  .news-block .news-list li {{ display: block; padding: 6px 0; line-height: 1.55; }}
   .news-tag {{ flex-shrink: 0; font-size: 0.68rem; font-weight: 800; padding: 1px 7px; border-radius: 5px; margin-top: 2px; min-width: 2.9em; text-align: center; }}
   .news-tag.tw {{ background: #dbeafe; color: #1d4ed8; }}
   .news-tag.us {{ background: #ede9fe; color: #6d28d9; }}
@@ -2976,8 +2977,8 @@ def build_html(
   .news-t a:hover {{ color: #1d4ed8; text-decoration: underline; }}
   .news-meta {{ font-size: 0.72rem; color: #94a3b8; margin-top: 1px; }}
   @media (min-width: 900px) {{
-    .news-list {{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }}
-    .news-list li:nth-child(2) {{ border-top: 0; }}
+    .news-panel .news-list {{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }}
+    .news-panel .news-list li:nth-child(2) {{ border-top: 0; }}
   }}
 
   /* ===== 切換鈕 ===== */
