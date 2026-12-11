@@ -3337,7 +3337,8 @@ def build_html(
     const isOpen = c => !!c.querySelector('.more-details[open]');
     window.layoutCards = function () {{
       list.classList.remove('measure-closed');
-      cards.forEach(c => {{ c.style.marginBottom = ''; c.style.transform = ''; c.style.alignSelf = ''; c.style.minHeight = ''; }});
+      cards.forEach(c => {{ c.style.marginBottom = ''; c.style.transform = ''; c.style.alignSelf = ''; c.style.minHeight = '';
+        const dd = c.querySelector('.more-details'); if (dd) dd.style.marginTop = ''; }});
       list.style.paddingBottom = '';
       const nCols = getComputedStyle(list).gridTemplateColumns.split(' ').filter(Boolean).length;
       if (nCols < 2) return;
@@ -3347,17 +3348,26 @@ def build_html(
       vis.forEach((c, i) => {{ (rows[Math.floor(i / nCols)] = rows[Math.floor(i / nCols)] || []).push(c); }});
       // 1) 以「全部收合」的狀態量測每列高度，展開後其他欄位維持這個高度、不跟著縮小
       list.classList.add('measure-closed');
-      const rowH = rows.map(r => Math.max.apply(null, r.map(c => c.offsetHeight)));
+      const rowH = rows.map(r => Math.max.apply(null, r.map(c => c.getBoundingClientRect().height)));
+      // 收合時「詳細分析」列在卡片中的位置（貼底）；展開後維持同一位置，只往下延伸
+      const sumTop = new Map();
+      vis.forEach(c => {{ if (isOpen(c)) sumTop.set(c, c.querySelector('.more-summary').getBoundingClientRect().top - c.getBoundingClientRect().top); }});
       list.classList.remove('measure-closed');
       rows.forEach((r, ri) => r.forEach(c => {{
-        if (isOpen(c)) c.style.alignSelf = 'start'; else c.style.minHeight = rowH[ri] + 'px';
+        if (isOpen(c)) {{
+          c.style.alignSelf = 'start';
+          const dd = c.querySelector('.more-details'), sm = c.querySelector('.more-summary');
+          dd.style.marginTop = '0px';
+          const top0 = sm.getBoundingClientRect().top - c.getBoundingClientRect().top;
+          dd.style.marginTop = Math.max(0, sumTop.get(c) - top0) + 'px';
+        }} else c.style.minHeight = rowH[ri] + 'px';
       }}));
       // 2) 展開卡片超出列高的部分以負 margin 吸收（不撐高所在列），同欄下方卡片整體下移
       const shift = new Array(nCols).fill(0);
       rows.forEach((r, ri) => r.forEach((c, ci) => {{
         if (shift[ci]) c.style.transform = 'translateY(' + shift[ci] + 'px)';
         if (isOpen(c)) {{
-          const extra = Math.max(0, c.offsetHeight - rowH[ri]);
+          const extra = Math.max(0, c.getBoundingClientRect().height - rowH[ri]);
           c.style.marginBottom = '-' + extra + 'px';
           shift[ci] += extra;
         }}
