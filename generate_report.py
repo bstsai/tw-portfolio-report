@@ -3366,6 +3366,15 @@ def build_html(
       if (pad > 0) list.style.paddingBottom = pad + 'px';
     }};
     window.layoutCards();
+    // 點擊時同步完成「切換展開＋重排」，避免瀏覽器先畫出一幀未重排的畫面（旁邊卡片閃動）
+    list.addEventListener('click', e => {{
+      const sum = e.target.closest && e.target.closest('summary.more-summary');
+      if (!sum || !list.contains(sum)) return;
+      e.preventDefault();
+      const det = sum.parentElement;
+      det.open = !det.open;
+      window.layoutCards();
+    }});
     list.addEventListener('toggle', () => window.layoutCards(), true);
     window.addEventListener('load', () => window.layoutCards());
     let t = null;
@@ -3391,6 +3400,7 @@ def build_html(
     target.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
     const more = target.querySelector('.more-details');
     if (more) more.open = true;
+    if (window.layoutCards) window.layoutCards();
     target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
   }}
 
