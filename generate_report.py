@@ -1071,9 +1071,11 @@ def extract_stock_catalysts(item: dict, news_items: list[dict]) -> dict:
 
     upcoming_events = []
     events_from_news = False
+    used_titles: set[str] = set()
     for kw, label in EVENT_KEYWORDS:
         for t in titles:
-            if kw in t:
+            if kw in t and t not in used_titles:
+                used_titles.add(t)
                 short_t = t if len(t) <= 34 else t[:32] + "…"
                 upcoming_events.append(f"{label}：{short_t}")
                 events_from_news = True
@@ -2777,6 +2779,18 @@ def build_html(
   }}
   .more-summary::-webkit-details-marker {{ display: none; }}
   details[open] > .more-summary .chevron-sm {{ transform: rotate(180deg); }}
+  /* 詳細分析：按鈕質感（hover／鍵盤焦點／按下時有回饋） */
+  .more-summary {{ border-radius: 8px; margin: 0 -6px; padding: 5px 6px; transition: background-color .15s, box-shadow .15s, color .15s; }}
+  @media (hover: hover) {{
+    .more-summary {{ cursor: pointer; }}
+    .more-summary:hover {{ background: #e8f0fe; box-shadow: inset 0 0 0 1px #bfd3fb; color: #1d4ed8; }}
+    .more-summary:hover .chevron-sm {{ transform: translateY(1px); }}
+    details[open] > .more-summary:hover .chevron-sm {{ transform: rotate(180deg) translateY(1px); }}
+  }}
+  .more-summary:active {{ background: #d6e4fd; }}
+  .more-summary:focus-visible {{ outline: 2px solid #3b82f6; outline-offset: 1px; }}
+  html[data-theme="dark"] .more-summary:hover {{ background: rgba(96,165,250,0.14); box-shadow: inset 0 0 0 1px rgba(96,165,250,0.4); color: #bfdbfe; }}
+  html[data-theme="dark"] .more-summary:active {{ background: rgba(96,165,250,0.24); }}
   .more-body {{ margin-top: 8px; }}
   .sub-label {{ font-size: 0.7rem; font-weight: 700; color: var(--muted); margin: 6px 0 4px; }}
   .news-block .news-list {{ margin-top: 2px; }}
@@ -3164,6 +3178,7 @@ def build_html(
   /* 電腦版：網格列對齊；展開的卡片只向下延伸自己那一欄（其餘欄位列高、對齊不變，見 layoutCards） */
   .mobile-list {{ align-items: stretch; }}
   .stock-card .more-details {{ margin-top: auto; }}
+  .mobile-list.measure-closed .more-details[open] .more-body {{ display: none; }}
   .stock-card {{ display: flex; flex-direction: column; }}
   .stock-card .advice {{ margin-top: 2px; }}
 
@@ -3321,21 +3336,27 @@ def build_html(
     const cards = Array.from(list.querySelectorAll(':scope > .stock-card'));
     const isOpen = c => !!c.querySelector('.more-details[open]');
     window.layoutCards = function () {{
-      cards.forEach(c => {{ c.style.marginBottom = ''; c.style.transform = ''; c.style.alignSelf = ''; }});
+      list.classList.remove('measure-closed');
+      cards.forEach(c => {{ c.style.marginBottom = ''; c.style.transform = ''; c.style.alignSelf = ''; c.style.minHeight = ''; }});
       list.style.paddingBottom = '';
       const nCols = getComputedStyle(list).gridTemplateColumns.split(' ').filter(Boolean).length;
       if (nCols < 2) return;
       const vis = cards.filter(c => c.style.display !== 'none');
+      if (!vis.some(isOpen)) return;
       const rows = [];
       vis.forEach((c, i) => {{ (rows[Math.floor(i / nCols)] = rows[Math.floor(i / nCols)] || []).push(c); }});
-      rows.forEach(r => r.forEach(c => {{
-        if (isOpen(c) && r.some(o => !isOpen(o))) {{ c.style.alignSelf = 'start'; c.style.marginBottom = '-5000px'; }}
+      // 1) 以「全部收合」的狀態量測每列高度，展開後其他欄位維持這個高度、不跟著縮小
+      list.classList.add('measure-closed');
+      const rowH = rows.map(r => Math.max.apply(null, r.map(c => c.offsetHeight)));
+      list.classList.remove('measure-closed');
+      rows.forEach((r, ri) => r.forEach(c => {{
+        if (isOpen(c)) c.style.alignSelf = 'start'; else c.style.minHeight = rowH[ri] + 'px';
       }}));
-      const rowH = rows.map(r => {{ const o = r.find(x => !isOpen(x)); return o ? o.offsetHeight : null; }});
+      // 2) 展開卡片超出列高的部分以負 margin 吸收（不撐高所在列），同欄下方卡片整體下移
       const shift = new Array(nCols).fill(0);
       rows.forEach((r, ri) => r.forEach((c, ci) => {{
         if (shift[ci]) c.style.transform = 'translateY(' + shift[ci] + 'px)';
-        if (isOpen(c) && rowH[ri] != null) {{
+        if (isOpen(c)) {{
           const extra = Math.max(0, c.offsetHeight - rowH[ri]);
           c.style.marginBottom = '-' + extra + 'px';
           shift[ci] += extra;
