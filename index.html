@@ -769,6 +769,18 @@
   }
   .more-summary::-webkit-details-marker { display: none; }
   details[open] > .more-summary .chevron-sm { transform: rotate(180deg); }
+  /* 詳細分析：按鈕質感（hover／鍵盤焦點／按下時有回饋） */
+  .more-summary { border-radius: 8px; margin: 0 -6px; padding: 5px 6px; transition: background-color .15s, box-shadow .15s, color .15s; }
+  @media (hover: hover) {
+    .more-summary { cursor: pointer; }
+    .more-summary:hover { background: #e8f0fe; box-shadow: inset 0 0 0 1px #bfd3fb; color: #1d4ed8; }
+    .more-summary:hover .chevron-sm { transform: translateY(1px); }
+    details[open] > .more-summary:hover .chevron-sm { transform: rotate(180deg) translateY(1px); }
+  }
+  .more-summary:active { background: #d6e4fd; }
+  .more-summary:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+  html[data-theme="dark"] .more-summary:hover { background: rgba(96,165,250,0.14); box-shadow: inset 0 0 0 1px rgba(96,165,250,0.4); color: #bfdbfe; }
+  html[data-theme="dark"] .more-summary:active { background: rgba(96,165,250,0.24); }
   .more-body { margin-top: 8px; }
   .sub-label { font-size: 0.7rem; font-weight: 700; color: var(--muted); margin: 6px 0 4px; }
   .news-block .news-list { margin-top: 2px; }
@@ -1156,6 +1168,7 @@
   /* 電腦版：網格列對齊；展開的卡片只向下延伸自己那一欄（其餘欄位列高、對齊不變，見 layoutCards） */
   .mobile-list { align-items: stretch; }
   .stock-card .more-details { margin-top: auto; }
+  .mobile-list.measure-closed .more-details[open] .more-body { display: none; }
   .stock-card { display: flex; flex-direction: column; }
   .stock-card .advice { margin-top: 2px; }
 
@@ -1231,7 +1244,7 @@
     <div class="meta">
       <span class="meta-chip">行情 2026-12-10</span>
       <span class="meta-chip">法人 2026-12-10</span>
-      <span class="meta-chip">更新 12-11 08:34<span class="rel-time" data-ts="2026-12-11T08:34:30+08:00"></span></span>
+      <span class="meta-chip">更新 12-11 08:47<span class="rel-time" data-ts="2026-12-11T08:47:26+08:00"></span></span>
     </div>
     <button type="button" class="theme-toggle" id="themeToggle" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">
       <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -1501,7 +1514,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE1aYkRjN1RvR3dfSmJqbFdtN2dEdGc4UmxnWDN3eHZRdWU1aDdsbHJkc0h6c2xUUUpkTkJxcHExcjJUVGw2TUtaYm1wUVp3Q2VZRWQ4?oc=5" target="_blank" rel="noopener noreferrer">雍智科技(6683) 個股概覽 | 個股 - 股市</a> <span class="news-meta">(CMoney · 12/11 03:07)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxPYjl6anlkSFNGNDdrTTJYeVlhT2x4Vnhnd3FIRmtBOGdyVTNzNmlnT3pVdjFjTGFzYUkwOThSaV9KbjVJSllJOC1rai1sUzM5QnBoRk1BVmJTbTJYUGNUaklxNmdDemF5Z2JUQzk3cTh5SUtTZ0x6UXVUSXBzMTZqcEMyRXA3bEJsa2R3RzVsMWdiZw?oc=5" target="_blank" rel="noopener noreferrer">雍智科技營收連四月創高/前11月年增31%；Q4拚續寫新猷 - 新聞</a> <span class="news-meta">(MoneyDJ · 12/07 09:17)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPMzFxZXl3Sl8xaUlVX3lmc3cxQmkyZ2dfWklvZVlGWWstMjBXS0lrTEIzMDdua1pSSFF2N2hlTlBNZE9leHFvWmhMUTI4akcyMmhkRnVmYWQyYnhDb3JvVGs0NWxucUxQSG1MRzFnTXd6a0xxTEUwN2VJMnJvWEtqdmVNVFlQV2paZmxUT3Nn?oc=5" target="_blank" rel="noopener noreferrer">【12:03 即時新聞】雍智科技(6683)亮燈漲停，AI測試載板題材續成盤中焦點</a> <span class="news-meta">(CMoney投資網誌 · 12/01 16:00)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE1aYkRjN1RvR3dfSmJqbFdtN2dEdGc4UmxnWDN3eHZRdWU1aDdsbHJkc0h6c2xUUUpkTkJxcHExcjJUVGw2TUtaYm1wUVp3Q2VZRWQ4?oc=5" target="_blank" rel="noopener noreferrer">雍智科技(6683) 個股概覽 | 個股 - 股市</a> <span class="news-meta">(CMoney · 12/11 03:36)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxPYjl6anlkSFNGNDdrTTJYeVlhT2x4Vnhnd3FIRmtBOGdyVTNzNmlnT3pVdjFjTGFzYUkwOThSaV9KbjVJSllJOC1rai1sUzM5QnBoRk1BVmJTbTJYUGNUaklxNmdDemF5Z2JUQzk3cTh5SUtTZ0x6UXVUSXBzMTZqcEMyRXA3bEJsa2R3RzVsMWdiZw?oc=5" target="_blank" rel="noopener noreferrer">雍智科技營收連四月創高/前11月年增31%；Q4拚續寫新猷 - 新聞</a> <span class="news-meta">(MoneyDJ · 12/07 09:17)</span></li><li><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPMzFxZXl3Sl8xaUlVX3lmc3cxQmkyZ2dfWklvZVlGWWstMjBXS0lrTEIzMDdua1pSSFF2N2hlTlBNZE9leHFvWmhMUTI4akcyMmhkRnVmYWQyYnhDb3JvVGs0NWxucUxQSG1MRzFnTXd6a0xxTEUwN2VJMnJvWEtqdmVNVFlQV2paZmxUT3Nn?oc=5" target="_blank" rel="noopener noreferrer">【12:03 即時新聞】雍智科技(6683)亮燈漲停，AI測試載板題材續成盤中焦點</a> <span class="news-meta">(CMoney投資網誌 · 12/01 16:00)</span></li></ul>
             </div>
             </div>
           </details>
@@ -1539,11 +1552,7 @@
               <span class="chevron-sm">▾</span>
             </summary>
             <div class="more-body">
-              <div class="catalyst-strip cols-1">
-      <div class="cat-box cat-event">
-        <span class="cat-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 即將事件／焦點</span>
-        <div class="cat-body"><span class="ev-chip">除息時程：【即時新聞】台積電11月營收年增63.5%創同期新高，除息7元開…</span></div>
-      </div></div>
+              
               
     <div class="dim-grid">
       <div class="dim-item dim-tech">
@@ -1565,7 +1574,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTE9WWW9PT2QyYkxNejdCZEl4Qk1YREY1bDlMUDBKb1o4Ri1MRnI5b25fMVZMV3lmVDBoQXJZUW9DRm52SkUzdGwxWnUtNmo3OC1YLUp5QVl4SElMNjRnQzE5SVEzQy1NQQ?oc=5" target="_blank" rel="noopener noreferrer">台積電（2330）11 月營收 5,619 億元，前 11 月突破 5 兆元</a> <span class="news-meta">(口袋證券 · 12/10 16:14)</span></li><li><a href="https://news.google.com/rss/articles/CBMihgNBVV95cUxPR0JGSllqZ3FSb2JSVEpmTlRxRlRiRS1UbFhFbGZnRk9KZmJUc3lsdzRnUDlhVUFZMEp5NFd1R05jREpJS3RVaFBPZnJBZlBoVHM2T1owVG9DdTVpRDd2d2ZEVnNDRl9jVnpPX09QZl9tQng4ZXhHNFEwZ3Z3MUs3c3BxNHJHNk80THpwcWxYSFgzLXdDbnRRdWI2NVBWVnBVOXFVRXVQNTM2Wkk4blJjYTctXzZqeDYtbWVYS1JnSU0tbTF6V29JSENwTjZDNjZtSXIxazFoYlNEMVpFZkJBa281Smp1VW0zMGtTV0EwLVg4Zi1BSHMzd0JCNGJjemg0MjBxMmpKSTNBVVFwRndFYmxqNFk3S09RMzl3RG5tYUxyZk52TndRMm0yN3hFRS1GMkgxRnVmb3hEanZ1MXNaYTJuUHFXQnRtWTJCWmZWTWJQSTA5Xy1wLVNMYnJTbUc1Y2E1ODJEZklHZEZ5NDdfcVl2VTdGT3lWM3dJakRkWFNoT2dRQUE?oc=5" target="_blank" rel="noopener noreferrer">台積電秒填息！改季配息第24次達陣 1815億元股利明年1月入帳</a> <span class="news-meta">(Yahoo股市 · 12/10 09:36)</span></li><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQRkJWZDZ4TVp2VU90YlYxUWR2QU1ydmlXMXdtQk9TRjhnMkx4LTBlM0dZRTN0SEVuNGxjZ1ItWW42Tno4SHR3MW1aYV9NX19WT3BSSlViTmJwRUZuY3kwMzRLTkN4THRCcU5KQmVrWVNfNVRqbGF5Sk16M0tvVWwweF9mdWRfUkp6OVBWaUQ1ZXo?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】台積電11月營收年增63.5%創同期新高，除息7元開盤即秒填息</a> <span class="news-meta">(CMoney投資網誌 · 12/10 16:54)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTE9WWW9PT2QyYkxNejdCZEl4Qk1YREY1bDlMUDBKb1o4Ri1MRnI5b25fMVZMV3lmVDBoQXJZUW9DRm52SkUzdGwxWnUtNmo3OC1YLUp5QVl4SElMNjRnQzE5SVEzQy1NQQ?oc=5" target="_blank" rel="noopener noreferrer">台積電（2330）11 月營收 5,619 億元，前 11 月突破 5 兆元</a> <span class="news-meta">(口袋證券 · 12/10 16:14)</span></li><li><a href="https://news.google.com/rss/articles/CBMihgNBVV95cUxPR0JGSllqZ3FSb2JSVEpmTlRxRlRiRS1UbFhFbGZnRk9KZmJUc3lsdzRnUDlhVUFZMEp5NFd1R05jREpJS3RVaFBPZnJBZlBoVHM2T1owVG9DdTVpRDd2d2ZEVnNDRl9jVnpPX09QZl9tQng4ZXhHNFEwZ3Z3MUs3c3BxNHJHNk80THpwcWxYSFgzLXdDbnRRdWI2NVBWVnBVOXFVRXVQNTM2Wkk4blJjYTctXzZqeDYtbWVYS1JnSU0tbTF6V29JSENwTjZDNjZtSXIxazFoYlNEMVpFZkJBa281Smp1VW0zMGtTV0EwLVg4Zi1BSHMzd0JCNGJjemg0MjBxMmpKSTNBVVFwRndFYmxqNFk3S09RMzl3RG5tYUxyZk52TndRMm0yN3hFRS1GMkgxRnVmb3hEanZ1MXNaYTJuUHFXQnRtWTJCWmZWTWJQSTA5Xy1wLVNMYnJTbUc1Y2E1ODJEZklHZEZ5NDdfcVl2VTdGT3lWM3dJakRkWFNoT2dRQUE?oc=5" target="_blank" rel="noopener noreferrer">台積電秒填息！改季配息第24次達陣 1815億元股利明年1月入帳</a> <span class="news-meta">(Yahoo股市 · 12/10 09:36)</span></li><li><a href="https://news.google.com/rss/articles/CBMivgRBVV95cUxONzdEMVRwWEdidXVpc1Yzd1R5bTV6OUx4bkxNemlzLWhiZ3Y4NkVGUGF5X09RRW1NM0pIeE1ueHg0U2V2eGYwSXBja3lLVXZieXZrTVBzYTdMSXIzRGgtNDdXb2hjeFZSdGtTb2NmZ01jczctU1VnX054NkdSTTdGd1UtQzJUU1ZkRDczaDdlMXRCaUdvYk5ZN005UkdXYXQwX1RZUWNSbkFxV3Q2VGptU3FGMS1ONERjZVA5cThya3pheUJoOXVsRHFrQW9IUVdOcE1zSGRFS1BBRDdSRUFWMFJUTU9lSUYta18yZzV4eTgyYWk4TnEyaU1fbEJoZzRlemtIN1ZtaGdEaUJxNzlzd1hjaGc4aUF5ZzViMkxkS2hFb1dEY21INGZKRExJdFQyWU51cTF0aXNkTjRiMmFSTzl3N0hOUjllSUlZdmwwbENkRHNadHRMOXJTLWxFckx4OE1DLTNkMWFISV9sVUNNYWZpTWxLcWJaU0JBMjIyNmttOFBoUWozSWVNN29XRkNQRkdFc0xoZ01EYjYwd0hWU2ZERlh1N2c1d09GbGIxd3NhcTlfU1VGVFltenYtWU9SeDd5eXYycThxaC1hQUM2SGxNZkVTc18zQnlVMGZsYlFCenNVekt2LXk0bjM4dkNjQmVCQXNQQmdEZVFLeXZnU1FJNjJEb0lCekl3YXRGcTRGdWRFYTdoN0liSEFTakdpZ1NsaXdlem1yOGJ1X1dqeTRZMXFqVVRQMzFUemVB?oc=5" target="_blank" rel="noopener noreferrer">台積電營收／11月營收5,619億元、年增63.5%創同期新高，前11月衝破5兆大關、Q4財測達標近七成｜股市話題</a> <span class="news-meta">(永豐金證券 · 12/10 15:48)</span></li></ul>
             </div>
             </div>
           </details>
@@ -1906,7 +1915,7 @@
               <div class="catalyst-strip cols-1">
       <div class="cat-box cat-event">
         <span class="cat-title"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> 即將事件／焦點</span>
-        <div class="cat-body"><span class="ev-chip">法說會：久元(6261)法說拋擴產訊號！今明年每年資本支出逾10億元，C…</span><span class="ev-chip">擴產動態：久元(6261)法說拋擴產訊號！今明年每年資本支出逾10億元，C…</span></div>
+        <div class="cat-body"><span class="ev-chip">法說會：久元(6261)法說拋擴產訊號！今明年每年資本支出逾10億元，C…</span></div>
       </div></div>
               
     <div class="dim-grid">
@@ -2229,7 +2238,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQNUVVNHo5ZXBIc0RZNDB0TlJta205c2ItRy13M2xEVnR6d2pUNF9LY1c2YkNkcXVnRmtaMm1CZ3dSbFY0cVJzZVEzclFOQ1BHSjB5NjR6Nmc3Tm5wRE1MNlBjdm1aOTBlRnBLczZZOGMwOEtHT1NLSFRZZHp0RkJ6ekZNS1RuRkpPcTY4enRHWEI?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】穎崴(6515)最新營收飆87%，跌停後投信逆勢卡位！</a> <span class="news-meta">(CMoney投資網誌 · 12/08 11:03)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNMVVFbkdkanZqTm14Vm9ubDhWdW5FV0phM21uR2FUSi1GNjgyelZONi03NWxQQkFVNlp5bUNVQnQyUDFubDlPMHNEa0RxLS1fSU94dTRmZjFnMXBmQVJvVmNxWl9mWUVCWF9FMWozbFk0clZTdWluLXJlR21MenlSbkhtVC1xZU1JWmFKT1poUUJKdw?oc=5" target="_blank" rel="noopener noreferrer">穎崴Q4營運估居高；明年Q1有望淡季不淡- 新聞</a> <span class="news-meta">(MoneyDJ · 12/08 09:28)</span></li><li><a href="https://news.google.com/rss/articles/CBMiTkFVX3lxTE5iclFKZjJIT1drTXI1VWlETUdoMGdmQ0lhSERCQ2VkWVRWU3pRcExENmlHbnlScm1NMGhaOEVXYV9SRWNXVGlLT3BLaEJ3dw?oc=5" target="_blank" rel="noopener noreferrer">終結連兩月下滑，穎崴11月營收11.75億元、年增87.89%！AI、HPC推升高階測試座與MEMS探針卡拉貨| 魏鑫陽 | 財經</a> <span class="news-meta">(風傳媒 · 12/08 00:02)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxQNUVVNHo5ZXBIc0RZNDB0TlJta205c2ItRy13M2xEVnR6d2pUNF9LY1c2YkNkcXVnRmtaMm1CZ3dSbFY0cVJzZVEzclFOQ1BHSjB5NjR6Nmc3Tm5wRE1MNlBjdm1aOTBlRnBLczZZOGMwOEtHT1NLSFRZZHp0RkJ6ekZNS1RuRkpPcTY4enRHWEI?oc=5" target="_blank" rel="noopener noreferrer">【即時新聞】穎崴(6515)最新營收飆87%，跌停後投信逆勢卡位！</a> <span class="news-meta">(CMoney投資網誌 · 12/08 11:03)</span></li><li><a href="https://news.google.com/rss/articles/CBMiTkFVX3lxTE5iclFKZjJIT1drTXI1VWlETUdoMGdmQ0lhSERCQ2VkWVRWU3pRcExENmlHbnlScm1NMGhaOEVXYV9SRWNXVGlLT3BLaEJ3dw?oc=5" target="_blank" rel="noopener noreferrer">終結連兩月下滑，穎崴11月營收11.75億元、年增87.89%！AI、HPC推升高階測試座與MEMS探針卡拉貨| 魏鑫陽 | 財經</a> <span class="news-meta">(風傳媒 · 12/08 00:02)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNMVVFbkdkanZqTm14Vm9ubDhWdW5FV0phM21uR2FUSi1GNjgyelZONi03NWxQQkFVNlp5bUNVQnQyUDFubDlPMHNEa0RxLS1fSU94dTRmZjFnMXBmQVJvVmNxWl9mWUVCWF9FMWozbFk0clZTdWluLXJlR21MenlSbkhtVC1xZU1JWmFKT1poUUJKdw?oc=5" target="_blank" rel="noopener noreferrer">穎崴Q4營運估居高；明年Q1有望淡季不淡- 新聞</a> <span class="news-meta">(MoneyDJ · 12/08 09:28)</span></li></ul>
             </div>
             </div>
           </details>
@@ -2270,21 +2279,27 @@
     const cards = Array.from(list.querySelectorAll(':scope > .stock-card'));
     const isOpen = c => !!c.querySelector('.more-details[open]');
     window.layoutCards = function () {
-      cards.forEach(c => { c.style.marginBottom = ''; c.style.transform = ''; c.style.alignSelf = ''; });
+      list.classList.remove('measure-closed');
+      cards.forEach(c => { c.style.marginBottom = ''; c.style.transform = ''; c.style.alignSelf = ''; c.style.minHeight = ''; });
       list.style.paddingBottom = '';
       const nCols = getComputedStyle(list).gridTemplateColumns.split(' ').filter(Boolean).length;
       if (nCols < 2) return;
       const vis = cards.filter(c => c.style.display !== 'none');
+      if (!vis.some(isOpen)) return;
       const rows = [];
       vis.forEach((c, i) => { (rows[Math.floor(i / nCols)] = rows[Math.floor(i / nCols)] || []).push(c); });
-      rows.forEach(r => r.forEach(c => {
-        if (isOpen(c) && r.some(o => !isOpen(o))) { c.style.alignSelf = 'start'; c.style.marginBottom = '-5000px'; }
+      // 1) 以「全部收合」的狀態量測每列高度，展開後其他欄位維持這個高度、不跟著縮小
+      list.classList.add('measure-closed');
+      const rowH = rows.map(r => Math.max.apply(null, r.map(c => c.offsetHeight)));
+      list.classList.remove('measure-closed');
+      rows.forEach((r, ri) => r.forEach(c => {
+        if (isOpen(c)) c.style.alignSelf = 'start'; else c.style.minHeight = rowH[ri] + 'px';
       }));
-      const rowH = rows.map(r => { const o = r.find(x => !isOpen(x)); return o ? o.offsetHeight : null; });
+      // 2) 展開卡片超出列高的部分以負 margin 吸收（不撐高所在列），同欄下方卡片整體下移
       const shift = new Array(nCols).fill(0);
       rows.forEach((r, ri) => r.forEach((c, ci) => {
         if (shift[ci]) c.style.transform = 'translateY(' + shift[ci] + 'px)';
-        if (isOpen(c) && rowH[ri] != null) {
+        if (isOpen(c)) {
           const extra = Math.max(0, c.offsetHeight - rowH[ri]);
           c.style.marginBottom = '-' + extra + 'px';
           shift[ci] += extra;
