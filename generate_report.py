@@ -2000,39 +2000,74 @@ def _alert_score(r: dict) -> int:
     return 0
 
 
+MA_ZH = {"5MA": "5 日線", "10MA": "10 日線", "20MA": "月線", "60MA": "季線", "240MA": "年線"}
+
+
+def _cross_zh(ev: str) -> str:
+    for k, v in MA_ZH.items():
+        ev = ev.replace(k, v)
+    return ev
+
+
 def build_alert_banner_html(rows: list[dict]) -> str:
-    """今日重點：只列最異常的前 5 檔（跌停、剛跌破月線、減碼、爆量…），其餘請用篩選。"""
-    defs = [
-        ("tag-trim", "⚠", "建議減碼", lambda r: r["action_type"] == "trim"),
-        ("tag-down", "▼", "跌停", lambda r: r.get("is_limit_down")),
-        ("tag-up", "▲", "漲停", lambda r: r["is_limit_up"]),
-        ("tag-high", "★", "營收新高", lambda r: r.get("revenue_high")),
-        ("tag-vol", "◆", "爆量", lambda r: r.get("vol_surge")),
-    ]
+    """今日重點：全寬、依跌幅排序、只列最異常 5 檔；以共同訊號分組，每檔直接寫出漲跌幅與文字原因。"""
     scored = [r for r in rows if _alert_score(r) > 0]
-    scored.sort(key=lambda r: (-_alert_score(r), -abs(r["change_pct"])))
+    scored.sort(key=lambda r: (-_alert_score(r), abs(r["change_pct"]) * -1))
     top = scored[:5]
-    pills = []
-    used: set[str] = set()
-    for r in top:
-        hit = [(c, i, t) for c, i, t, f in defs if f(r)]
-        ev = [e for e in (r.get("cross_events") or []) if "跌破" in e][:1]
-        if not hit and not ev:
-            hit = [("tag-ok", "•", "均線訊號")]
-        used.update(t for _, _, t in hit)
-        icons = "".join(f'<span class="hl-ic" title="{t}">{i}</span>' for _, i, t in hit)
-        label = "、".join([t for _, _, t in hit] + ev)
-        vol = f" {r['vol_ratio']:.1f}x" if r.get("vol_surge") else ""
-        cls = hit[0][0] if hit else "tag-trim"
-        pills.append(
-            f'<button type="button" class="hl-name {cls}" onclick="jumpToStock(\'{r["ticker"]}\')" '
-            f'title="{r["name"]}：{label}" aria-label="{r["name"]}，{label}，跳到該檔">'
-            f'<span class="hl-ics">{icons}</span>{r["name"]}{vol}</button>')
-    if not pills:
-        return '<ul class="hl-list"><li><span class="hl-tag tag-ok">✓ 今日無特別異常</span></li></ul>'
-    legend = "".join(f'<span class="hl-lg"><b>{i}</b>{t}</span>' for _, i, t, _f in defs if t in used)
-    more = f'<span class="hl-lg">共 {len(scored)} 檔有訊號，僅列最異常 5 檔，其餘請用篩選</span>' if len(scored) > 5 else ""
-    return f'<div class="hl-pills">{"".join(pills)}</div><div class="hl-legend">{legend}{more}</div>'
+    if not top:
+        return '<p class="hl-none">✓ 今日無特別異常</p>'
+    top.sort(key=lambda r: r["change_pct"])
+
+    def why(r: dict) -> str:
+        bits = []
+        for e in (r.get("cross_events") or []):
+            if "跌破" in e:
+                bits.append(_cross_zh(e)); break
+        if not bits and r["is_limit_up"]:
+            bits.append("漲停")
+        if r.get("vol_surge"):
+            bits.append(f"爆量 {r['vol_ratio']:.1f}x")
+        if not bits:
+            for e in (r.get("cross_events") or []):
+                bits.append(_cross_zh(e)); break
+        if not bits and r.get("revenue_high"):
+            bits.append("營收新高")
+        return "、".join(bits)
+
+    def item(r: dict) -> str:
+        pc = r["change_pct"]
+        side = "up" if pc > 0 else ("down" if pc < 0 else "flat")
+        w = why(r)
+        return (f'<span class="hl-item"><button type="button" class="hl-name" onclick="jumpToStock(\'{r["ticker"]}\')" '
+                f'aria-label="{r["name"]}，跳到該檔">{r["name"]}</button>'
+                f'<span class="hl-pc {side}">{pc:+.2f}%</span>' + (f'<span class="hl-why">{w}</span>' if w else "") + '</span>')
+
+    groups: list[tuple[str, str, list[dict]]] = []
+    def add(key, title, rs):
+        if rs:
+            groups.append((key, title, rs))
+    add("trim", "建議減碼・跌停", [r for r in top if r["action_type"] == "trim" and r.get("is_limit_down")])
+    add("trim", "建議減碼・未跌停", [r for r in top if r["action_type"] == "trim" and not r.get("is_limit_down")])
+    rest = [r for r in top if r["action_type"] != "trim"]
+    add("down", "跌停", [r for r in rest if r.get("is_limit_down")])
+    add("up", "漲停", [r for r in rest if r["is_limit_up"]])
+    add("vol", "爆量", [r for r in rest if r.get("vol_surge") and not r.get("is_limit_down") and not r["is_limit_up"]])
+    shown = {r["ticker"] for _, _, rs in groups for r in rs}
+    add("info", "其他訊號", [r for r in top if r["ticker"] not in shown])
+    lines = "".join(
+        f'<div class="hl-row hl-g-{k}"><span class="hl-gt">{t} {len(rs)} 檔：</span>{"".join(item(r) for r in rs)}</div>'
+        for k, t, rs in groups)
+    trim_rows = [r for r in top if r["action_type"] == "trim" and r.get("revenue_high")]
+    note = (f'<p class="hl-note">其中 {"、".join(r["name"] for r in trim_rows)} 營收創新高，股價與營收背離。</p>'
+            if trim_rows else "")
+    left = len(scored) - len(top)
+    trim_all = sum(1 for r in rows if r["action_type"] == "trim")
+    more = ""
+    if left > 0:
+        btn = (f'，<button type="button" class="hl-link" onclick="filterByAction(\'trim\', document.querySelector(\'.filter-btn[data-fkey=trim]\'))">'
+               f'點這裡查看減碼 {trim_all} 檔</button>') if trim_all > 0 else ""
+        more = f'<p class="hl-note">另有 {left} 檔有訊號未列{btn}。</p>'
+    return f'<div class="hl-rows">{lines}</div>{note}{more}'
 
 
 def _signed(val: int, unit: str = "") -> str:
@@ -2254,6 +2289,20 @@ def build_html(
     macro_html = build_macro_html(macro_events)
     news_panel_html = build_market_news_html(market_news or [])
     dist_panel_html = build_dist_panel(rows)
+
+    _srt = sorted(rows, key=lambda r: -r["change_pct"])
+    _parts = []
+    if _srt:
+        _t = _srt[0]
+        _lab = "最強" if _t["change_pct"] > 0 else "跌最少"
+        _parts.append(f'{_lab} {escape(_t["name"])} {_t["change_pct"]:+.2f}%')
+        _dn = sum(1 for r in rows if r["change_pct"] <= -9)
+        _upn = sum(1 for r in rows if r["change_pct"] >= 9)
+        if _dn:
+            _parts.append(f"跌幅 9% 以上共 {_dn} 檔")
+        if _upn:
+            _parts.append(f"漲幅 9% 以上共 {_upn} 檔")
+    extreme_line = "，".join(_parts)
 
     mobile_cards_html = []
 
@@ -3936,6 +3985,25 @@ def build_html(
   .mobile-list.compact .stock-card.c-open .kv.kv-more {{ display: grid !important; }}
   .mobile-list.compact .stock-card.c-open .sl-trig {{ white-space: normal; overflow: visible; }}
   .mobile-list.compact .vol-surge-badge, .mobile-list.compact .vol-up-badge {{ display: none; }}
+  /* ===== v22 ===== */
+  .top-grid {{ display: block; }}
+  .kpi-strip {{ display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 18px; }}
+  .kpi-ext {{ font-weight: 700; color: var(--text); }}
+  .hl-rows {{ display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }}
+  .hl-row {{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 0.86rem; }}
+  .hl-gt {{ font-weight: 800; }}
+  .hl-g-trim .hl-gt {{ color: #b45309; }} .hl-g-down .hl-gt {{ color: var(--down); }} .hl-g-up .hl-gt {{ color: var(--up); }} .hl-g-vol .hl-gt {{ color: #0e7490; }}
+  .hl-item {{ display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
+  .hl-item .hl-name {{ min-height: 30px; padding: 2px 11px; }}
+  .hl-pc {{ font-weight: 700; font-variant-numeric: tabular-nums; }}
+  .hl-pc.up {{ color: var(--up); }} .hl-pc.down {{ color: var(--down); }}
+  .hl-why {{ color: var(--muted); font-size: 0.8rem; }}
+  .hl-note {{ margin: 8px 0 0; font-size: 0.82rem; color: var(--muted); }}
+  .hl-link {{ border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: #1d4ed8; cursor: pointer; text-decoration: underline; min-height: 24px; }}
+  html[data-theme="dark"] .hl-link {{ color: #93c5fd; }}
+  html[data-theme="dark"] .hl-g-trim .hl-gt {{ color: #ecd08f; }} html[data-theme="dark"] .hl-g-vol .hl-gt {{ color: #a5f3fc; }}
+  .hl-none {{ margin: 4px 0 0; }}
+  @media (pointer: coarse), (max-width: 640px) {{ .hl-link {{ min-height: 44px; }} .hl-item .hl-name {{ min-height: 40px; }} }}
 </style>
 </head>
 <body>
@@ -3963,16 +4031,17 @@ def build_html(
   <!-- 先看持股結論（KPI、今日重點、漲跌分布），再看大盤要聞與總經，最後逐檔 -->
   <div class="top-grid">
     <div class="top-left">
-      <p class="kpi-strip" id="sumH">站上月線 <b>{above20_count}</b> / {len(rows)} 檔・站上季線 <b>{above60_count}</b> 檔・放量 {vol_count}・爆量 {surge_count} 檔<span class="kpi-def">（放量＝成交量≥1.5 倍 20 日均量，爆量≥2 倍）</span></p>
+      <p class="kpi-strip" id="sumH"><span>站上月線 <b>{above20_count}</b> / {len(rows)} 檔・站上季線 <b>{above60_count}</b> 檔・放量 {vol_count}・爆量 {surge_count} 檔<span class="kpi-def">（放量＝成交量≥1.5 倍 20 日均量，爆量≥2 倍）</span></span><span class="kpi-ext">{extreme_line}</span></p>
       <div class="stat-card hl-card">
-        <h2 class="k">今日重點<span class="k-hint">只列最異常 5 檔，點股名跳到該檔</span></h2>
+        <h2 class="k">今日重點<span class="k-hint">依跌幅排序，只列 5 檔，點股名跳到該檔</span></h2>
         {alert_banner_html}
       </div>
     </div>
-    {dist_panel_html}
   </div>
 
   {macro_html}
+
+  {news_panel_html}
 
   <section class="toolbar" aria-label="篩選、搜尋與排序">
     <div class="filter-bar" role="group" aria-label="依操作建議篩選">
@@ -4004,7 +4073,6 @@ def build_html(
     <h2 class="sr-only" id="listH">持股清單</h2>
     {"".join(mobile_cards_html)}
   </section>
-  {news_panel_html}
   <p class="empty-note" id="emptyNote" hidden>沒有符合目前篩選或搜尋條件的個股。<button type="button" class="reset-btn" id="resetAll">清除搜尋／重置篩選</button></p>
   <nav class="float-nav" id="floatNav" aria-label="快速導覽" hidden>
     <button type="button" id="backPos" class="fn-btn fn-back" hidden>↩ 回到原位置</button>
