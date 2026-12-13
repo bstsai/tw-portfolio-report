@@ -3239,6 +3239,14 @@ def build_html(
   html[data-theme="dark"] .more-details, html[data-theme="dark"] .news-list li, html[data-theme="dark"] .sc-header {{ border-color: var(--border); }}
   html[data-theme="dark"] .filter-btn {{ background: var(--card); border-color: var(--border); }}
   html[data-theme="dark"] .stale-banner {{ background: rgba(99,102,241,0.10); }}
+  /* 篩選列：一排平均分配，不需左右捲動；極窄螢幕才換行 */
+  .filter-bar {{ overflow: visible; flex-wrap: wrap; gap: 6px; }}
+  .filter-btn {{ flex: 1 1 auto; min-width: 0; justify-content: center; text-align: center; }}
+  @media (max-width: 520px) {{
+    .filter-bar {{ flex-wrap: nowrap; gap: 5px; }}
+    .filter-btn {{ padding: 6px 4px; font-size: 0.78rem; gap: 4px; }}
+  }}
+  @media (max-width: 340px) {{ .filter-bar {{ flex-wrap: wrap; }} }}
 </style>
 </head>
 <body>
