@@ -946,7 +946,7 @@ def build_revenue_html(r: dict, compact: bool = False) -> str:
 
     def high_badge(month: int | None) -> str:
         if high and (high_month is None or high_month == month):
-            return f'<span class="rv-high" title="營收{escape(high)}">★ 新高</span>'
+            return f'<span class="rv-high" title="營收{escape(high)}">新高</span>'
         return ""
 
     if news_rv:
@@ -1815,8 +1815,8 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
             link = hn.get("link", "")
             if link.startswith(("http://", "https://")):
                 return (f' <a class="rv-high" href="{escape(link)}" target="_blank" rel="noopener noreferrer" '
-                        f'title="{tip}">★ 新高</a>')
-            return f' <span class="rv-high" title="{tip}">★ 新高</span>'
+                        f'title="{tip}">新高</a>')
+            return f' <span class="rv-high" title="{tip}">新高</span>'
         return ""
 
     parts = []
@@ -3274,10 +3274,17 @@ def build_html(
   dd.rv .rv-src {{ display: none; }}
   @media (max-width: 420px) {{
     dd.rv .est {{ display: none; }}
-    dd.rv .lb2 {{ display: none; }}
     dd.rv {{ font-size: clamp(0.64rem, 3.2vw, 0.84rem); }}
     dd.rv .rv-main {{ gap: 0 3px; }}
     dd.rv .rv-high {{ padding: 1px 4px; font-size: 0.86em; }}
+  }}
+  /* 篩選鈕：膠囊、靠左，不拉伸到最右邊（窄螢幕才平均分配） */
+  .filter-btn {{ flex: 0 0 auto; }}
+  @media (max-width: 520px) {{ .filter-btn {{ flex: 1 1 auto; }} }}
+  /* 手機卡片：標籤欄與內容更貼近 */
+  @media (max-width: 600px) {{
+    dl.kv {{ grid-template-columns: 1.75rem 1fr; gap: 5px 6px; }}
+    dd.rv .rv-high {{ padding: 1px 6px; font-size: 0.88em; }}
   }}
 </style>
 </head>
