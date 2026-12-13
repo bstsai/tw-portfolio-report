@@ -338,6 +338,16 @@ MARKET_NEWS_QUERIES = [
 TRUSTED_NEWS_SOURCES = ("經濟日報", "工商時報", "鉅亨", "Anue", "中央社", "聯合新聞網", "自由財經", "財訊", "科技新報",
                         "Yahoo", "MoneyDJ", "CMoney", "路透", "Reuters", "CNBC", "彭博", "Bloomberg", "華爾街日報", "天下", "商周")
 US_KEYWORDS = ("美股", "道瓊", "那斯達克", "標普", "費半", "費城半導體", "Fed", "聯準會", "華爾街", "輝達", "美債")
+FILLER_NEWS_WORDS = ("個股概覽", "股價走勢", "股價查詢", "即時行情", "歷史股價", "同學會", "爆料", "財報狗", "基本資料", "個股資料", "即時新聞】")
+CLICKBAIT_WORDS = ("必看", "竟然", "驚", "爆", "傳", "瘋", "秒懂", "一次看", "懶人", "名單", "不藏私")
+MARKET_MOVER_WORDS = ("收盤", "指數", "加權", "外資", "三大法人", "Fed", "聯準會", "降息", "升息", "利率", "通膨", "CPI", "非農",
+                      "財報", "輝達", "台積電", "費半", "道瓊", "那斯達克", "標普", "美債", "油價", "關稅", "匯率", "央行", "金管會")
+
+
+def fix_title(t: str) -> str:
+    return t.replace("國價油價", "國際油價")
+
+
 SKIP_NEWS_WORDS = ("開箱", "評測", "優惠", "抽獎", "徵才", "訃", "彩券", "星座", "解答", "懶人包", "疑問", "怎麼買", "開戶")
 
 
@@ -389,12 +399,12 @@ def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
     try:
         for market, q in MARKET_NEWS_QUERIES:
             for n in fetch_google_news_rss(q, max_items=12):
-                if any(w in n["title"] for w in SKIP_NEWS_WORDS):
+                if any(w in n["title"] for w in SKIP_NEWS_WORDS + FILLER_NEWS_WORDS):
                     continue
-                if n.get("ts") and now_ts - n["ts"] > 36 * 3600:
+                if n.get("ts") and now_ts - n["ts"] > 30 * 3600:
                     continue
                 n = dict(n)
-                n["title"] = _strip_source_suffix(n["title"], n.get("source", ""))
+                n["title"] = fix_title(_strip_source_suffix(n["title"], n.get("source", "")))
                 n["market"] = _classify_market(n["title"], market)
                 pool.append(n)
     except Exception as exc:
@@ -422,6 +432,13 @@ def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
         if n.get("ts"):
             hours = max(0.0, (now_ts - n["ts"]) / 3600)
             sc += 2.0 if hours < 6 else (1.0 if hours < 12 else 0.0)
+        t = n["title"]
+        sc += 0.8 * min(3, sum(1 for k in MARKET_MOVER_WORDS if k in t))   # 直接牽動大盤的主題加分
+        sc -= 1.2 * min(2, sum(1 for k in CLICKBAIT_WORDS if k in t))      # 標題黨、名單類扣分
+        if t.count("！") + t.count("!") >= 2:
+            sc -= 1.0
+        if len(t) < 10:
+            sc -= 1.5
         return sc
 
     ranked = []
@@ -443,17 +460,55 @@ def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
     take("tw", 2)   # 先保證台股、美股各至少兩則（若有）
     take("us", 2)
     take(None, limit - len(picked))
-    picked.sort(key=lambda n: (n["market"] != "tw", -(n.get("ts") or 0)))
+    picked.sort(key=lambda n: -(n.get("ts") or 0))   # 最新在前
     if picked:
         cache["_market_news"] = {"updated_at": now_str, "items": picked}
     return picked
 
 
+STOCK_NEWS_MAX_AGE_DAYS = 7
+
+
+def select_stock_news(items: list[dict], max_items: int = 3) -> list[dict]:
+    """個股新聞：只留 7 天內、最新在前；剔除填充頁與標題黨；同一事件（標題相似或同類事件 3 天內）只留一則，不湊滿。"""
+    now_ts = time.time()
+    cand = [n for n in items if not (n.get("ts") and now_ts - n["ts"] > STOCK_NEWS_MAX_AGE_DAYS * 86400)]
+    cand.sort(key=lambda n: -(n.get("ts") or 0))
+    keys = ("營收", "法說", "除息", "除權", "股利", "漲停", "跌停", "目標價", "財報", "獲利", "庫藏股", "外資", "投信", "擴產", "訂單")
+    out: list[dict] = []
+    seen: list[tuple] = []
+    for n in cand:
+        title = fix_title(_strip_source_suffix(n.get("title", ""), n.get("source", "")))
+        if any(w in title for w in FILLER_NEWS_WORDS + SKIP_NEWS_WORDS):
+            continue
+        g = _bigrams(title)
+        if not g:
+            continue
+        nums = _title_numbers(title)
+        key = next((k for k in keys if k in title), None)
+        ts = n.get("ts") or 0
+        dup = False
+        for og, on, ok, ots in seen:
+            jac = len(g & og) / len(g | og)
+            if jac >= 0.3 or (nums & on and jac >= 0.15) or (key and key == ok and abs(ts - ots) <= 3 * 86400):
+                dup = True
+                break
+        if dup:
+            continue
+        seen.append((g, nums, key, ts))
+        out.append({**n, "title": title})
+        if len(out) >= max_items:
+            break
+    return out
+
+
 def get_stock_news(item: dict, cache: dict, now_str: str) -> list[dict]:
     ticker = item["ticker"]
     query = item.get("query") or f"{item['name']} 法說 OR 營收"
+    if "when:" not in query:
+        query += f" when:{STOCK_NEWS_MAX_AGE_DAYS}d"
     try:
-        fresh = fetch_google_news_rss(query=query, max_items=3)
+        fresh = select_stock_news(fetch_google_news_rss(query=query, max_items=10))
         if fresh:
             cache[ticker] = {
                 "updated_at": now_str,
@@ -464,7 +519,7 @@ def get_stock_news(item: dict, cache: dict, now_str: str) -> list[dict]:
         print(f"[WARN] 抓取 {item['name']} ({ticker}) 新聞失敗：{exc}")
 
     cached_entry = cache.get(ticker, {})
-    return cached_entry.get("items", [])
+    return select_stock_news(cached_entry.get("items", []))
 
 
 def fetch_institutional_flows(trade_date_str: str) -> dict[str, dict]:
@@ -3286,6 +3341,23 @@ def build_html(
     dl.kv {{ grid-template-columns: 1.75rem 1fr; gap: 5px 6px; }}
     dd.rv .rv-high {{ padding: 1px 6px; font-size: 0.88em; }}
   }}
+  /* 色彩分工：減碼＝琥珀橘；營收新高＝紫（好消息）；爆量＝青；美股標籤＝天藍 */
+  .rv-high {{ background: linear-gradient(135deg, #7c3aed, #a21caf); box-shadow: 0 1px 3px rgba(124, 58, 237, 0.35); }}
+  .hl-tag-high {{ background: linear-gradient(135deg, #7c3aed, #a21caf); color: #ffffff; }}
+  .tag-high {{ background: #f5f3ff; color: #5b21b6; border: 1px solid #c4b5fd; }}
+  .rev-row.is-high {{ background: linear-gradient(90deg, #faf5ff, #f5f3ff); border-color: #c4b5fd; }}
+  .stock-card.has-high {{ background: linear-gradient(180deg, #fbf8ff, #ffffff 40%); }}
+  .tag-vol {{ background: #ecfeff; color: #0e7490; border: 1px solid #67e8f9; }}
+  .hl-tag-vol {{ background: #0891b2; color: #ffffff; }}
+  .news-tag.us {{ background: #e0f2fe; color: #0369a1; }}
+  .dim-fund {{ border-left-color: #64748b; }} .dim-fund .dim-label {{ background: #f1f5f9; color: #334155; }}
+  html[data-theme="dark"] .rv-high, html[data-theme="dark"] .hl-tag-high {{ background: linear-gradient(135deg, #8b5cf6, #c026d3); }}
+  html[data-theme="dark"] .tag-high {{ background: rgba(167,139,250,0.16); color: #ddd6fe; border-color: rgba(167,139,250,0.45); }}
+  html[data-theme="dark"] .rev-row.is-high {{ background: rgba(139,92,246,0.13); border-color: rgba(167,139,250,0.42); }}
+  html[data-theme="dark"] .stock-card.has-high {{ background: var(--card); }}
+  html[data-theme="dark"] .tag-vol {{ background: rgba(34,211,238,0.14); color: #a5f3fc; border-color: rgba(34,211,238,0.4); }}
+  html[data-theme="dark"] .news-tag.us {{ background: rgba(56,189,248,0.16); color: #7dd3fc; }}
+  html[data-theme="dark"] .dim-fund .dim-label {{ background: rgba(148,163,184,0.16); color: #cbd5e1; }}
 </style>
 </head>
 <body>
