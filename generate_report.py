@@ -11,6 +11,7 @@
 from datetime import datetime, date, timedelta
 from html import escape
 import json
+import math
 import os
 import re
 import sys
@@ -453,7 +454,7 @@ def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
     take("tw", 2)   # 先保證台股、美股各至少兩則（若有）
     take("us", 2)
     take(None, limit - len(picked))
-    picked.sort(key=lambda n: (n["market"] != "tw", -(n.get("ts") or 0)))
+    picked.sort(key=lambda n: -(n.get("ts") or 0))
     if picked:
         cache["_market_news"] = {"updated_at": now_str, "items": picked}
     return picked
@@ -462,15 +463,24 @@ def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
 NEWS_MAX_AGE_DAYS = 7
 
 
+EVENT_KEYS = ("營收", "法說", "除息", "除權", "股利", "漲停", "跌停", "目標價", "財報", "獲利", "庫藏股", "外資", "投信", "擴產", "訂單")
+
+
+def _event_key(title: str) -> str | None:
+    for k in EVENT_KEYS:
+        if k in title:
+            return k
+    return None
+
+
 def filter_fresh_unique_news(items: list[dict], max_items: int = 3, max_age_days: int = NEWS_MAX_AGE_DAYS) -> list[dict]:
-    """個股新聞：超過 max_age_days 天的舊文不收；標題高度相似（同一事件、不同媒體／轉載）只留第一則。"""
+    """個股新聞：7 天內、最新在前；同一事件只留一則（同事件類型且 3 天內，或標題相似），寧缺勿濫、不湊滿。"""
     now_ts = time.time()
+    cand = [n for n in items if not (n.get("ts") and now_ts - n["ts"] > max_age_days * 86400)]
+    cand.sort(key=lambda n: -(n.get("ts") or 0))
     out: list[dict] = []
-    seen: list[tuple[set[str], set[str]]] = []
-    for n in items:
-        ts = n.get("ts")
-        if ts and now_ts - ts > max_age_days * 86400:
-            continue
+    seen: list[tuple[set[str], set[str], str | None, float]] = []
+    for n in cand:
         title = fix_title(_strip_source_suffix(n.get("title", ""), n.get("source", "")))
         if any(w in title for w in FILLER_NEWS_WORDS + SKIP_NEWS_WORDS):
             continue
@@ -478,10 +488,20 @@ def filter_fresh_unique_news(items: list[dict], max_items: int = 3, max_age_days
         if not g:
             continue
         nums = _title_numbers(title)
-        if any(len(g & o) / len(g | o) >= 0.45 or (nums & on and len(g & o) / len(g | o) >= 0.2)
-               for o, on in seen):
+        key = _event_key(title)
+        ts = n.get("ts") or 0
+        dup = False
+        for og, on, ok, ots in seen:
+            jac = len(g & og) / len(g | og)
+            if jac >= 0.3 or (nums & on and jac >= 0.15):
+                dup = True
+            elif key and key == ok and abs(ts - ots) <= 3 * 86400:
+                dup = True
+            if dup:
+                break
+        if dup:
             continue
-        seen.append((g, nums))
+        seen.append((g, nums, key, ts))
         out.append({**n, "title": title})
         if len(out) >= max_items:
             break
@@ -958,11 +978,15 @@ def get_revenue_news(item: dict, months: set, cache: dict, now_str: str) -> list
 def fmt_revenue_amount(rev_thousand: float) -> str:
     """仟元 → 億／萬"""
     yi = rev_thousand / 100_000
-    if yi >= 100:
-        return f"{yi:,.0f} 億"
     if yi >= 1:
         return f"{yi:,.2f} 億"
     return f"{rev_thousand / 10:,.0f} 萬"
+
+
+def fmt_news_amount(amount: str | None) -> str:
+    """新聞標題抓到的營收金額，轉成與官方資料相同的格式（億、小數 2 位）。"""
+    v = news_amount_to_thousand(amount)
+    return fmt_revenue_amount(v) if v else (amount or "")
 
 
 def _rev_pill(label: str, val: float | None) -> str:
@@ -990,7 +1014,7 @@ def build_revenue_html(r: dict, compact: bool = False) -> str:
 
     if news_rv:
         m = news_rv["month"]
-        amt = f'<b class="rv-amt">{escape(news_rv["amount"])}</b>' if news_rv.get("amount") else ""
+        amt = f'<b class="rv-amt">{escape(fmt_news_amount(news_rv["amount"]))}</b>' if news_rv.get("amount") else ""
         badge = high_badge(m)
         rows.append(
             f'<div class="rev-row is-news{" is-high" if badge else ""}" title="{escape(news_rv.get("title", ""))}">'
@@ -1104,23 +1128,33 @@ REVENUE_PATTERNS = [
 ]
 
 
-def _title_event_past(t: str) -> bool:
-    """標題含已過去的明確日期，或「已除息／已舉行」等完成字樣，就不當成即將事件。"""
-    if re.search(r"已(?:除息|除權|舉行|召開|登場|落幕|完成)|昨(?:日|天)|前天", t):
-        return True
+POST_EVENT_RE = re.compile(r"法說(?:會)?(?:後|上|中|釋出|透露|指出|表示|說明|揭露)|說明會(?:後|上)|股東會(?:後|上)|已(?:除息|除權|舉行|召開|登場|落幕|完成)|昨(?:日|天)|前天")
+
+
+def _title_event_past(t: str, ts: float | None = None) -> bool:
+    """已過期的事件不列：標題含已過去的日期、事後用語（法說會後／法說會上…），
+    或消息發布超過 5 天且沒有未來日期。有明確未來日期則保留。"""
     today = datetime.now(TZ_TW).date()
+    dates = []
     for m_, d_ in re.findall(r"(\d{1,2})[/月](\d{1,2})", t):
         try:
-            dt = date(today.year, int(m_), int(d_))
+            dates.append(date(today.year, int(m_), int(d_)))
         except ValueError:
-            continue
-        if dt < today:
-            return True
+            pass
+    if any(d >= today for d in dates):
+        return False
+    if dates:
+        return True
+    if POST_EVENT_RE.search(t):
+        return True
+    if ts and time.time() - ts > 5 * 86400:
+        return True
     return False
 
 
 def extract_stock_catalysts(item: dict, news_items: list[dict]) -> dict:
     titles = [n.get("title", "") for n in news_items if n.get("title")]
+    ts_of = {n.get("title", ""): n.get("ts") for n in news_items}
     combined = " ｜ ".join(titles)
 
     upcoming_events = []
@@ -1128,7 +1162,7 @@ def extract_stock_catalysts(item: dict, news_items: list[dict]) -> dict:
     used_titles: set[str] = set()
     for kw, label in EVENT_KEYWORDS:
         for t in titles:
-            if kw in t and t not in used_titles and not _title_event_past(t):
+            if kw in t and t not in used_titles and not _title_event_past(t, ts_of.get(t)):
                 used_titles.add(t)
                 short_t = t if len(t) <= 34 else t[:32] + "…"
                 upcoming_events.append(f"{label}：{short_t}")
@@ -1425,56 +1459,77 @@ def download_latest_daily_df(ticker: str) -> pd.DataFrame:
     return df
 
 
+def inst_brief(flow: dict) -> str:
+    """與籌碼面敘事一致的短句：點名最大力道，且不漏自營。"""
+    f, t, d, tot = flow["foreign"], flow["trust"], flow.get("dealer", 0), flow["total"]
+    parts = [("外資", f), ("投信", t), ("自營", d)]
+    bn, bv = max(parts, key=lambda kv: abs(kv[1]))
+    detail = f"外資 {f:+,}、投信 {t:+,}、自營 {d:+,}"
+    pos = [k for k, v in parts if v > 0]
+    neg = [k for k, v in parts if v < 0]
+    if not pos and not neg:
+        return "三大法人持平"
+    if pos and neg:
+        return f"法人分歧（{detail}），合計 {tot:+,} 張，最大力道為{bn}"
+    side = "買超" if pos else "賣超"
+    who = pos or neg
+    lead = f"{who[0]}{side}" if len(who) == 1 else f"{'、'.join(who)}同步{side}"
+    return f"{lead}（{detail}），合計 {tot:+,} 張，最大力道為{bn}"
+
+
 def build_advice(action_type: str, price: float, prev_price: float, change_pct: float, ma: dict,
                  high20: float, low20: float, flow: dict | None, vol_ratio: float,
-                 limit_up: bool, limit_down: bool, cross_events: list[str]) -> tuple[str, str]:
+                 limit_up: bool, limit_down: bool, cross_events: list[str]) -> tuple[str, str, list]:
     """
-    每張卡只留「一句真正不同的理由」＋「觸發條件」：理由取當天最顯著的 1~2 個事實（含數字），
-    觸發條件給出具體價位（均線、近 20 日高低、前收），避免每張卡都是同一套模板話術。
+    每張卡只留「一句真正不同的理由」＋「觸發條件」。這裡產生候選事實 (類別, 文字)，
+    之後由 diversify_advice 依全部持股的使用次數挑選，避免整頁同一套話術。
     """
     ma5, ma20, ma60 = ma.get(5), ma.get(20), ma.get(60)
     n = fmt_ma_num
-    facts: list[str] = []
+    facts: list[tuple[str, str]] = []
     if limit_up:
-        facts.append(f"漲停 {price:,.2f}（{change_pct:+.1f}%）")
+        facts.append(("limit", f"漲停 {price:,.2f}（{change_pct:+.1f}%）"))
     elif limit_down:
-        facts.append(f"跌停 {price:,.2f}（{change_pct:+.1f}%）")
+        facts.append(("limit", f"跌停 {price:,.2f}（{change_pct:+.1f}%）"))
     for ev in cross_events[:1]:
-        facts.append(f"今日{ev}")
+        facts.append(("cross", f"今日{ev}"))
     if flow:
-        f, t, tot = flow["foreign"], flow["trust"], flow["total"]
-        if f > 0 and t > 0:
-            facts.append(f"外資 {f:+,}、投信 {t:+,} 張同步買超")
-        elif f < 0 and t < 0:
-            facts.append(f"外資 {f:+,}、投信 {t:+,} 張同步賣超")
-        elif f * t < 0:
-            facts.append(f"外資 {f:+,} 與投信 {t:+,} 張方向相反")
-        elif tot:
-            facts.append(f"三大法人合計 {tot:+,} 張")
+        facts.append(("inst", inst_brief(flow)))
     if ma20:
         d20 = (price / ma20 - 1) * 100
         if d20 >= 8:
-            facts.append(f"高於月線 {d20:.1f}%，短線乖離偏大")
+            facts.append(("d20", f"高於月線 {d20:.1f}%，短線乖離偏大"))
         elif d20 <= -8:
-            facts.append(f"低於月線 {abs(d20):.1f}%，超跌待止穩")
+            facts.append(("d20", f"低於月線 {abs(d20):.1f}%，超跌待止穩"))
         elif d20 >= 0:
-            facts.append(f"站在月線上方 {d20:.1f}%")
+            facts.append(("d20", f"站在月線上方 {d20:.1f}%"))
         else:
-            facts.append(f"月線下方 {abs(d20):.1f}%")
+            facts.append(("d20", f"月線下方 {abs(d20):.1f}%"))
     if ma60 and ma20 and price >= ma20 and price < ma60:
-        facts.append(f"仍在季線下 {abs(price / ma60 - 1) * 100:.1f}%")
+        facts.append(("ma60", f"仍在季線下 {abs(price / ma60 - 1) * 100:.1f}%"))
+    if ma5 and ma20 and ma60:
+        if ma5 > ma20 > ma60:
+            facts.append(("align", "5／20／60 日線多頭排列"))
+        elif ma5 < ma20 < ma60:
+            facts.append(("align", "5／20／60 日線空頭排列"))
+    if high20 and price:
+        gap_h = (price / high20 - 1) * 100
+        if gap_h >= -1:
+            facts.append(("hi20", "貼近 20 日高點"))
+        elif gap_h <= -10:
+            facts.append(("hi20", f"距 20 日高 {abs(gap_h):.1f}%"))
     if vol_ratio >= 1.5:
-        facts.append(f"量比 {vol_ratio:.1f}x 放量")
+        facts.append(("vol", f"量比 {vol_ratio:.1f}x（≥1.5x 為放量）"))
     elif 0 < vol_ratio <= 0.6:
-        facts.append(f"量縮至 {vol_ratio:.1f}x")
-    reason = "，".join(facts[:2]) + "。" if facts else "資料不足，暫無明確訊號。"
+        facts.append(("vol", f"量縮至 {vol_ratio:.1f}x"))
+    reason = "，".join(t for _, t in facts[:2]) + "。" if facts else "資料不足，暫無明確訊號。"
 
     if not ma20:
-        return reason, "均線資料不足，暫不設觸發價。"
+        return reason, "均線資料不足，暫不設觸發價。", facts
 
     def lv(label: str, val: float) -> str:
         d = (val / price - 1) * 100
-        far = "，距離遠屬長線條件" if abs(d) > 15 else ""
+        far = "，超過單日漲跌幅 10%，屬長線條件、非隔日觸發" if abs(d) > 10 else ""
         return f"{label} {n(val)}（{d:+.1f}%{far}）"
 
     tot = flow["total"] if flow else 0
@@ -1509,7 +1564,25 @@ def build_advice(action_type: str, price: float, prev_price: float, change_pct: 
             trig = f"{c}且守住 {lv('月線', ma20)} → 轉偏多；收盤跌破則減碼"
         else:
             trig = f"站回 {lv('月線', ma20)} → 轉偏多；跌破 {lv('20 日低', low20)} → 減碼"
-    return reason, trig
+    return reason, trig, facts
+
+
+def diversify_advice(rows: list[dict]) -> None:
+    """跨持股挑選理由：當日事件（漲跌停、均線穿越）一定保留，其餘優先選用整頁還沒用過的類別，讓每張卡有不同資訊。"""
+    used: dict[str, int] = {}
+    order = ["limit", "cross", "inst", "d20", "ma60", "align", "hi20", "vol"]
+    for r in rows:
+        facts = r.get("advice_facts") or []
+        if not facts:
+            continue
+        must = [f for f in facts if f[0] in ("limit", "cross")][:1]
+        rest = [f for f in facts if f not in must]
+        rest.sort(key=lambda f: (used.get(f[0], 0), order.index(f[0]) if f[0] in order else 99))
+        pick = (must + rest)[:2]
+        for c, _ in pick:
+            used[c] = used.get(c, 0) + 1
+        r["advice_reason"] = "，".join(t for _, t in pick) + "。"
+        r["strategy_text"] = r["advice_reason"]
 
 
 def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.DataFrame | None = None) -> dict:
@@ -1549,11 +1622,11 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
             avg_lots = int(round(avg_vol_20 / 1000.0))
             if vol_ratio >= 2.0:
                 vol_surge = True
-                vol_badge_html = f'<span class="vol-surge-badge">{ico("flame")} 量增暴衝 {vol_ratio:.1f}x</span>'
+                vol_badge_html = f'<span class="vol-surge-badge">{ico("flame")} 爆量 {vol_ratio:.1f}x</span>'
                 vol_note_txt = f"成交量暴增至 {latest_lots:,} 張（20日均量 {avg_lots:,} 張，{vol_ratio:.1f} 倍）"
             elif vol_ratio >= 1.5:
                 vol_elevated = True
-                vol_badge_html = f'<span class="vol-up-badge">{ico("volume")} 明顯放量 {vol_ratio:.1f}x</span>'
+                vol_badge_html = f'<span class="vol-up-badge">{ico("volume")} 放量 {vol_ratio:.1f}x</span>'
                 vol_note_txt = f"成交量放大至 {latest_lots:,} 張（20日均量 {avg_lots:,} 張，{vol_ratio:.1f} 倍）"
             else:
                 vol_note_txt = f"成交量 {latest_lots:,} 張（20日均量 {avg_lots:,} 張，{vol_ratio:.1f}x）"
@@ -1604,7 +1677,7 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
             hint = "今日剛站上" if crossed_up else ("今日剛跌破" if crossed_down else ("站上" if above_now else "低於"))
             ma_compact.append(
                 f'<span class="ma-chip {cls_c}{cross_cls}" title="{hint}{label} {ma_num_str}（股價距均線 {dist_pct:+.1f}%）">'
-                f'{bolt}{short}日{arrow_c}<span class="ma-d">{dist_pct:+.1f}%</span></span>')
+                f'{bolt}{short}日{arrow_c}<span class="ma-px">{ma_num_str}</span><span class="ma-d">{dist_pct:+.1f}%</span></span>')
             ma_pills.append(
                 f'<span class="{pill_cls}">'
                 f'<span class="ma-tag">{tag_txt}</span>'
@@ -1697,8 +1770,12 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
     high20 = float(close.iloc[-20:].max())
     low20 = float(close.iloc[-20:].min())
     spark_pct = (spark[-1] / spark[0] - 1) * 100 if len(spark) >= 2 and spark[0] else 0.0
+    try:
+        spark_d0, spark_d1 = close.index[-min(20, len(close))].strftime("%m/%d"), close.index[-1].strftime("%m/%d")
+    except Exception:
+        spark_d0 = spark_d1 = ""
 
-    advice_reason, advice_trigger = build_advice(
+    advice_reason, advice_trigger, advice_facts = build_advice(
         action_type=action_type, price=latest_price, prev_price=prev_price, change_pct=change_pct,
         ma=ma_vals, high20=high20, low20=low20, flow=inst_flow, vol_ratio=vol_ratio,
         limit_up=limit_up, limit_down=limit_down, cross_events=cross_events,
@@ -1706,8 +1783,9 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
     strategy_text = advice_reason
 
     return {
-        "spark": spark, "spark_ma": spark_ma, "spark_pct": spark_pct,
-        "advice_reason": advice_reason, "advice_trigger": advice_trigger,
+        "spark": spark, "spark_ma": spark_ma, "spark_pct": spark_pct, "spark_d0": spark_d0, "spark_d1": spark_d1,
+        "ma20_val": ma_vals.get(20),
+        "advice_reason": advice_reason, "advice_trigger": advice_trigger, "advice_facts": advice_facts,
         "trade_date": trade_date,
         "price": latest_price,
         "change": change,
@@ -2006,7 +2084,7 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
     parts = []
     if news_rv and mode == "main":
         m = news_rv["month"]
-        amt = f' <b>{escape(news_rv["amount"])}</b>' if news_rv.get("amount") else ""
+        amt = f' <b>{escape(fmt_news_amount(news_rv["amount"]))}</b>' if news_rv.get("amount") else ""
         yoy_txt = pct("年增", news_rv.get("yoy")) or '<span class="sep">・</span>年增 <span class="muted">待官方公布</span>'
         mom_txt = pct("月增", news_rv.get("mom"))
         if mom_txt and news_rv.get("mom_est"):
@@ -2110,29 +2188,33 @@ def build_spark_svg(r: dict) -> str:
 
 
 def build_dist_panel(rows: list[dict]) -> str:
-    """今日漲跌幅分布：15 檔由漲到跌的橫條圖（紅漲綠跌），點列可跳到該檔。"""
+    """今日漲跌幅分布：由漲到跌的橫條圖（紅漲綠跌）。兩欄各自附刻度（兩欄比例尺相同），點列可跳到該檔。"""
     if not rows:
         return ""
     srt = sorted(rows, key=lambda r: -r["change_pct"])
-    mx = max(3.0, max(abs(r["change_pct"]) for r in srt))
-    lis = []
-    for r in srt:
+    mx = float(max(3, math.ceil(max(abs(r["change_pct"]) for r in srt))))
+
+    def li(r: dict) -> str:
         pct = r["change_pct"]
         wpct = min(50.0, abs(pct) / mx * 50.0)
         side = "up" if pct > 0 else ("down" if pct < 0 else "flat")
         bar = (f'<span class="dist-bar {side}" style="width:{wpct:.1f}%"></span>' if pct else "")
-        lis.append(
-            f'<li><button type="button" class="dist-row" onclick="jumpToStock(\'{r["ticker"]}\')" '
-            f'aria-label="{escape(r["name"])} {pct:+.2f}%，跳到該檔">'
-            f'<span class="dist-name">{escape(r["name"])}</span>'
-            f'<span class="dist-track" aria-hidden="true">{bar}</span>'
-            f'<span class="dist-val {side}">{pct:+.2f}%</span></button></li>')
-    axis = (f'<div class="dist-axis" aria-hidden="true"><span></span><span class="dist-ticks"><i>-{mx:.0f}%</i><i>0</i><i>+{mx:.0f}%</i></span><span></span></div>')
+        return (f'<li><button type="button" class="dist-row" onclick="jumpToStock(\'{r["ticker"]}\')" '
+                f'aria-label="{escape(r["name"])} {pct:+.2f}%，跳到該檔">'
+                f'<span class="dist-name">{escape(r["name"])}</span>'
+                f'<span class="dist-track" aria-hidden="true">{bar}</span>'
+                f'<span class="dist-val {side}">{pct:+.2f}%</span></button></li>')
+
+    axis = (f'<div class="dist-axis" aria-hidden="true"><span></span><span class="dist-ticks">'
+            f'<i>-{mx:.0f}%</i><i>0</i><i>+{mx:.0f}%</i></span><span></span></div>')
+    half = (len(srt) + 1) // 2
+    cols = "".join(f'<div class="dist-col">{axis}<ul class="dist-list">{"".join(li(r) for r in part)}</ul></div>'
+                   for part in (srt[:half], srt[half:]) if part)
     top, bot = srt[0], srt[-1]
     preview = f'最強 {escape(top["name"])} {top["change_pct"]:+.2f}%・最弱 {escape(bot["name"])} {bot["change_pct"]:+.2f}%'
     return (f'<details class="dist-panel" open><summary class="dist-sum"><h2 class="dist-h">今日漲跌幅分布</h2>'
-            f'<span class="dist-hint"><span class="dh-open">紅漲綠跌・點列跳到該檔</span><span class="dh-prev">{preview}</span></span><span class="chevron-sm" aria-hidden="true">▾</span></summary>'
-            f'{axis}<ul class="dist-list">{"".join(lis)}</ul></details>')
+            f'<span class="dist-hint"><span class="dh-open">紅漲綠跌・兩欄刻度相同（±{mx:.0f}%）・點列跳到該檔</span><span class="dh-prev">{preview}</span></span>'
+            f'<span class="chevron-sm" aria-hidden="true">▾</span></summary><div class="dist-cols">{cols}</div></details>')
 
 
 def build_html(
@@ -2203,15 +2285,17 @@ def build_html(
         advice_html = (f'<p class="advice"><span class="adv-main">{escape(r["advice_reason"])}</span>'
                        f'<span class="adv-trig">{escape(r["advice_trigger"])}</span></p>')
         spark_svg = build_spark_svg(r)
-        spark_row = (f'<dt>走勢</dt><dd class="sp-row">{spark_svg}<span class="sp-pct {"up" if r["spark_pct"] > 0 else ("down" if r["spark_pct"] < 0 else "flat")}">'
-                     f'近20日 {r["spark_pct"]:+.1f}%</span></dd>') if spark_svg else ""
+        sp_dates = f'{r.get("spark_d0", "")}–{r.get("spark_d1", "")}' if r.get("spark_d0") else "近 20 日"
+        spark_row = (f'<dt>走勢</dt><dd class="sp-row">{spark_svg}<span class="sp-meta"><span class="sp-pct {"up" if r["spark_pct"] > 0 else ("down" if r["spark_pct"] < 0 else "flat")}">'
+                     f'{sp_dates} {r["spark_pct"]:+.1f}%</span>'
+                     f'<span class="sp-leg">實線＝收盤・虛線＝20 日均線・紅＝區間上漲、綠＝下跌</span></span></dd>') if spark_svg else ""
         line_inst = (f'法人 {_signed(r["inst_total"])}' if r.get("has_inst") else '法人 <span class="muted">待更新</span>')
-        line_d20 = (f'<span class="sl-i">距月線 <b class="{"up" if dist20 > 0 else ("down" if dist20 < 0 else "flat")}">{dist20:+.1f}%</b></span>'
+        line_d20 = (f'<span class="sl-i">距月線 <b class="{"up" if dist20 > 0 else ("down" if dist20 < 0 else "flat")}">{dist20:+.1f}%</b>{(" (" + fmt_ma_num(r["ma20_val"]) + ")") if r.get("ma20_val") else ""}</span>'
                     if dist20 is not None else "")
         line_yoy = (f'<span class="sl-i">營收年增 <b class="{"up" if rv_yoy > 0 else ("down" if rv_yoy < 0 else "flat")}">{rv_yoy:+.1f}%</b></span>'
                     if rv_yoy is not None else "")
         line_deal = (f'<span class="sl-i">自營 {_signed(r.get("inst_d", 0))}</span>' if r.get("has_inst") else "")
-        trig_short = escape(r["advice_trigger"].split("；")[0])
+        trig_short = escape(r["advice_trigger"])
         compact_line = (f'<div class="sc-line"><span class="sl-i">{line_inst}</span>{line_deal}{line_d20}{line_yoy}'
                         f'<span class="sl-trig">觸發｜{trig_short}</span>'
                         f'<button type="button" class="c-toggle" aria-expanded="false">看建議 ▾</button></div>')
@@ -2269,6 +2353,7 @@ def build_html(
     below20_count = sum(1 for r in rows if r.get("below_ma20"))
     above20_count = sum(1 for r in rows if r.get("above_ma20"))
     above60_count = sum(1 for r in rows if r.get("above_ma60"))
+    surge_count = sum(1 for r in rows if r.get("vol_surge"))
     vol_count = sum(1 for r in rows if r.get("vol_surge") or r.get("vol_elevated"))
 
     # 資料新鮮度：行情或法人資料落後應有的最近交易日時，頁首顯示提醒
@@ -2319,7 +2404,7 @@ def build_html(
         _fbtn("trim", "減碼", trim_count, "dot-trim", "今日無建議減碼個股"),
         _fbtn("buy", "偏多", buy_count, "dot-buy", "今日無偏多個股"),
         _fbtn("watch", "觀察", sum(1 for r in rows if r["action_type"] == "watch"), "dot-watch", "今日無觀察個股"),
-        _fbtn("vol_surge", "爆量", sum(1 for r in rows if r.get("vol_surge")), "dot-vol", "今日無爆量個股"),
+        _fbtn("vol_surge", "爆量", sum(1 for r in rows if r.get("vol_surge")), "dot-vol", "今日無爆量個股（成交量≥2倍20日均量）"),
     ])
 
     return f"""<!DOCTYPE html>
@@ -3745,6 +3830,41 @@ def build_html(
     .dist-row {{ min-height: 40px; }}
     .c-toggle {{ min-height: 40px; }}
   }}
+  /* ===== v20 ===== */
+  :root {{ --muted: #475569; }}
+  .dist-cols {{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 22px; }}
+  @media (min-width: 640px) {{ .dist-cols {{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }} }}
+  .dist-list {{ columns: auto !important; }}
+  .dist-col .dist-axis {{ margin-top: 6px; }}
+  .dist-axis {{ grid-template-columns: 4.6em minmax(0, 1fr) 3.5em; }}
+  .dist-row {{ grid-template-columns: 4.6em minmax(0, 1fr) 3.5em; }}
+  .rank-note {{ flex-basis: 100%; font-size: 0.76rem; color: var(--muted); }}
+  .rank-note[hidden] {{ display: none; }}
+  .ma-px {{ margin-left: 3px; font-weight: 700; font-variant-numeric: tabular-nums; }}
+  .sp-meta {{ display: flex; flex-direction: column; gap: 1px; min-width: 0; }}
+  .sp-leg {{ font-size: 0.7rem; color: var(--muted); line-height: 1.35; }}
+  .sl-trig {{ display: block; -webkit-line-clamp: unset; overflow: visible; font-size: 0.8rem; line-height: 1.5; }}
+  .rel-time.stale {{ color: #fcd34d; font-weight: 700; }}
+  .float-nav {{ transition: opacity .2s; right: 10px; bottom: 12px; }}
+  .float-nav.scrolling {{ opacity: 0; pointer-events: none; }}
+  .fn-btn {{ opacity: 0.94; }}
+  body {{ padding-bottom: 72px; }}
+  header .verdict {{ font-size: 0.94rem; }}
+  @media (max-width: 640px) {{
+    header .verdict {{ font-size: 0.9rem; padding-right: 0; }}
+    header .meta-chip {{ font-size: 0.68rem; padding: 2px 8px; }}
+    .sp-row {{ flex-wrap: wrap; }}
+  }}
+  .k-hint, .sc-sub, .sc-code, .inst-split, .news-meta, .hl-legend, .kpi-sub, .sp-leg {{ color: var(--muted); }}
+  .news-meta, .kpi-sub {{ font-size: 0.8rem; }}
+  html[data-theme="dark"] {{ --muted: #9aa8bf; }}
+  @media (pointer: coarse), (max-width: 640px) {{
+    .hl-name, .fn-btn, .c-toggle, .reset-btn, .news-toggle, .vt-btn, .filter-btn, .dist-row, .more-summary, .theme-toggle {{ min-height: 44px; }}
+    .dist-row {{ min-height: 44px; }}
+    .vt-btn {{ height: 44px; }}
+  }}
+  .mobile-list.measure-closed.compact .stock-card.c-open .kv, .mobile-list.measure-closed.compact .stock-card.c-open .advice {{ display: none !important; }}
+  .mobile-list.measure-closed.compact .stock-card.c-open .sl-trig {{ display: block !important; }}
 </style>
 </head>
 <body>
@@ -3792,7 +3912,7 @@ def build_html(
       <div class="stat-card">
         <div class="k">建議減碼</div>
         <div class="v"><span class="{'kpi-warn' if trim_count else 'price-flat'}">{trim_count}</span><small> 檔</small></div>
-        <div class="kpi-sub">明顯放量 {vol_count} 檔</div>
+        <div class="kpi-sub" title="放量＝成交量≥1.5倍20日均量；爆量＝≥2倍">放量 {vol_count}・爆量 {surge_count} 檔</div>
       </div>
       <div class="stat-card full-mobile">
         <h2 class="k">今日重點<span class="k-hint">點股名可跳到該檔</span></h2>
@@ -3827,6 +3947,7 @@ def build_html(
         <button type="button" class="vt-btn active" data-view="card" aria-pressed="true">卡片</button>
         <button type="button" class="vt-btn" data-view="compact" aria-pressed="false">精簡</button>
       </div>
+      <span class="rank-note" id="rankNote" hidden>卡片左側編號＝預設順位（原編號），排序後不重編</span>
       <span class="result-count" id="resultCount" role="status" aria-live="polite">顯示 {len(rows)} / {len(rows)} 檔</span>
     </div>
   </section>
@@ -3894,14 +4015,13 @@ def build_html(
     const list = document.getElementById('mobileList');
     if (!list) return;
     const getCards = () => Array.from(list.querySelectorAll(':scope > .stock-card'));
-    const isOpen = c => !!c.querySelector('.more-details[open]');
+    const isOpen = c => !!c.querySelector('.more-details[open]') || c.classList.contains('c-open');
     window.layoutCards = function () {{
       list.classList.remove('measure-closed');
       const cards = getCards();
       cards.forEach(c => {{ c.style.marginBottom = ''; c.style.transform = ''; c.style.alignSelf = ''; c.style.minHeight = '';
         const dd = c.querySelector('.more-details'); if (dd) dd.style.marginTop = ''; }});
       list.style.paddingBottom = '';
-      if (list.classList.contains('compact')) return;
       const nCols = getComputedStyle(list).gridTemplateColumns.split(' ').filter(Boolean).length;
       if (nCols < 2) return;
       const vis = cards.filter(c => c.style.display !== 'none');
@@ -3913,15 +4033,17 @@ def build_html(
       const rowH = rows.map(r => Math.max.apply(null, r.map(c => c.getBoundingClientRect().height)));
       // 收合時「詳細分析」列在卡片中的位置（貼底）；展開後維持同一位置，只往下延伸
       const sumTop = new Map();
-      vis.forEach(c => {{ if (isOpen(c)) sumTop.set(c, c.querySelector('.more-summary').getBoundingClientRect().top - c.getBoundingClientRect().top); }});
+      vis.forEach(c => {{ const m = c.querySelector('.more-summary'); if (isOpen(c) && m && m.offsetParent) sumTop.set(c, m.getBoundingClientRect().top - c.getBoundingClientRect().top); }});
       list.classList.remove('measure-closed');
       rows.forEach((r, ri) => r.forEach(c => {{
         if (isOpen(c)) {{
           c.style.alignSelf = 'start';
           const dd = c.querySelector('.more-details'), sm = c.querySelector('.more-summary');
-          dd.style.marginTop = '0px';
-          const top0 = sm.getBoundingClientRect().top - c.getBoundingClientRect().top;
-          dd.style.marginTop = Math.max(0, sumTop.get(c) - top0) + 'px';
+          if (dd && sm && sumTop.has(c)) {{
+            dd.style.marginTop = '0px';
+            const top0 = sm.getBoundingClientRect().top - c.getBoundingClientRect().top;
+            dd.style.marginTop = Math.max(0, sumTop.get(c) - top0) + 'px';
+          }}
         }} else c.style.minHeight = rowH[ri] + 'px';
       }}));
       // 2) 展開卡片超出列高的部分以負 margin 吸收（不撐高所在列），同欄下方卡片整體下移
@@ -3966,15 +4088,21 @@ def build_html(
     const si = document.getElementById('stockSearch'); if (si) si.value = '';
     setActiveFilter('all');
     document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
-    if (window.setView) window.setView('card');
     applyCombinedFilters();
     const target = Array.from(document.querySelectorAll('[data-ticker="' + ticker + '"]'))
       .find(el => el.offsetParent !== null);
     if (!target) return;
     window.__backY = window.__backY == null ? window.scrollY : window.__backY;
     const bb = document.getElementById('backPos'); if (bb) bb.hidden = false;
-    target.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+    const lst = document.getElementById('mobileList');
+    if (lst && lst.classList.contains('compact') && !target.classList.contains('c-open')) {{
+      const tg = target.querySelector('.c-toggle'); if (tg) tg.click();
+    }}
+    const tb = document.querySelector('.toolbar');
+    const sticky = tb && getComputedStyle(tb).position === 'sticky';
+    target.style.scrollMarginTop = (sticky ? tb.getBoundingClientRect().height + 8 : 12) + 'px';
     if (window.layoutCards) window.layoutCards();
+    target.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
     target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
   }}
 
@@ -3983,13 +4111,19 @@ def build_html(
     if (!el) return;
     const ts = Date.parse(el.dataset.ts);
     if (isNaN(ts)) return;
-    const mins = Math.round((Date.now() - ts) / 60000);
-    let txt;
-    if (mins < 1) txt = '剛剛';
-    else if (mins < 60) txt = mins + ' 分鐘前';
-    else if (mins < 60 * 48) txt = Math.round(mins / 60) + ' 小時前';
-    else txt = Math.round(mins / 1440) + ' 天前';
-    el.textContent = '・' + txt;
+    function upd() {{
+      const mins = Math.round((Date.now() - ts) / 60000);
+      let txt;
+      if (mins < 1) txt = '剛剛';
+      else if (mins < 60) txt = mins + ' 分鐘前';
+      else if (mins < 60 * 48) txt = Math.round(mins / 60) + ' 小時前';
+      else txt = Math.round(mins / 1440) + ' 天前';
+      el.textContent = '・' + txt;
+      el.classList.toggle('stale', mins > 60 * 20);
+    }}
+    upd();
+    setInterval(upd, 30000);
+    document.addEventListener('visibilitychange', () => {{ if (!document.hidden) upd(); }});
   }})();
 
   function filterBySector(sector, btn) {{
@@ -4028,6 +4162,7 @@ def build_html(
       cards.sort((a, b) => (f(a) - f(b)) || (+a.dataset.rank - +b.dataset.rank));
       cards.forEach(c => list.appendChild(c));
       list.dataset.sorted = sortSel.value === 'rank' ? '0' : '1';
+      const rn = document.getElementById('rankNote'); if (rn) rn.hidden = sortSel.value === 'rank';
       if (window.layoutCards) window.layoutCards();
     }});
     window.resetAll = function () {{
@@ -4046,12 +4181,18 @@ def build_html(
       const on = card.classList.toggle('c-open');
       t.setAttribute('aria-expanded', on ? 'true' : 'false');
       t.textContent = on ? '收合 ▴' : '看建議 ▾';
+      if (window.layoutCards) window.layoutCards();
     }});
     // 快速導覽
     const fn = document.getElementById('floatNav');
     const tool = document.querySelector('.toolbar');
     if (fn) {{
-      const upd = () => {{ fn.hidden = window.scrollY < 500; }};
+      let idle = null;
+      const upd = () => {{
+        fn.hidden = window.scrollY < 500;
+        fn.classList.add('scrolling');
+        clearTimeout(idle); idle = setTimeout(() => fn.classList.remove('scrolling'), 700);
+      }};
       window.addEventListener('scroll', upd, {{ passive: true }}); upd();
       document.getElementById('goTop').addEventListener('click', () => window.scrollTo({{ top: 0, behavior: 'smooth' }}));
       document.getElementById('goTool').addEventListener('click', () => {{ if (tool) tool.scrollIntoView({{ behavior: 'smooth', block: 'start' }}); }});
@@ -4221,6 +4362,7 @@ def main() -> None:
         })
         time.sleep(0.15)
 
+    diversify_advice(results)
     if not results:
         # 全部失敗時不要覆寫 index.html，並讓 GitHub Actions 顯示失敗、寄信通知
         print("[FATAL] 所有持股皆無法取得行情，保留舊版 index.html 不覆寫。")
