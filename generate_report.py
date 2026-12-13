@@ -3247,6 +3247,18 @@ def build_html(
     .filter-btn {{ padding: 6px 4px; font-size: 0.78rem; gap: 4px; }}
   }}
   @media (max-width: 340px) {{ .filter-bar {{ flex-wrap: wrap; }} }}
+  /* 營收列緊密排列：新高標籤與數字同一行 */
+  dd.rv .rv-main {{ line-height: 1.6; }}
+  dd.rv .rv-tail {{ white-space: nowrap; }}
+  dd.rv .rv-high {{ margin: 0 0 0 5px; padding: 1px 7px; font-size: 0.72rem; vertical-align: 1px; }}
+  dd.rv .rv-src {{ margin-left: 5px; max-width: 6em; }}
+  @media (max-width: 600px) {{
+    dd.rv {{ font-size: 0.84rem; }}
+    dl.kv dd.rv .sep {{ margin: 0 1px; }}
+    dd.rv .pc {{ margin-left: 0; }}
+    dd.rv .rv-high {{ margin-left: 4px; padding: 1px 6px; }}
+    dd.rv .rv-src {{ display: none; }}
+  }}
 </style>
 </head>
 <body>
