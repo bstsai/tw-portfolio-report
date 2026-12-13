@@ -1806,7 +1806,7 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
         if v is None:
             return ""
         cls = "up" if v > 0 else ("down" if v < 0 else "flat")
-        return f'<span class="sep">・</span><span class="pc">{label} <b class="{cls}">{v:+.1f}%</b></span>'
+        return f'<span class="sep">・</span><span class="pc">{label[0]}<span class="lb2">{label[1:]}</span> <b class="{cls}">{v:+.1f}%</b></span>'
 
     def badge(month):
         if high and (high_month is None or high_month == month):
@@ -1823,10 +1823,10 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
     if news_rv and mode == "main":
         m = news_rv["month"]
         amt = f' <b>{escape(news_rv["amount"])}</b>' if news_rv.get("amount") else ""
-        yoy_txt = pct("年增", news_rv.get("yoy")) or '<span class="sep">・</span>年增 <span class="muted">待官方公布</span>'
+        yoy_txt = pct("年增", news_rv.get("yoy")) or '<span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <span class="muted">待公布</span></span>'
         mom_txt = pct("月增", news_rv.get("mom"))
         if mom_txt and news_rv.get("mom_est"):
-            mom_txt += '<span class="muted">（推算）</span>'
+            mom_txt += '<span class="muted est" title="月增為推算值">（推算）</span>'
         parts.append(f'<span class="rv-main">{m}月{amt}{yoy_txt}{mom_txt}'
                      f'<span class="rv-tail">{badge(m)} {_src_tag(news_rv)}</span></span>')
     if rv and (mode == "official" or not news_rv):
@@ -3258,6 +3258,26 @@ def build_html(
     dd.rv .pc {{ margin-left: 0; }}
     dd.rv .rv-high {{ margin-left: 4px; padding: 1px 6px; }}
     dd.rv .rv-src {{ display: none; }}
+  }}
+  /* 營收單行：月份、金額、年增、月增、新高標籤同一排，窄螢幕按螢幕寬度縮小字級 */
+  dd.rv .rv-main {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; line-height: 1.6; white-space: nowrap; row-gap: 0; }}
+  dd.rv .rv-main > .sep {{ display: none; }}
+  dd.rv .rv-tail {{ display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-left: 2px; }}
+  dd.rv .rv-high {{ margin: 0; }}
+  dd.rv .pc {{ white-space: nowrap; }}
+  dd.rv .pc .muted {{ white-space: nowrap; }}
+  @media (max-width: 600px) {{
+    dd.rv {{ font-size: clamp(0.68rem, 3.45vw, 0.84rem); }}
+    dd.rv .rv-main {{ gap: 0 4px; }}
+    dd.rv .rv-high {{ font-size: 0.9em; padding: 1px 5px; }}
+  }}
+  dd.rv .rv-src {{ display: none; }}
+  @media (max-width: 420px) {{
+    dd.rv .est {{ display: none; }}
+    dd.rv .lb2 {{ display: none; }}
+    dd.rv {{ font-size: clamp(0.64rem, 3.2vw, 0.84rem); }}
+    dd.rv .rv-main {{ gap: 0 3px; }}
+    dd.rv .rv-high {{ padding: 1px 4px; font-size: 0.86em; }}
   }}
 </style>
 </head>
