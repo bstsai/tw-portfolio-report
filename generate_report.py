@@ -4004,6 +4004,113 @@ def build_html(
   html[data-theme="dark"] .hl-g-trim .hl-gt {{ color: #ecd08f; }} html[data-theme="dark"] .hl-g-vol .hl-gt {{ color: #a5f3fc; }}
   .hl-none {{ margin: 4px 0 0; }}
   @media (pointer: coarse), (max-width: 640px) {{ .hl-link {{ min-height: 44px; }} .hl-item .hl-name {{ min-height: 40px; }} }}
+  /* ===== v23 視覺設計：墨藍＋紙感底，單一強調色，層次陰影 ===== */
+  :root {{
+    --bg: #eef1f7; --card: #ffffff; --primary: #0b1226; --accent: #3b5bdb;
+    --up: #d92d3a; --down: #0f9d58; --border: #e1e7f0; --text: #1b2437; --muted: #4a5873;
+    --ring: rgba(59, 91, 219, 0.28);
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --shadow-md: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 24px -12px rgba(16, 24, 40, 0.16);
+    --r: 16px;
+  }}
+  body {{
+    background: radial-gradient(1200px 380px at 50% -120px, #dfe6f6 0%, rgba(223, 230, 246, 0) 70%), var(--bg);
+    background-repeat: no-repeat; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+    letter-spacing: 0.005em;
+  }}
+  header {{
+    border-radius: 20px; position: relative; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08);
+    background: radial-gradient(520px 220px at 12% -30%, rgba(99, 131, 255, 0.45), rgba(99, 131, 255, 0) 70%),
+                radial-gradient(420px 200px at 100% 120%, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0) 70%),
+                linear-gradient(135deg, #0a1128 0%, #15235a 100%);
+    box-shadow: 0 18px 36px -18px rgba(10, 17, 40, 0.6), 0 2px 6px rgba(10, 17, 40, 0.18);
+  }}
+  header h1 {{ letter-spacing: 0.02em; text-shadow: 0 1px 12px rgba(120, 150, 255, 0.35); }}
+  header .brand-en {{ color: #93b4ff; }}
+  header .verdict {{ font-weight: 800; letter-spacing: 0.01em; }}
+  header .meta-line {{ color: #b8c4e0; }}
+  .stat-card, .news-panel, .macro-panel, .macro-details, .stock-card, .dist-panel {{
+    border-radius: var(--r); border: 1px solid var(--border); box-shadow: var(--shadow-md);
+  }}
+  .stat-card .k, .hl-card .k {{ font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); text-transform: none; }}
+  .hl-card {{ background: linear-gradient(180deg, #ffffff, #f8faff); }}
+  .kpi-strip {{ padding: 2px 4px; }}
+  .kpi-strip b {{ color: var(--primary); }}
+  .stock-card {{ transition: box-shadow .2s, transform .2s, border-color .2s; border-left-width: 4px; }}
+  @media (hover: hover) {{ .stock-card:hover {{ box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 16px 32px -14px rgba(16,24,40,0.24); border-color: #cdd7e8; }} }}
+  .stock-card.act-buy {{ border-left-color: #3b5bdb; }}
+  .stock-card.act-trim {{ border-left-color: #e08a00; }}
+  .stock-card.act-watch {{ border-left-color: #b6c1d4; }}
+  h3.sc-name {{ font-size: 1.08rem; font-weight: 800; letter-spacing: 0.01em; color: var(--primary); }}
+  .sc-price {{ font-size: 1.32rem; font-weight: 800; letter-spacing: -0.01em; }}
+  .sc-chg {{ font-weight: 700; }}
+  .badge {{ border-radius: 999px; padding: 3px 11px; font-weight: 700; letter-spacing: 0.02em; box-shadow: var(--shadow-sm); }}
+  .badge-buy {{ background: linear-gradient(135deg, #3b5bdb, #2f46b8); border-color: #2f46b8; }}
+  .badge-trim {{ background: linear-gradient(135deg, #f0a020, #d97706); border-color: #d97706; }}
+  .badge-watch {{ background: #f3f5fa; color: #3d4b66; border-color: #d3dbea; box-shadow: none; }}
+  .advice {{ border-radius: 12px; background: #f5f7fc; border: 1px solid #e6ebf5; }}
+  .act-trim .advice {{ background: #fff9ef; border-color: #f6e2bb; }}
+  .act-buy .advice {{ background: #f3f6ff; border-color: #dbe3fb; }}
+  .ma-chip {{ border-radius: 999px; }}
+  .more-summary {{ border-radius: 12px; }}
+  /* 工具列與控制項 */
+  .filter-btn {{ border-radius: 999px; border: 1px solid #d6deec; background: #fff; box-shadow: var(--shadow-sm); font-weight: 700; transition: background-color .15s, box-shadow .15s, transform .15s; }}
+  @media (hover: hover) {{ .filter-btn:not(:disabled):not(.active):hover {{ background: #f3f6fd; box-shadow: 0 2px 8px -2px rgba(59,91,219,0.3); }} }}
+  .filter-btn.active, .filter-btn[aria-pressed="true"] {{ background: linear-gradient(135deg, #0f1b3d, #1d2f6b); border-color: #0f1b3d; color: #fff; box-shadow: 0 4px 12px -4px rgba(15,27,61,0.55); }}
+  .search-box input, .sort-box select {{ border-radius: 12px; border-color: #d6deec; box-shadow: var(--shadow-sm); transition: box-shadow .15s, border-color .15s; }}
+  .search-box input:focus, .sort-box select:focus {{ outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }}
+  .view-toggle {{ border-radius: 12px; box-shadow: var(--shadow-sm); border-color: #d6deec; }}
+  .vt-btn.active, .vt-btn[aria-pressed="true"] {{ background: linear-gradient(135deg, #0f1b3d, #1d2f6b); }}
+  .toolbar {{ backdrop-filter: blur(8px); }}
+  :focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px; }}
+  /* 今日重點 */
+  .hl-name {{ border-radius: 999px; background: #eef2ff; border-color: #c7d2fe; color: #2f3fa3; font-weight: 800; box-shadow: var(--shadow-sm); }}
+  .hl-g-trim .hl-gt {{ color: #b45309; }}
+  /* 摺疊區塊 */
+  .news-fold > summary, .macro-details > summary {{ border-radius: 12px; }}
+  .macro-panel, .macro-details {{ background: linear-gradient(180deg, #f6f8fc, #eef2f9); }}
+  .news-fold {{ background: #fff; padding: 0 16px; }}
+  header .meta-line .next-op {{ white-space: nowrap; }}
+  /* 新高徽章：紫色保留給好消息 */
+  .rv-high {{ border-radius: 999px; letter-spacing: 0.03em; }}
+  footer {{ color: var(--muted); }}
+
+  /* 深色：近黑藍底、靛藍光暈、霓虹感降低 */
+  html[data-theme="dark"] {{
+    --bg: #080d1a; --card: #111a2e; --border: #1f2b45; --text: #d5deee; --muted: #9aa9c3; --primary: #eef3fc;
+    --surface2: #17223a; --accent: #7c9bff; --ring: rgba(124, 155, 255, 0.35);
+    --up: #ff7a7a; --down: #4fd68a;
+    --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 28px -14px rgba(0, 0, 0, 0.7);
+  }}
+  html[data-theme="dark"] body {{
+    background: radial-gradient(1000px 360px at 50% -140px, #16224a 0%, rgba(22, 34, 74, 0) 70%), var(--bg);
+    background-repeat: no-repeat;
+  }}
+  html[data-theme="dark"] header {{
+    background: radial-gradient(520px 220px at 10% -30%, rgba(99, 131, 255, 0.34), rgba(99, 131, 255, 0) 70%),
+                radial-gradient(420px 200px at 100% 120%, rgba(56, 189, 248, 0.14), rgba(56, 189, 248, 0) 70%),
+                linear-gradient(135deg, #0d1530 0%, #16255a 100%);
+    border: 1px solid #243457; box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.8);
+  }}
+  html[data-theme="dark"] .hl-card {{ background: linear-gradient(180deg, #131d34, #101a2f); }}
+  html[data-theme="dark"] .stock-card.act-buy {{ border-left-color: #6b8cff; }}
+  html[data-theme="dark"] .stock-card.act-trim {{ border-left-color: #e0a030; }}
+  html[data-theme="dark"] .stock-card.act-watch {{ border-left-color: #35445f; }}
+  html[data-theme="dark"] .advice {{ background: #16213a; border-color: #243452; }}
+  html[data-theme="dark"] .act-trim .advice {{ background: #231d14; border-color: #4a3a1c; }}
+  html[data-theme="dark"] .act-buy .advice {{ background: #141f3f; border-color: #26407a; }}
+  html[data-theme="dark"] .badge-buy {{ background: linear-gradient(135deg, #5b7cf0, #3b5bdb); border-color: #4a6be8; }}
+  html[data-theme="dark"] .badge-trim {{ background: linear-gradient(135deg, #e8a33a, #c77a0b); border-color: #c77a0b; color: #1c1405; }}
+  html[data-theme="dark"] .filter-btn {{ background: #121b30; border-color: #263552; box-shadow: none; }}
+  html[data-theme="dark"] .filter-btn:not(:disabled):not(.active):hover {{ background: #18243f; }}
+  html[data-theme="dark"] .filter-btn.active, html[data-theme="dark"] .filter-btn[aria-pressed="true"],
+  html[data-theme="dark"] .vt-btn.active, html[data-theme="dark"] .vt-btn[aria-pressed="true"] {{ background: linear-gradient(135deg, #e8eef9, #cdd9f0); color: #0b1220; border-color: #e8eef9; box-shadow: 0 4px 14px -6px rgba(180, 200, 255, 0.5); }}
+  html[data-theme="dark"] .search-box input, html[data-theme="dark"] .sort-box select, html[data-theme="dark"] .view-toggle {{ background: #101829; border-color: #263552; box-shadow: none; }}
+  html[data-theme="dark"] .hl-name {{ background: rgba(124, 155, 255, 0.14); border-color: rgba(124, 155, 255, 0.4); color: #c9d6ff; }}
+  html[data-theme="dark"] .macro-panel, html[data-theme="dark"] .macro-details {{ background: linear-gradient(180deg, #121b30, #0f1729); }}
+  html[data-theme="dark"] .news-fold {{ background: var(--card); }}
+  html[data-theme="dark"] .toolbar {{ background: rgba(8, 13, 26, 0.82); }}
+  html[data-theme="dark"] header .meta-line {{ color: #a9b8d8; }}
 </style>
 </head>
 <body>
