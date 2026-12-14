@@ -3421,22 +3421,22 @@ def build_html(
     dd.rv .rv-src {{ display: none; }}
   }}
   /* 營收單行：月份、金額、年增、月增、新高標籤同一排，窄螢幕按螢幕寬度縮小字級 */
-  dd.rv .rv-main {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; line-height: 1.6; white-space: nowrap; row-gap: 0; }}
+  dd.rv .rv-main {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; line-height: 1.6; white-space: nowrap; row-gap: 0; }}
   dd.rv .rv-main > .sep {{ display: none; }}
   dd.rv .rv-tail {{ display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-left: 2px; }}
   dd.rv .rv-high {{ margin: 0; }}
   dd.rv .pc {{ white-space: nowrap; }}
   dd.rv .pc .muted {{ white-space: nowrap; }}
   @media (max-width: 600px) {{
-    dd.rv {{ font-size: clamp(0.68rem, 3.45vw, 0.84rem); }}
-    dd.rv .rv-main {{ gap: 0 4px; }}
+    dd.rv {{ font-size: clamp(0.64rem, 3.15vw, 0.84rem); }}
+    dd.rv .rv-main {{ gap: 0 7px; }}
     dd.rv .rv-high {{ font-size: 0.9em; padding: 1px 5px; }}
   }}
   dd.rv .rv-src {{ display: none; }}
   @media (max-width: 420px) {{
     dd.rv .est {{ display: none; }}
-    dd.rv {{ font-size: clamp(0.64rem, 3.2vw, 0.84rem); }}
-    dd.rv .rv-main {{ gap: 0 3px; }}
+    dd.rv {{ font-size: clamp(0.6rem, 2.9vw, 0.84rem); }}
+    dd.rv .rv-main {{ gap: 0 5px; }}
     dd.rv .rv-high {{ padding: 1px 4px; font-size: 0.86em; }}
   }}
   /* 篩選鈕：膠囊、靠左，不拉伸到最右邊（窄螢幕才平均分配） */
@@ -3474,10 +3474,10 @@ def build_html(
   .ma-readout {{ flex-basis: 100%; font-size: 0.74rem; color: var(--text); font-weight: 600; padding: 2px 2px 0; font-variant-numeric: tabular-nums; }}
   .foot-rules {{ margin: 8px auto 6px; max-width: 760px; font-size: 0.74rem; color: var(--muted); line-height: 1.6; text-align: left; }}
   /* 法人：四項擠在同一行 */
-  .inst-row {{ display: inline-flex; flex-wrap: nowrap; gap: 0 8px; white-space: nowrap; font-size: clamp(0.62rem, 2.9vw, 0.83rem); letter-spacing: -0.01em; vertical-align: baseline; max-width: 100%; overflow-x: auto; scrollbar-width: none; }}
+  .inst-row {{ display: inline-flex; flex-wrap: nowrap; gap: 0 12px; white-space: nowrap; font-size: clamp(0.6rem, 2.7vw, 0.83rem); letter-spacing: -0.01em; vertical-align: baseline; max-width: 100%; overflow-x: auto; scrollbar-width: none; }}
   .inst-i {{ white-space: nowrap; }}
   .inst-u {{ color: var(--muted); }}
-  @media (max-width: 520px) {{ .inst-u {{ display: none; }} .inst-row {{ gap: 0 5px; }} }}
+  @media (max-width: 520px) {{ .inst-u {{ display: none; }} .inst-row {{ gap: 0 8px; }} }}
 </style>
 </head>
 <body>
