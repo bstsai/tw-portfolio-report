@@ -1983,16 +1983,16 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
     parts = []
     if news_rv and mode == "main":
         m = news_rv["month"]
-        amt = f' <b>{escape(fmt_news_amount(news_rv["amount"]))}</b>' if news_rv.get("amount") else ""
+        amt = f' <b class="rv-amt">{escape(fmt_news_amount(news_rv["amount"]))}</b>' if news_rv.get("amount") else ""
         yoy_txt = pct("年增", news_rv.get("yoy")) or '<span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <span class="muted">待公布</span></span>'
         mom_txt = pct("月增", news_rv.get("mom"))
         if mom_txt and news_rv.get("mom_est"):
             mom_txt += '<span class="muted est" title="月增為推算值">（推算）</span>'
-        parts.append(f'<span class="rv-main">{m}月{amt}{yoy_txt}{mom_txt}'
+        parts.append(f'<span class="rv-main"><span class="rv-m">{m}月</span>{amt}{yoy_txt}{mom_txt}'
                      f'<span class="rv-tail">{badge(m)} {_src_tag(news_rv)}</span></span>')
     if rv and (mode == "official" or not news_rv):
         m = _ym_month(rv.get("ym", ""))
-        line = (f'{m or ""}月 <b>{fmt_revenue_amount(rv["rev"])}</b>'
+        line = (f'<span class="rv-m">{m or ""}月</span> <b class="rv-amt">{fmt_revenue_amount(rv["rev"])}</b>'
                 f'{pct("年增", rv.get("yoy"))}{pct("月增", rv.get("mom"))}{badge(m)}')
         parts.append(f'<span class="rv-main">{line}</span>')
     if not parts and high and mode == "main":
@@ -3502,6 +3502,169 @@ def build_html(
   html[data-theme="dark"] .summary-grid .stat-card:nth-child(2) {{ border-top-color: #60a5fa; }}
   html[data-theme="dark"] .summary-grid .stat-card:nth-child(3) {{ border-top-color: #fbbf24; }}
   html[data-theme="dark"] .stock-card:hover {{ box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }}
+  /* ================= 視覺規格統一（色彩收斂／字級／圓角／間距） ================= */
+  :root {{
+    --bg: #EEF3F9; --card: #FFFFFF; --text: #17233B; --border: #DCE5F0; --muted: #5B6B82;
+    --primary: #16365C; --link: #2563EB;
+    --up: #D92D20; --up-bg: #FEF0EF; --down: #078A4B; --down-bg: #E6F4EA;
+    --warn: #B54708; --warn-bg: #FFFAEB; --warn-bd: #FDBA74;
+    --gold: #92400E; --gold-bg: #FEF3C7; --gold-bd: #F59E0B;
+    --chip-bg: #E8EEF6; --chip-fg: #3A4B66; --chip-bd: #D2DCEA;
+    --inner-bg: #F3F6FB; --r-card: 16px; --r-inner: 12px; --r-tag: 6px;
+  }}
+  html[data-theme="dark"] {{
+    --bg: #0B1220; --card: #121E33; --text: #E6EEF8; --border: #24344D; --muted: #9FB0C6;
+    --primary: #E6EEF8; --link: #60A5FA;
+    --up: #FF6B5E; --up-bg: rgba(255,107,94,0.15); --down: #2FBF71; --down-bg: rgba(47,191,113,0.15);
+    --warn: #FDBA74; --warn-bg: rgba(181,71,8,0.18); --warn-bd: rgba(253,186,116,0.40);
+    --gold: #FCD34D; --gold-bg: rgba(245,158,11,0.18); --gold-bd: rgba(245,158,11,0.45);
+    --chip-bg: rgba(159,176,198,0.14); --chip-fg: #C3D0E2; --chip-bd: rgba(159,176,198,0.28);
+    --inner-bg: #17253D;
+  }}
+  body {{ background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.65; }}
+
+  /* 字級階層 */
+  header h1 {{ font-size: 28px; font-weight: 700; line-height: 1.2; }}
+  .news-title, .macro-title {{ font-size: 18px; font-weight: 700; letter-spacing: 0; color: var(--text); }}
+  .sc-name {{ font-size: 17px; font-weight: 700; color: var(--text); }}
+  .sc-price {{ font-size: 20px; font-weight: 700; }}
+  .sc-price * {{ font-weight: inherit; }}
+  .stat-card .v {{ font-weight: 700; }}
+  .news-t {{ font-size: 15px; font-weight: 600; line-height: 1.5; }}
+  .news-t a {{ color: var(--text); }}
+  .news-list li {{ padding: 10px 0; }}
+  .news-meta, .news-list .news-meta {{ font-size: 12px; font-weight: 400; }}
+  .stat-card .k, .kpi-sub, .k-hint, .sc-code, .sc-sub, .inst-split, .group-meta {{ font-size: 12px; }}
+  .stat-card .k {{ font-weight: 600; }}
+  dl.kv {{ font-size: 13px; }}
+  dl.kv dt {{ font-size: 12px; font-weight: 600; color: var(--muted); }}
+  dl.kv dd {{ color: var(--text); }}
+  dl.kv b, dl.kv b.up, dl.kv b.down, dl.kv b.flat {{ font-weight: 500; }}
+  dl.kv dt, dl.kv dd {{ padding: 6px 0; border-bottom: 1px solid var(--border); }}
+  dl.kv dt:nth-last-of-type(1), dl.kv dd:nth-last-of-type(1) {{ border-bottom: 0; }}
+  .pc, .pc b, dd.rv .pc, .rv-up, .rv-down, .rv-flat {{ font-weight: 500; }}
+  .rv-amt {{ font-weight: 600; }}
+  dd.rv .rv-m {{ display: inline-block; min-width: 2.7em; }}
+  dd.rv .rv-amt {{ display: inline-block; min-width: 3.9em; text-align: right; }}
+  .advice, .strategy-callout {{ font-size: 14px; font-weight: 500; line-height: 1.65; color: var(--text); }}
+  .advice::before {{ font-weight: 600; opacity: 1; color: var(--muted); }}
+  .dim-val {{ font-size: 14px; line-height: 1.65; }}
+  .dim-label {{ font-size: 12px; font-weight: 600; }}
+  .hl-list li {{ font-size: 14px; line-height: 1.7; }}
+  .hl-name {{ font-weight: 500; line-height: 1.7; color: var(--link); background: none; border: 0; border-radius: 0; padding: 0; text-decoration: underline; text-decoration-color: rgba(37,99,235,0.35); }}
+  .hl-name:hover {{ color: var(--link); text-decoration-color: currentColor; }}
+
+  /* 標籤統一：高 22、12px、600、左右 8、圓角 6、淺底深字 */
+  .hl-tag, .tag-trim, .tag-high, .tag-up, .tag-down, .tag-vol, .tag-ok, .news-tag, .sector-tag, .badge, .vol-up-badge,
+  .rv-high, dd.rv .rv-high, .hl-tag-high, .ev-chip, .dim-label {{
+    display: inline-flex; align-items: center; min-height: 22px; line-height: 20px; font-size: 12px; font-weight: 600;
+    padding: 0 8px; border-radius: var(--r-tag); border: 1px solid transparent; box-shadow: none; text-shadow: none; white-space: nowrap;
+  }}
+  .hl-tag {{ justify-content: center; margin-top: 0; }}
+  /* 中性分類標籤 */
+  .sector-tag, .news-tag.tw, .news-tag.us, .dim-label, .dim-tech .dim-label, .dim-flow .dim-label, .dim-fund .dim-label,
+  .hl-tag-safe, .badge-watch, .act-watch .badge, .ev-chip {{ background: var(--chip-bg); color: var(--chip-fg); border-color: var(--chip-bd); }}
+  .dim-item, .dim-tech, .dim-flow, .dim-fund {{ border-left-color: var(--border); }}
+  /* 新高：金色（全站一致） */
+  .rv-high, dd.rv .rv-high, .hl-tag-high, .tag-high, .hl-high {{ background: var(--gold-bg); color: var(--gold); border-color: var(--gold-bd); background-image: none; }}
+  .dot-high {{ background: var(--gold-bd); box-shadow: none; }}
+  /* 建議減碼：統一琥珀 */
+  .hl-tag-trim, .tag-trim, .badge-trim, .hl-trim {{ background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd); }}
+  .dot-trim {{ background: var(--warn); }}
+  .kpi-warn {{ color: var(--warn); }}
+  /* 偏多／主色 */
+  .badge-buy, .hl-tag-buy {{ background: #E3ECFA; color: var(--primary); border-color: #9DB7DC; }}
+  .dot-buy {{ background: var(--link); }}
+  /* 爆量：中性深灰，不與減碼同色 */
+  .tag-vol, .hl-tag-vol, .vol-up-badge {{ background: var(--chip-bg); color: var(--primary); border-color: var(--chip-fg); }}
+  .dot-vol {{ background: #475569; }}
+  /* 漲跌：色字＋淺底，無實心塊 */
+  .hl-tag-up, .tag-up {{ background: var(--up-bg); color: var(--up); border-color: transparent; }}
+  .tag-down, .tag-ok {{ background: var(--down-bg); color: var(--down); border-color: transparent; }}
+  .limit-up-price {{ background-color: var(--up-bg); color: var(--up); font-weight: 700; border-radius: var(--r-tag); }}
+  .limit-down-price {{ background-color: var(--down-bg); color: var(--down); font-weight: 700; border-radius: var(--r-tag); }}
+  .price-up, .rv-up {{ color: var(--up); }} .price-down, .rv-down {{ color: var(--down); }}
+  .price-up, .price-down, .price-flat {{ font-weight: inherit; }}
+  html[data-theme="dark"] .badge-buy, html[data-theme="dark"] .hl-tag-buy {{ background: rgba(96,165,250,0.16); color: #BFDBFE; border-color: rgba(96,165,250,0.45); }}
+  html[data-theme="dark"] .tag-vol, html[data-theme="dark"] .hl-tag-vol, html[data-theme="dark"] .vol-up-badge {{ color: var(--text); border-color: var(--chip-bd); background: var(--chip-bg); }}
+  html[data-theme="dark"] .dot-vol {{ background: #9FB0C6; }}
+  html[data-theme="dark"] .rv-high, html[data-theme="dark"] .hl-tag-high, html[data-theme="dark"] .tag-high, html[data-theme="dark"] .hl-high {{ background: var(--gold-bg); background-image: none; color: var(--gold); border-color: var(--gold-bd); }}
+  html[data-theme="dark"] .tag-trim, html[data-theme="dark"] .badge-trim {{ background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd); }}
+  html[data-theme="dark"] .tag-up {{ background: var(--up-bg); color: var(--up); border-color: transparent; }}
+  html[data-theme="dark"] .tag-down, html[data-theme="dark"] .tag-ok {{ background: var(--down-bg); color: var(--down); border-color: transparent; }}
+  html[data-theme="dark"] .news-tag.tw, html[data-theme="dark"] .news-tag.us, html[data-theme="dark"] .sector-tag, html[data-theme="dark"] .dim-label,
+  html[data-theme="dark"] .dim-tech .dim-label, html[data-theme="dark"] .dim-flow .dim-label, html[data-theme="dark"] .dim-fund .dim-label,
+  html[data-theme="dark"] .badge-watch, html[data-theme="dark"] .act-watch .badge, html[data-theme="dark"] .ev-chip {{ background: var(--chip-bg); color: var(--chip-fg); border-color: var(--chip-bd); }}
+  html[data-theme="dark"] .limit-up-price {{ background-color: var(--up-bg); }}
+  html[data-theme="dark"] .limit-down-price {{ background-color: var(--down-bg); }}
+
+  /* 卡片：1px 邊框＋輕陰影（深色只用邊框）；圓角 16／12／6／999 */
+  .stock-card, .stat-card, .news-panel, .macro-details {{ background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(23,35,59,0.06); padding: 16px; }}
+  .stock-card, .stock-card.act-buy, .stock-card.has-high {{ border-left: 1px solid var(--border); background: var(--card); }}
+  .stock-card.act-trim {{ border-left: 3px solid #D97706; }}
+  html[data-theme="dark"] .stock-card.act-trim {{ border-left-color: #F59E0B; }}
+  html[data-theme="dark"] .stock-card, html[data-theme="dark"] .stat-card, html[data-theme="dark"] .news-panel, html[data-theme="dark"] .macro-details,
+  html[data-theme="dark"] .stock-card:hover {{ box-shadow: none; }}
+  .summary-grid .stat-card, html[data-theme="dark"] .summary-grid .stat-card {{ border-top: 1px solid var(--border); }}
+  .advice, .strategy-callout, .strategy-buy, .strategy-trim, .strategy-watch, .act-buy .advice, .act-trim .advice {{
+    background: var(--inner-bg); color: var(--text); border: 0; border-left: 0; box-shadow: none; border-radius: var(--r-inner); padding: 8px 12px; }}
+  html[data-theme="dark"] .advice, html[data-theme="dark"] .act-buy .advice, html[data-theme="dark"] .act-trim .advice {{ background: var(--inner-bg); color: var(--text); box-shadow: none; }}
+  .dim-item, .cat-box, .stale-banner, .rev-row {{ border-radius: var(--r-inner); }}
+  html[data-theme="dark"] .dim-item, html[data-theme="dark"] .cat-box {{ background: var(--inner-bg); border-color: var(--border); }}
+  .ma-chip, .ma-pill, .filter-btn {{ border-radius: 999px; }}
+  .filter-btn {{ min-height: 40px; padding-top: 0; padding-bottom: 0; }}
+  .stock-card:hover {{ box-shadow: 0 2px 8px rgba(23,35,59,0.10); }}
+
+  /* 間距（4px 為單位）：頁邊 16、卡內 16、列距 12、區塊 24 */
+  .news-panel, .macro-details, .summary-grid {{ margin-bottom: 24px; }}
+  .stale-banner {{ margin-bottom: 16px; }}
+
+  /* 法人四欄等寬，合計欄左分隔線＋淺底 */
+  .inst-row {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; width: 100%; max-width: 30em; font-size: 12px; letter-spacing: 0; overflow-x: auto; }}
+  .inst-i {{ padding: 0 6px; white-space: nowrap; }}
+  .inst-i:first-child {{ padding-left: 0; }}
+  .inst-i:last-child {{ border-left: 1px solid var(--border); background: var(--inner-bg); border-radius: 0 6px 6px 0; }}
+  @media (min-width: 521px) {{ .inst-row {{ font-size: 13px; }} }}
+  dd.rv {{ font-size: 12px; }}
+  @media (min-width: 521px) {{ dd.rv {{ font-size: 13px; }} }}
+  dd.rv .rv-main {{ gap: 0 8px; }}
+
+  /* 深淺切換鈕：中性色，不再有黃色光暈 */
+  .theme-toggle, .theme-toggle:hover, html[data-theme="dark"] .theme-toggle, html[data-theme="dark"] .theme-toggle:hover {{
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.35); color: #F1F5F9; box-shadow: none; filter: none; transform: none; }}
+  .theme-toggle:hover, html[data-theme="dark"] .theme-toggle:hover {{ background: rgba(255,255,255,0.20); }}
+  .theme-toggle:focus-visible {{ outline: 2px solid #93C5FD; }}
+  .stock-card, .stat-card, .news-panel {{ padding: 16px; }}
+  .macro-details {{ padding: 0; }}
+  .summary-grid .stat-card:nth-child(n), html[data-theme="dark"] .summary-grid .stat-card:nth-child(n) {{ border-top-color: var(--border); }}
+  @media (max-width: 520px) {{
+    .summary-grid .stat-card:not(.full-mobile) {{ padding: 12px 10px; }}
+    .summary-grid .stat-card:not(.full-mobile) .v {{ font-size: 17px; white-space: nowrap; }}
+  }}
+  dd.rv .rv-amt {{ min-width: 3em; text-align: left; }}
+  dd.rv .rv-m {{ min-width: 2.6em; }}
+  .inst-i {{ padding: 0 4px; }}
+  .macro-details, html[data-theme="dark"] .macro-details, html[data-theme="dark"] .macro-panel {{ background: var(--card); border: 1px solid var(--border); border-left: 1px solid var(--border); }}
+  .macro-details.has-tomorrow, html[data-theme="dark"] .macro-details.has-tomorrow {{ background: var(--card); border: 1px solid var(--border); border-left: 3px solid #D97706; }}
+  .macro-summary {{ background: transparent; }}
+  .macro-countdown, .macro-card.urgent .macro-countdown {{ background: var(--chip-bg); color: var(--chip-fg); border: 1px solid var(--chip-bd); font-size: 12px; font-weight: 600; }}
+  .macro-card.urgent .macro-countdown {{ background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd); }}
+  .stale-banner, html[data-theme="dark"] .stale-banner {{ background: var(--warn-bg); border: 1px solid var(--warn-bd); color: var(--warn); font-size: 13px; }}
+  .macro-impact, html[data-theme="dark"] .macro-impact {{ font-size: 12px; font-weight: 600; }}
+  .macro-title, .macro-panel .macro-title, html[data-theme="dark"] .macro-title {{ color: var(--text); font-size: 18px; font-weight: 700; }}
+  .macro-sub, .macro-panel .macro-sub, html[data-theme="dark"] .macro-sub {{ color: var(--muted); font-size: 12px; }}
+  .chevron, html[data-theme="dark"] .chevron, .macro-more > summary, html[data-theme="dark"] .macro-more > summary {{ color: var(--muted); }}
+  .summary-pill, html[data-theme="dark"] .summary-pill {{ background: var(--chip-bg); color: var(--chip-fg); border: 1px solid var(--chip-bd); font-size: 12px; font-weight: 600; box-shadow: none; }}
+  .inst-u {{ display: none; }}
+  .inst-row {{ max-width: none; }}
+  @media (max-width: 380px) {{
+    .inst-row, dd.rv {{ font-size: 11px; }}
+    .inst-i {{ padding: 0 2px; }}
+    dd.rv .rv-main {{ gap: 0 5px; }}
+    dd.rv .rv-m {{ min-width: 2.3em; }}
+    dd.rv .rv-amt {{ min-width: 2.4em; }}
+  }}
+  .kpi-warn, html[data-theme="dark"] .kpi-warn {{ color: var(--warn); }}
 </style>
 </head>
 <body>
@@ -3569,7 +3732,7 @@ def build_html(
   <footer>
     <div class="foot-brand">{LOGO_SVG_INLINE.replace('logo-bg', 'logo-bg2')}<span>持股日報</span></div>
     資料來源：Yahoo Finance 行情、證交所／櫃買中心三大法人、月營收（公開資訊觀測站為主，OpenAPI 補充）、Google News。<br>
-    <div class="foot-rules">判準：爆量＝成交量 ≥ 20 日均量 2 倍（放量 ≥ 1.5 倍）；漲停／跌停標示＝單日漲跌幅 ≥ +9.6%／≤ −9.6%。<b>建議減碼</b>＝單日跌幅 ≥ 5% 或跌破均線，且法人賣超或基本面轉弱（或跌幅 ≥ 7%）；<b>偏多加碼／續抱</b>＝站上月線或剛突破均線、基本面佳、法人合計不賣且未跌破季線；其餘為<b>觀察</b>。財經要聞僅收發稿時間 24 小時內者，個股新聞僅收 7 天內且標題提及該公司者。</div>
+    <div class="foot-rules">判準：法人買賣超單位為張；爆量＝成交量 ≥ 20 日均量 2 倍（放量 ≥ 1.5 倍）；漲停／跌停標示＝單日漲跌幅 ≥ +9.6%／≤ −9.6%。<b>建議減碼</b>＝單日跌幅 ≥ 5% 或跌破均線，且法人賣超或基本面轉弱（或跌幅 ≥ 7%）；<b>偏多加碼／續抱</b>＝站上月線或剛突破均線、基本面佳、法人合計不賣且未跌破季線；其餘為<b>觀察</b>。財經要聞僅收發稿時間 24 小時內者，個股新聞僅收 7 天內且標題提及該公司者。</div>
     免責聲明：本頁面由自動化腳本產出，僅供個人投資追蹤參考，不構成買賣建議。
   </footer>
 </div>
