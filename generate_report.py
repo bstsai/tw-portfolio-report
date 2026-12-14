@@ -1548,11 +1548,11 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
             if crossed_up:
                 cross_events.append(f"剛站上{label}")
                 pill_cls = "ma-pill ma-cross-up"
-                tag_txt = f"⚡站上{label}"
+                tag_txt = f"↯站上{label}"
             elif crossed_down:
                 cross_events.append(f"剛跌破{label}")
                 pill_cls = "ma-pill ma-cross-down"
-                tag_txt = f"⚡跌破{label}"
+                tag_txt = f"↯跌破{label}"
             else:
                 pill_cls = "ma-pill ma-txt-up" if above_now else "ma-pill ma-txt-down"
                 dir_word = "上" if above_now else "下"
@@ -1561,7 +1561,7 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
             short = label.replace("MA", "")
             arrow_c = "▲" if above_now else "▼"
             cls_c = "chip-up" if above_now else "chip-down"
-            bolt = "⚡" if (crossed_up or crossed_down) else ""
+            bolt = "↯" if (crossed_up or crossed_down) else ""
             cross_cls = " cross" if bolt else ""
             hint = "今日剛站上" if crossed_up else ("今日剛跌破" if crossed_down else ("站上" if above_now else "低於"))
             dist_pct = (latest_price / curr_ma - 1) * 100
@@ -3665,6 +3665,72 @@ def build_html(
     dd.rv .rv-amt {{ min-width: 2.4em; }}
   }}
   .kpi-warn, html[data-theme="dark"] .kpi-warn {{ color: var(--warn); }}
+  /* ================= 視覺修正 v2 ================= */
+  :root {{
+    --gold: #854D0E; --gold-bg: #FEF9C3; --gold-bd: #EAB308;
+    --warn: #9A3412; --warn-bg: #FFF7ED; --warn-bd: #EA580C;
+    --warn-line: #F0A27A; --vol: #2563EB; --vol-bg: #EFF6FF; --vol-fg: #1D4ED8; --vol-bd: #93C5FD;
+    --solid-up: #D92D20; --solid-down: #078A4B;
+  }}
+  html[data-theme="dark"] {{
+    --gold: #FDE047; --gold-bg: rgba(234,179,8,0.18); --gold-bd: rgba(234,179,8,0.5);
+    --warn: #FB923C; --warn-bg: rgba(234,88,12,0.18); --warn-bd: rgba(234,88,12,0.5);
+    --warn-line: rgba(251,146,60,0.55); --vol: #3B82F6; --vol-bg: rgba(59,130,246,0.18); --vol-fg: #93C5FD; --vol-bd: rgba(59,130,246,0.5);
+    --solid-up: #D92D20; --solid-down: #078A4B;
+  }}
+  /* 一、首屏：新聞降權重 */
+  .news-t {{ font-size: 14px; font-weight: 500; line-height: 1.5; }}
+  .news-list li {{ padding: 8px 0; }}
+  .news-meta, .news-list .news-meta {{ font-size: 12px; color: var(--muted); }}
+  .news-block .news-list a, .news-list a {{ font-size: 14px; font-weight: 500; }}
+  .news-panel .news-t a {{ font-weight: 500; }}
+  .news-panel {{ padding: 14px 16px; }}
+  @media (max-width: 520px) {{
+    .news-panel, .macro-details, .summary-grid {{ margin-bottom: 16px; }}
+    .news-panel {{ padding: 12px 14px; }}
+    .news-head {{ margin-bottom: 0; }}
+    .macro-summary {{ padding-top: 10px; padding-bottom: 10px; }}
+  }}
+  /* 二、金色／琥珀拉開；金色只給新高 */
+  .stock-card.act-trim, .macro-details.has-tomorrow, html[data-theme="dark"] .stock-card.act-trim, html[data-theme="dark"] .macro-details.has-tomorrow {{ border-left-color: var(--warn-line); }}
+  .ma-chip.cross, .ma-pill.ma-cross-up, .ma-pill.ma-cross-down {{ color: inherit; }}
+  /* 三、漲停／跌停：實心色塊、白字、寬度依文字收合 */
+  .limit-up-price, html[data-theme="dark"] .limit-up-price, .tag-up, html[data-theme="dark"] .tag-up {{
+    background: var(--solid-up); background-color: var(--solid-up); color: #FFFFFF; border-color: var(--solid-up); }}
+  .limit-down-price, html[data-theme="dark"] .limit-down-price, .tag-down, html[data-theme="dark"] .tag-down {{
+    background: var(--solid-down); background-color: var(--solid-down); color: #FFFFFF; border-color: var(--solid-down); }}
+  .limit-up-price, .limit-down-price {{ display: inline-block; padding: 0 8px; border-radius: 6px; font-weight: 700; line-height: 1.35; }}
+  .hl-tag.tag-up, .hl-tag.tag-down {{ min-width: 0; width: fit-content; justify-self: start; }}
+  /* 四、卡片重心 */
+  .rank, .rank.top {{ background: var(--chip-bg); color: var(--primary); border: 1px solid var(--chip-bd); }}
+  html[data-theme="dark"] .rank, html[data-theme="dark"] .rank.top {{ background: var(--chip-bg); color: var(--text); }}
+  html[data-theme="dark"] .ma-chip.chip-up {{ color: var(--up); }}
+  html[data-theme="dark"] .ma-chip.chip-down {{ color: var(--down); }}
+  html[data-theme="dark"] .ma-pill.ma-txt-up, html[data-theme="dark"] .ma-txt-up {{ color: var(--up); }}
+  html[data-theme="dark"] .ma-pill.ma-txt-down, html[data-theme="dark"] .ma-txt-down {{ color: var(--down); }}
+  /* 五、爆量：主色藍（與減碼琥珀、觀察灰分開） */
+  .dot-vol, html[data-theme="dark"] .dot-vol {{ background: var(--vol); }}
+  .dot-buy {{ background: var(--primary); }}
+  html[data-theme="dark"] .dot-buy {{ background: #BFDBFE; }}
+  .tag-vol, .hl-tag-vol, .vol-up-badge, html[data-theme="dark"] .tag-vol, html[data-theme="dark"] .hl-tag-vol, html[data-theme="dark"] .vol-up-badge {{
+    background: var(--vol-bg); color: var(--vol-fg); border-color: var(--vol-bd); }}
+  /* 六、細節：今日重點股名淺色底線、數字對齊 */
+  .hl-name {{ text-decoration-color: rgba(37,99,235,0.22); text-decoration-thickness: 1px; text-underline-offset: 4px; }}
+  html[data-theme="dark"] .hl-name {{ text-decoration-color: rgba(96,165,250,0.3); color: var(--link); }}
+  .inst-row, dd.rv, .inst-i, .pc {{ font-variant-numeric: tabular-nums; }}
+  dd.rv .rv-amt {{ min-width: 3.6em; }}
+  @media (min-width: 521px) {{ dd.rv .pc {{ min-width: 6.2em; display: inline-block; }} dd.rv .rv-tail .pc {{ min-width: 0; }} }}
+  @media (max-width: 380px) {{ dd.rv .rv-amt {{ min-width: 2.8em; }} }}
+  @media (max-width: 520px) {{
+    header {{ padding-top: 12px; padding-bottom: 12px; margin-bottom: 12px; }}
+    header h1 {{ font-size: 26px; }}
+    .news-list li {{ padding: 6px 0; }}
+    .news-meta, .news-list .news-meta {{ line-height: 1.3; }}
+    .news-panel {{ padding: 10px 14px 8px; margin-bottom: 12px; }}
+    .macro-details {{ margin-bottom: 12px; }}
+    .macro-summary {{ padding-top: 8px; padding-bottom: 8px; }}
+    .stale-banner {{ padding: 6px 10px; margin-bottom: 12px; }}
+  }}
 </style>
 </head>
 <body>
