@@ -3731,6 +3731,24 @@ def build_html(
     .macro-summary {{ padding-top: 8px; padding-bottom: 8px; }}
     .stale-banner {{ padding: 6px 10px; margin-bottom: 12px; }}
   }}
+  /* ===== 留白收緊 ===== */
+  .inst-row {{ display: inline-flex; width: auto; max-width: 100%; gap: 0 12px; }}
+  .inst-i {{ padding: 0; }}
+  .inst-i:last-child {{ padding: 0 8px; margin-left: 2px; }}
+  dd.rv .rv-m {{ min-width: 0; }}
+  dd.rv .rv-amt {{ min-width: 0; text-align: left; }}
+  dd.rv .pc, dd.rv .rv-tail .pc {{ min-width: 0; display: inline; }}
+  dd.rv .rv-main {{ gap: 0 8px; flex-wrap: nowrap; }}
+  dd.rv .rv-main > * {{ flex: 0 0 auto; }}
+  .ma-chip {{ padding-left: 8px; padding-right: 8px; }}
+  @media (max-width: 520px) {{
+    .inst-row {{ gap: 0 10px; }}
+    dd.rv .rv-main {{ gap: 0 6px; }}
+  }}
+  @media (max-width: 380px) {{
+    .inst-row {{ gap: 0 6px; }}
+    dd.rv .rv-main {{ gap: 0 4px; }}
+  }}
 </style>
 </head>
 <body>
