@@ -962,8 +962,6 @@ def fmt_news_amount(amount: str | None) -> str:
     th = news_amount_to_thousand(amount)
     if th is None:
         return amount or ""
-    if not re.search(r"\.\d", amount):
-        return amount.strip()   # 新聞只給整數：不憑空補小數
     return fmt_revenue_amount(th)
 
 
@@ -1029,7 +1027,7 @@ def fmt_revenue_amount(rev_thousand: float) -> str:
     """仟元 → 億／萬"""
     yi = rev_thousand / 100_000
     if yi >= 1:
-        return f"{yi:,.2f} 億"
+        return f"{yi:,.0f} 億"
     return f"{rev_thousand / 10:,.0f} 萬"
 
 
@@ -1939,13 +1937,15 @@ def build_inst_kv(r: dict) -> str:
         prev = r.get("inst_prev")
         if prev:
             d = prev["date"][5:].replace("-", "/")
-            return (f'<span class="inst-old">外資 {_plain(prev["foreign"])}・投信 {_plain(prev["trust"])}・自營 {_plain(prev.get("dealer", 0) or 0)}・合計 {_plain(prev["total"])} 張</span>'
+            return (f'<span class="inst-old">外資 {_plain(prev["foreign"])}・投信 {_plain(prev["trust"])}・自營 {_plain(prev.get("dealer", 0) or 0)}・合計 {_plain(prev["total"])}</span>'
                     f' <span class="inst-date">（{d}，今日待更新）</span>')
         return '<span class="muted">盤後更新中</span>'
-    return (f'外資 {_signed(r["inst_f"])}<span class="sep">・</span>'
-            f'投信 {_signed(r["inst_t"])}<span class="sep">・</span>'
-            f'自營 {_signed(r.get("inst_d", 0))}<span class="sep">・</span>'
-            f'合計 {_signed(r["inst_total"])} <span class="muted">張</span>'
+    return ('<span class="inst-row">'
+            f'<span class="inst-i">外資 {_signed(r["inst_f"])}</span>'
+            f'<span class="inst-i">投信 {_signed(r["inst_t"])}</span>'
+            f'<span class="inst-i">自營 {_signed(r.get("inst_d", 0))}</span>'
+            f'<span class="inst-i">合計 {_signed(r["inst_total"])}<span class="inst-u"> 張</span></span>'
+            '</span>'
             + (f' <span class="inst-date">（{r["inst_date"][5:].replace("-", "/")} 資料）</span>' if r.get("inst_stale") else ""))
 
 
@@ -3473,6 +3473,11 @@ def build_html(
   .ma-chip.is-open {{ box-shadow: 0 0 0 1.5px currentColor inset; }}
   .ma-readout {{ flex-basis: 100%; font-size: 0.74rem; color: var(--text); font-weight: 600; padding: 2px 2px 0; font-variant-numeric: tabular-nums; }}
   .foot-rules {{ margin: 8px auto 6px; max-width: 760px; font-size: 0.74rem; color: var(--muted); line-height: 1.6; text-align: left; }}
+  /* 法人：四項擠在同一行 */
+  .inst-row {{ display: inline-flex; flex-wrap: nowrap; gap: 0 8px; white-space: nowrap; font-size: clamp(0.62rem, 2.9vw, 0.83rem); letter-spacing: -0.01em; vertical-align: baseline; max-width: 100%; overflow-x: auto; scrollbar-width: none; }}
+  .inst-i {{ white-space: nowrap; }}
+  .inst-u {{ color: var(--muted); }}
+  @media (max-width: 520px) {{ .inst-u {{ display: none; }} .inst-row {{ gap: 0 5px; }} }}
 </style>
 </head>
 <body>
