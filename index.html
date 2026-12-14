@@ -1250,22 +1250,22 @@
     dd.rv .rv-src { display: none; }
   }
   /* 營收單行：月份、金額、年增、月增、新高標籤同一排，窄螢幕按螢幕寬度縮小字級 */
-  dd.rv .rv-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; line-height: 1.6; white-space: nowrap; row-gap: 0; }
+  dd.rv .rv-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; line-height: 1.6; white-space: nowrap; row-gap: 0; }
   dd.rv .rv-main > .sep { display: none; }
   dd.rv .rv-tail { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-left: 2px; }
   dd.rv .rv-high { margin: 0; }
   dd.rv .pc { white-space: nowrap; }
   dd.rv .pc .muted { white-space: nowrap; }
   @media (max-width: 600px) {
-    dd.rv { font-size: clamp(0.68rem, 3.45vw, 0.84rem); }
-    dd.rv .rv-main { gap: 0 4px; }
+    dd.rv { font-size: clamp(0.64rem, 3.15vw, 0.84rem); }
+    dd.rv .rv-main { gap: 0 7px; }
     dd.rv .rv-high { font-size: 0.9em; padding: 1px 5px; }
   }
   dd.rv .rv-src { display: none; }
   @media (max-width: 420px) {
     dd.rv .est { display: none; }
-    dd.rv { font-size: clamp(0.64rem, 3.2vw, 0.84rem); }
-    dd.rv .rv-main { gap: 0 3px; }
+    dd.rv { font-size: clamp(0.6rem, 2.9vw, 0.84rem); }
+    dd.rv .rv-main { gap: 0 5px; }
     dd.rv .rv-high { padding: 1px 4px; font-size: 0.86em; }
   }
   /* 篩選鈕：膠囊、靠左，不拉伸到最右邊（窄螢幕才平均分配） */
@@ -1303,10 +1303,10 @@
   .ma-readout { flex-basis: 100%; font-size: 0.74rem; color: var(--text); font-weight: 600; padding: 2px 2px 0; font-variant-numeric: tabular-nums; }
   .foot-rules { margin: 8px auto 6px; max-width: 760px; font-size: 0.74rem; color: var(--muted); line-height: 1.6; text-align: left; }
   /* 法人：四項擠在同一行 */
-  .inst-row { display: inline-flex; flex-wrap: nowrap; gap: 0 8px; white-space: nowrap; font-size: clamp(0.62rem, 2.9vw, 0.83rem); letter-spacing: -0.01em; vertical-align: baseline; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .inst-row { display: inline-flex; flex-wrap: nowrap; gap: 0 12px; white-space: nowrap; font-size: clamp(0.6rem, 2.7vw, 0.83rem); letter-spacing: -0.01em; vertical-align: baseline; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .inst-i { white-space: nowrap; }
   .inst-u { color: var(--muted); }
-  @media (max-width: 520px) { .inst-u { display: none; } .inst-row { gap: 0 5px; } }
+  @media (max-width: 520px) { .inst-u { display: none; } .inst-row { gap: 0 8px; } }
 </style>
 </head>
 <body>
@@ -1322,7 +1322,7 @@
     <div class="meta">
       <span class="meta-chip">行情 2026-12-11</span>
       <span class="meta-chip">法人 2026-12-11</span>
-      <span class="meta-chip">更新 12-14 10:45<span class="rel-time" data-ts="2026-12-14T10:45:23+08:00"></span></span>
+      <span class="meta-chip">更新 12-14 10:52<span class="rel-time" data-ts="2026-12-14T10:52:09+08:00"></span></span>
     </div>
     <button type="button" class="theme-toggle" id="themeToggle" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">
       <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -1874,7 +1874,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBObnZ2aWlLbUwtcjlIcktuM2hKUTVFcjltdXFfcWV4S0E4MlV6ZjA2ZWwxRU91MXFaUUdRWWJJRWNEZ2NBbjRPN2YwaVRrYV9oU2dEMXNYMVFvUdIBX0FVX3lxTFBIWWtKNlJLZHNhdHV4VFQ1RUdSSGlsalVsaFFjSlI1TkpGQUxVRnRTbjNLSExiNC1zN244RnRKcV9wVC10UlNhX240SUI0MnJoVUlRcTlzZ0FMeEVDUlhZ?oc=5" target="_blank" rel="noopener noreferrer">PCB 高階 CCL 升級推進 M9等級材料將成主流 台光電、台燿、聯茂沾光</a> <span class="news-meta">(經濟日報 · 12/11 16:00 · 2 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMieEFVX3lxTE9wT1l4ZHhqUWVQLTdRZ1AzUy00Uk1sSi1QVW1nS3lpSzhTMy1pSU14S0liLVEyY0lHbU5CelM4UHhLdFgzbGFDblZPX3hGSTg5SEtYLVhyOFRSYnVVb2V2RE5YNm5tWG5jY3RXejdzVHF2QnhNcTh0ag?oc=5" target="_blank" rel="noopener noreferrer">輝達 NVSwitch CCL 訂單回流台光電！產能滿載外溢誰家？</a> <span class="news-meta">(鏈新聞 ABMedia · 12/11 11:35 · 2 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE5jZ1ZiVWNOaGlUVGQ1MHZGM3lxZWtpcERvaWJxZDF0ai1hTFpVX1NxSGxvY3NVLWNxcXZQbnRoUS1CRlBJX1ZrRlYyZHJzZUthMG9uVndqT1pnQlU3V3kyZzVFOTFRU3pTc3c?oc=5" target="_blank" rel="noopener noreferrer">台光電、台燿、聯茂、欣興、景碩、南電、臻鼎、健鼎、華通、金居…PCB跌停免驚！11月營收超優法人一口氣全評- 上市櫃</a> <span class="news-meta">(旺得富理財網 · 12/11 10:49 · 2 天前)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBObnZ2aWlLbUwtcjlIcktuM2hKUTVFcjltdXFfcWV4S0E4MlV6ZjA2ZWwxRU91MXFaUUdRWWJJRWNEZ2NBbjRPN2YwaVRrYV9oU2dEMXNYMVFvUdIBX0FVX3lxTFBIWWtKNlJLZHNhdHV4VFQ1RUdSSGlsalVsaFFjSlI1TkpGQUxVRnRTbjNLSExiNC1zN244RnRKcV9wVC10UlNhX240SUI0MnJoVUlRcTlzZ0FMeEVDUlhZ?oc=5" target="_blank" rel="noopener noreferrer">PCB 高階 CCL 升級推進 M9等級材料將成主流 台光電、台燿、聯茂沾光</a> <span class="news-meta">(經濟日報 · 12/11 16:00 · 2 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMieEFVX3lxTE9wT1l4ZHhqUWVQLTdRZ1AzUy00Uk1sSi1QVW1nS3lpSzhTMy1pSU14S0liLVEyY0lHbU5CelM4UHhLdFgzbGFDblZPX3hGSTg5SEtYLVhyOFRSYnVVb2V2RE5YNm5tWG5jY3RXejdzVHF2QnhNcTh0ag?oc=5" target="_blank" rel="noopener noreferrer">輝達 NVSwitch CCL 訂單回流台光電！產能滿載外溢誰家？</a> <span class="news-meta">(鏈新聞 ABMedia · 12/11 11:35 · 2 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE5jZ1ZiVWNOaGlUVGQ1MHZGM3lxZWtpcERvaWJxZDF0ai1hTFpVX1NxSGxvY3NVLWNxcXZQbnRoUS1CRlBJX1ZrRlYyZHJzZUthMG9uVndqT1pnQlU3V3kyZzVFOTFRU3pTc3c?oc=5" target="_blank" rel="noopener noreferrer">台光電、台燿、聯茂、欣興、景碩、南電、臻鼎、健鼎、華通、金居…PCB跌停免驚！11月營收超優法人一口氣全評- 上市櫃</a> <span class="news-meta">(旺得富理財網 · 12/11 10:49 · 3 天前)</span></li></ul>
             </div>
             </div>
           </details>
@@ -2114,7 +2114,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE1FcGZWekRFWkJzZS04Y3k1cmRNSDJFVXBMa0FTNHU2alhMam9TWFI5Yk8xRWJFaDAwcWZSbEJZNTh5VXp6azhTRUdGeWxRMW1U0gFWQVVfeXFMUFFxa0dJQjZYLUE2SGZjZ0ZUUmUyTnJXaVQ4aVJUOEFKRmhsQXlPRzRtRjJLZC05cndRcWNLUjJDMldTVExTZG40ZGtvU04zQ2ZCNGhFZHc?oc=5" target="_blank" rel="noopener noreferrer">緯創、緯穎喜連來 上月營收撐竿跳</a> <span class="news-meta">(UDN · 12/09 02:27 · 5 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE8yR01yZjkwQ3JMUDhkUnctODd5aWtzTU9rSFZmRm1TWnlOeHRaQW1QYWZjRmdNNkV4cjRBOGMxaUloekI1TGRoRUwta3Zhb1k?oc=5" target="_blank" rel="noopener noreferrer">《價值型投資 最新產業研究報告》緯穎 (6669-TW) 氣冷機櫃已放量，液冷與新平台接棒</a> <span class="news-meta">(鉅亨網 · 12/08 19:05 · 5 天前)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE8yR01yZjkwQ3JMUDhkUnctODd5aWtzTU9rSFZmRm1TWnlOeHRaQW1QYWZjRmdNNkV4cjRBOGMxaUloekI1TGRoRUwta3Zhb1k?oc=5" target="_blank" rel="noopener noreferrer">《價值型投資 最新產業研究報告》緯穎 (6669-TW) 氣冷機櫃已放量，液冷與新平台接棒</a> <span class="news-meta">(鉅亨網 · 12/08 19:05 · 5 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxPV044aTBBXzhjRDg5eEtHVjdNZFBEX2F0YXhtVXBteW43bVpqQ3FJcnoxbEd3b2M0UUNMLU8yb0d0VUtjamxucDA5WnFQQ1dYQmkwanlBWlBJaVhUY1VCNDdiN2w2aERkS0ptY3RaWXNkVVZRWmppaC0tRVlUU3U0cQ?oc=5" target="_blank" rel="noopener noreferrer">緯穎11月營收月增3.9%</a> <span class="news-meta">(TechNews 科技新報 · 12/08 14:29 · 5 天前)</span></li></ul>
             </div>
             </div>
           </details>
