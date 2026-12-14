@@ -344,6 +344,14 @@ MARKET_MOVER_WORDS = ("收盤", "指數", "加權", "外資", "三大法人", "F
                       "財報", "輝達", "台積電", "費半", "道瓊", "那斯達克", "標普", "美債", "油價", "關稅", "匯率", "央行", "金管會")
 
 
+_CLICKBAIT_RE = re.compile(r"[「『“\"]\s*(?:這|那|它|他)[一二三四五六七八九十\d]*(?:檔|家|間|支|隻|類|些|個|股|款)[^」』”\"]{0,4}[」』”\"]|這[一二三四五六七八九十\d]*檔(?:股|個股)?[，,！!？?]|絕對不能錯過|看這篇|你不可不知")
+
+
+def is_clickbait_title(t: str) -> bool:
+    """用「這檔」「這家」代替公司名、吊胃口的標題黨：直接剔除。"""
+    return bool(_CLICKBAIT_RE.search(t or ""))
+
+
 def fix_title(t: str) -> str:
     return t.replace("國價油價", "國際油價")
 
@@ -432,7 +440,7 @@ def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
     try:
         for market, q in MARKET_NEWS_QUERIES:
             for n in fetch_google_news_rss(q, max_items=12):
-                if any(w in n["title"] for w in SKIP_NEWS_WORDS + FILLER_NEWS_WORDS):
+                if any(w in n["title"] for w in SKIP_NEWS_WORDS + FILLER_NEWS_WORDS) or is_clickbait_title(n["title"]):
                     continue
                 if not n.get("ts") or now_ts - n["ts"] > 24 * 3600 or n["ts"] > now_ts + 600:
                     continue
@@ -446,7 +454,7 @@ def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
         print(f"[WARN] 抓取財經要聞失敗：{exc}")
     if not pool:
         old = cache.get("_market_news", {}).get("items", [])
-        return [n for n in old if n.get("ts") and now_ts - n["ts"] <= 24 * 3600 and not _news_date_suspicious(n["title"], n["ts"])]
+        return [n for n in old if not is_clickbait_title(n["title"]) and n.get("ts") and now_ts - n["ts"] <= 24 * 3600 and not _news_date_suspicious(n["title"], n["ts"])]
 
     # 分群：相似標題視為同一事件，群組大小 = 報導量
     grams = [_bigrams(n["title"]) for n in pool]
@@ -515,7 +523,7 @@ def select_stock_news(items: list[dict], max_items: int = 3, name: str = "", cod
     seen: list[tuple] = []
     for n in cand:
         title = fix_title(_strip_source_suffix(n.get("title", ""), n.get("source", "")))
-        if any(w in title for w in FILLER_NEWS_WORDS + SKIP_NEWS_WORDS):
+        if any(w in title for w in FILLER_NEWS_WORDS + SKIP_NEWS_WORDS) or is_clickbait_title(title):
             continue
         if name and name not in title and not (code and code in title):
             continue   # 標題沒提到這檔股票：多半是產業填充或別家公司的新聞
@@ -1713,6 +1721,7 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
         "inst_total": inst_total,
         "inst_f": f_net,
         "inst_t": t_net,
+        "inst_d": (inst_flow or {}).get("dealer", 0) or 0,
         "has_inst": inst_flow is not None,
         "above_ma20": above_ma20,
         "below_ma20": ma20 is not None and latest_price < ma20,
@@ -1930,11 +1939,12 @@ def build_inst_kv(r: dict) -> str:
         prev = r.get("inst_prev")
         if prev:
             d = prev["date"][5:].replace("-", "/")
-            return (f'<span class="inst-old">外資 {_plain(prev["foreign"])}・投信 {_plain(prev["trust"])}・合計 {_plain(prev["total"])} 張</span>'
+            return (f'<span class="inst-old">外資 {_plain(prev["foreign"])}・投信 {_plain(prev["trust"])}・自營 {_plain(prev.get("dealer", 0) or 0)}・合計 {_plain(prev["total"])} 張</span>'
                     f' <span class="inst-date">（{d}，今日待更新）</span>')
         return '<span class="muted">盤後更新中</span>'
     return (f'外資 {_signed(r["inst_f"])}<span class="sep">・</span>'
             f'投信 {_signed(r["inst_t"])}<span class="sep">・</span>'
+            f'自營 {_signed(r.get("inst_d", 0))}<span class="sep">・</span>'
             f'合計 {_signed(r["inst_total"])} <span class="muted">張</span>'
             + (f' <span class="inst-date">（{r["inst_date"][5:].replace("-", "/")} 資料）</span>' if r.get("inst_stale") else ""))
 
