@@ -3478,6 +3478,30 @@ def build_html(
   .inst-i {{ white-space: nowrap; }}
   .inst-u {{ color: var(--muted); }}
   @media (max-width: 520px) {{ .inst-u {{ display: none; }} .inst-row {{ gap: 0 8px; }} }}
+  /* ===== 視覺層次優化 ===== */
+  dl.kv {{ gap: 0 10px; }}
+  dl.kv dt, dl.kv dd {{ padding: 5px 0; border-bottom: 1px solid #eef2f7; }}
+  dl.kv dt:nth-last-of-type(1), dl.kv dd:nth-last-of-type(1) {{ border-bottom: 0; }}
+  dl.kv dt {{ letter-spacing: 0.04em; }}
+  .summary-grid .stat-card {{ border-top: 3px solid #e2e8f0; }}
+  .summary-grid .stat-card:nth-child(1) {{ border-top-color: #f87171; }}
+  .summary-grid .stat-card:nth-child(2) {{ border-top-color: #60a5fa; }}
+  .summary-grid .stat-card:nth-child(3) {{ border-top-color: #fbbf24; }}
+  .sc-price, .sc-header .price {{ font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }}
+  .strategy-callout, .advice {{ border-left-width: 3px; border-left-style: solid; }}
+  .strategy-buy {{ border-left-color: #2563eb; }}
+  .strategy-trim {{ border-left-color: #d97706; }}
+  .strategy-watch {{ border-left-color: #94a3b8; }}
+  @media (hover: hover) {{
+    .stock-card {{ transition: box-shadow .18s ease, border-color .18s ease; }}
+    .stock-card:hover {{ box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09); }}
+  }}
+  html[data-theme="dark"] dl.kv dt, html[data-theme="dark"] dl.kv dd {{ border-bottom-color: #1f2b44; }}
+  html[data-theme="dark"] .summary-grid .stat-card {{ border-top-color: #25324b; }}
+  html[data-theme="dark"] .summary-grid .stat-card:nth-child(1) {{ border-top-color: #f87171; }}
+  html[data-theme="dark"] .summary-grid .stat-card:nth-child(2) {{ border-top-color: #60a5fa; }}
+  html[data-theme="dark"] .summary-grid .stat-card:nth-child(3) {{ border-top-color: #fbbf24; }}
+  html[data-theme="dark"] .stock-card:hover {{ box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }}
 </style>
 </head>
 <body>
