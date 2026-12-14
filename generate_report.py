@@ -953,6 +953,28 @@ NEWS_REV_YOY = re.compile(r"(?:年增(?:率)?|年成長|較去年同期(?:成長
 NEWS_REV_MOM = re.compile(r"(?:月增(?:率)?|月成長|較上月(?:成長|增加|增長)?|MoM|mom|月比)\s*" + _REV_LEAD)
 
 
+def news_rv_month(news_rev: dict) -> int | None:
+    return news_rev.get("month") if news_rev else None
+
+
+def rev_news_fresh(n: dict, now_ts: float | None = None) -> bool:
+    """營收新聞須是近 50 天內發稿，且標題月份必須早於發稿月份（12 月營收不可能在 12 月就公布）。"""
+    ts = n.get("ts")
+    if not ts:
+        return False
+    now_ts = now_ts or time.time()
+    age_days = (now_ts - ts) / 86400
+    if age_days > 50 or age_days < -1:
+        return False
+    mm = NEWS_REV_MONTH.search(n.get("title", ""))
+    if mm:
+        m = int(mm.group(1))
+        tm = datetime.fromtimestamp(ts, tz=TZ_TW).month
+        if not (m < tm or (m == 12 and tm == 1)):
+            return False
+    return True
+
+
 def parse_news_revenue(news_items: list[dict]) -> dict | None:
     """從新聞標題擷取最新一個月的營收（金額、年增、月增），供官方彙總表尚未更新時參考。"""
     best = None
@@ -1600,7 +1622,7 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
             hint = "今日剛站上" if crossed_up else ("今日剛跌破" if crossed_down else ("站上" if above_now else "低於"))
             dist_pct = (latest_price / curr_ma - 1) * 100
             tip_txt = f"{label} {ma_num_str}，{hint}（股價距均線 {dist_pct:+.1f}%）"
-            ma_compact.append(f'<span class="ma-chip {cls_c}{cross_cls}" role="button" tabindex="0" aria-pressed="false" data-tip="{tip_txt}" title="{tip_txt}">{short}日</span>')
+            ma_compact.append(f'<span class="ma-chip {cls_c}{cross_cls}" role="button" tabindex="0" aria-pressed="false" data-tip="{tip_txt}" title="{tip_txt}">{short}日{arrow_c}</span>')
             ma_pills.append(
                 f'<span class="{pill_cls}">'
                 f'<span class="ma-tag">{tag_txt}</span>'
@@ -2003,8 +2025,10 @@ def build_revenue_kv(r: dict, mode: str = "main") -> str:
         cls = "up" if v > 0 else ("down" if v < 0 else "flat")
         return f'<span class="sep">・</span><span class="pc">{label[0]}<span class="lb2">{label[1:]}</span> <b class="{cls}">{v:+.1f}%</b></span>'
 
+    shown_months = {news_rv.get("month") if news_rv else None, _ym_month(rv.get("ym", "")) if rv else None}
+
     def badge(month):
-        if high and (high_month is None or high_month == month):
+        if high and (high_month is None or high_month == month or high_month not in shown_months):
             hn = r.get("revenue_high_news") or {}
             tip = escape(f'營收{high}｜{hn.get("source", "")}：{hn.get("title", "")}'.rstrip("：｜ ")) if hn else f"營收{escape(high)}（依歷史營收資料判斷）"
             link = hn.get("link", "")
@@ -2159,8 +2183,8 @@ def build_html(
             {r.get('vol_badge_html', '')}
           </div>
           <dl class="kv">
-            <dt>法人</dt><dd>{build_inst_kv(r)}</dd>
-            <dt>均線</dt><dd class="ma-chip-row">{build_ma_kv(r)}</dd>
+            <dt class="no-line">法人</dt><dd class="no-line">{build_inst_kv(r)}</dd>
+            <dt class="no-line">均線</dt><dd class="ma-chip-row no-line">{build_ma_kv(r)}</dd>
             {rev_row}
           </dl>
           {advice_html}
@@ -3793,6 +3817,8 @@ def build_html(
   html[data-theme="dark"] .dim-tech .dim-label {{ background: rgba(248,113,113,0.16); color: #fca5a5; border-color: rgba(248,113,113,0.4); }}
   html[data-theme="dark"] .dim-flow .dim-label {{ background: rgba(59,130,246,0.18); color: #93c5fd; border-color: rgba(59,130,246,0.45); }}
   html[data-theme="dark"] .dim-fund .dim-label {{ background: rgba(167,139,250,0.18); color: #c4b5fd; border-color: rgba(167,139,250,0.45); }}
+  /* 法人、均線兩列不要底線 */
+  dl.kv dt.no-line, dl.kv dd.no-line {{ border-bottom: 0; }}
 </style>
 </head>
 <body>
@@ -4107,6 +4133,7 @@ def main() -> None:
         rev_news = get_revenue_news(item, cand_months, news_cache, generated_at)
         _extra = [n for n in _RAW_STOCK_NEWS.get(item["ticker"], []) + news_items if item["name"][:2] in n.get("title", "")]
         news_pool = rev_news + [n for n in _extra if all(n["title"] != x["title"] for x in rev_news)]
+        news_pool = [n for n in news_pool if rev_news_fresh(n)]
         news_rev = parse_news_revenue(news_pool)
         rev_high, rev_high_month, rev_high_news = None, None, None
         if rev_info:
@@ -4145,6 +4172,8 @@ def main() -> None:
             mom_v = (shown or {}).get("mom")
             if mom_v is not None and mom_v < 0:
                 rev_high, rev_high_month, rev_high_news = None, None, None
+        if rev_high and news_rev and rev_high_month not in (None, news_rv_month(news_rev)):
+            rev_high, rev_high_month, rev_high_news = None, None, None   # 新高屬於舊月份，卡片主列顯示的是較新月份，不再標示
         results.append({
             **item, **metrics, **catalysts, "news": news_items,
             "revenue": rev_info, "revenue_news": news_rev,
