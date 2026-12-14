@@ -548,13 +548,18 @@ def select_stock_news(items: list[dict], max_items: int = 3, name: str = "", cod
     return out
 
 
+_RAW_STOCK_NEWS: dict[str, list[dict]] = {}
+
+
 def get_stock_news(item: dict, cache: dict, now_str: str) -> list[dict]:
     ticker = item["ticker"]
     query = item.get("query") or f"{item['name']} 法說 OR 營收"
     if "when:" not in query:
         query += f" when:{STOCK_NEWS_MAX_AGE_DAYS}d"
     try:
-        fresh = select_stock_news(fetch_google_news_rss(query=query, max_items=10), name=item["name"], code=ticker.split(".")[0])
+        raw = fetch_google_news_rss(query=query, max_items=10)
+        _RAW_STOCK_NEWS[ticker] = raw   # 營收創高判斷要看未經去重／過濾的標題
+        fresh = select_stock_news(raw, name=item["name"], code=ticker.split(".")[0])
         if fresh:
             cache[ticker] = {
                 "updated_at": now_str,
@@ -1548,11 +1553,11 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
             if crossed_up:
                 cross_events.append(f"剛站上{label}")
                 pill_cls = "ma-pill ma-cross-up"
-                tag_txt = f"↯站上{label}"
+                tag_txt = f"剛站上{label}"
             elif crossed_down:
                 cross_events.append(f"剛跌破{label}")
                 pill_cls = "ma-pill ma-cross-down"
-                tag_txt = f"↯跌破{label}"
+                tag_txt = f"剛跌破{label}"
             else:
                 pill_cls = "ma-pill ma-txt-up" if above_now else "ma-pill ma-txt-down"
                 dir_word = "上" if above_now else "下"
@@ -1561,12 +1566,11 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
             short = label.replace("MA", "")
             arrow_c = "▲" if above_now else "▼"
             cls_c = "chip-up" if above_now else "chip-down"
-            bolt = "↯" if (crossed_up or crossed_down) else ""
-            cross_cls = " cross" if bolt else ""
+            cross_cls = " cross" if (crossed_up or crossed_down) else ""
             hint = "今日剛站上" if crossed_up else ("今日剛跌破" if crossed_down else ("站上" if above_now else "低於"))
             dist_pct = (latest_price / curr_ma - 1) * 100
             tip_txt = f"{label} {ma_num_str}，{hint}（股價距均線 {dist_pct:+.1f}%）"
-            ma_compact.append(f'<span class="ma-chip {cls_c}{cross_cls}" role="button" tabindex="0" aria-pressed="false" data-tip="{tip_txt}" title="{tip_txt}">{bolt}{short}日{arrow_c}</span>')
+            ma_compact.append(f'<span class="ma-chip {cls_c}{cross_cls}" role="button" tabindex="0" aria-pressed="false" data-tip="{tip_txt}" title="{tip_txt}">{short}日</span>')
             ma_pills.append(
                 f'<span class="{pill_cls}">'
                 f'<span class="ma-tag">{tag_txt}</span>'
@@ -1924,7 +1928,7 @@ def _signed(val: int, unit: str = "") -> str:
 
 
 def build_ma_kv(r: dict) -> str:
-    """均線一行版：5／20／60／240 日四個 chip，▲站上▼跌破，⚡代表今日剛穿越。"""
+    """均線一行版：5／20／60／240 日四個 chip，綠／紅色區分站上與跌破，外框代表今日剛穿越。"""
     return r.get("ma_compact_html", "")
 
 
@@ -4057,7 +4061,8 @@ def main() -> None:
         if not cand_months:
             cand_months = {(datetime.now(TZ_TW).month - 2) % 12 + 1}
         rev_news = get_revenue_news(item, cand_months, news_cache, generated_at)
-        news_pool = rev_news + [n for n in news_items if all(n["title"] != x["title"] for x in rev_news)]
+        _extra = [n for n in _RAW_STOCK_NEWS.get(item["ticker"], []) + news_items if item["name"][:2] in n.get("title", "")]
+        news_pool = rev_news + [n for n in _extra if all(n["title"] != x["title"] for x in rev_news)]
         news_rev = parse_news_revenue(news_pool)
         rev_high, rev_high_month, rev_high_news = None, None, None
         if rev_info:
