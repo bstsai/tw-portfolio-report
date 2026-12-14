@@ -1331,6 +1331,169 @@
   html[data-theme="dark"] .summary-grid .stat-card:nth-child(2) { border-top-color: #60a5fa; }
   html[data-theme="dark"] .summary-grid .stat-card:nth-child(3) { border-top-color: #fbbf24; }
   html[data-theme="dark"] .stock-card:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }
+  /* ================= 視覺規格統一（色彩收斂／字級／圓角／間距） ================= */
+  :root {
+    --bg: #EEF3F9; --card: #FFFFFF; --text: #17233B; --border: #DCE5F0; --muted: #5B6B82;
+    --primary: #16365C; --link: #2563EB;
+    --up: #D92D20; --up-bg: #FEF0EF; --down: #078A4B; --down-bg: #E6F4EA;
+    --warn: #B54708; --warn-bg: #FFFAEB; --warn-bd: #FDBA74;
+    --gold: #92400E; --gold-bg: #FEF3C7; --gold-bd: #F59E0B;
+    --chip-bg: #E8EEF6; --chip-fg: #3A4B66; --chip-bd: #D2DCEA;
+    --inner-bg: #F3F6FB; --r-card: 16px; --r-inner: 12px; --r-tag: 6px;
+  }
+  html[data-theme="dark"] {
+    --bg: #0B1220; --card: #121E33; --text: #E6EEF8; --border: #24344D; --muted: #9FB0C6;
+    --primary: #E6EEF8; --link: #60A5FA;
+    --up: #FF6B5E; --up-bg: rgba(255,107,94,0.15); --down: #2FBF71; --down-bg: rgba(47,191,113,0.15);
+    --warn: #FDBA74; --warn-bg: rgba(181,71,8,0.18); --warn-bd: rgba(253,186,116,0.40);
+    --gold: #FCD34D; --gold-bg: rgba(245,158,11,0.18); --gold-bd: rgba(245,158,11,0.45);
+    --chip-bg: rgba(159,176,198,0.14); --chip-fg: #C3D0E2; --chip-bd: rgba(159,176,198,0.28);
+    --inner-bg: #17253D;
+  }
+  body { background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.65; }
+
+  /* 字級階層 */
+  header h1 { font-size: 28px; font-weight: 700; line-height: 1.2; }
+  .news-title, .macro-title { font-size: 18px; font-weight: 700; letter-spacing: 0; color: var(--text); }
+  .sc-name { font-size: 17px; font-weight: 700; color: var(--text); }
+  .sc-price { font-size: 20px; font-weight: 700; }
+  .sc-price * { font-weight: inherit; }
+  .stat-card .v { font-weight: 700; }
+  .news-t { font-size: 15px; font-weight: 600; line-height: 1.5; }
+  .news-t a { color: var(--text); }
+  .news-list li { padding: 10px 0; }
+  .news-meta, .news-list .news-meta { font-size: 12px; font-weight: 400; }
+  .stat-card .k, .kpi-sub, .k-hint, .sc-code, .sc-sub, .inst-split, .group-meta { font-size: 12px; }
+  .stat-card .k { font-weight: 600; }
+  dl.kv { font-size: 13px; }
+  dl.kv dt { font-size: 12px; font-weight: 600; color: var(--muted); }
+  dl.kv dd { color: var(--text); }
+  dl.kv b, dl.kv b.up, dl.kv b.down, dl.kv b.flat { font-weight: 500; }
+  dl.kv dt, dl.kv dd { padding: 6px 0; border-bottom: 1px solid var(--border); }
+  dl.kv dt:nth-last-of-type(1), dl.kv dd:nth-last-of-type(1) { border-bottom: 0; }
+  .pc, .pc b, dd.rv .pc, .rv-up, .rv-down, .rv-flat { font-weight: 500; }
+  .rv-amt { font-weight: 600; }
+  dd.rv .rv-m { display: inline-block; min-width: 2.7em; }
+  dd.rv .rv-amt { display: inline-block; min-width: 3.9em; text-align: right; }
+  .advice, .strategy-callout { font-size: 14px; font-weight: 500; line-height: 1.65; color: var(--text); }
+  .advice::before { font-weight: 600; opacity: 1; color: var(--muted); }
+  .dim-val { font-size: 14px; line-height: 1.65; }
+  .dim-label { font-size: 12px; font-weight: 600; }
+  .hl-list li { font-size: 14px; line-height: 1.7; }
+  .hl-name { font-weight: 500; line-height: 1.7; color: var(--link); background: none; border: 0; border-radius: 0; padding: 0; text-decoration: underline; text-decoration-color: rgba(37,99,235,0.35); }
+  .hl-name:hover { color: var(--link); text-decoration-color: currentColor; }
+
+  /* 標籤統一：高 22、12px、600、左右 8、圓角 6、淺底深字 */
+  .hl-tag, .tag-trim, .tag-high, .tag-up, .tag-down, .tag-vol, .tag-ok, .news-tag, .sector-tag, .badge, .vol-up-badge,
+  .rv-high, dd.rv .rv-high, .hl-tag-high, .ev-chip, .dim-label {
+    display: inline-flex; align-items: center; min-height: 22px; line-height: 20px; font-size: 12px; font-weight: 600;
+    padding: 0 8px; border-radius: var(--r-tag); border: 1px solid transparent; box-shadow: none; text-shadow: none; white-space: nowrap;
+  }
+  .hl-tag { justify-content: center; margin-top: 0; }
+  /* 中性分類標籤 */
+  .sector-tag, .news-tag.tw, .news-tag.us, .dim-label, .dim-tech .dim-label, .dim-flow .dim-label, .dim-fund .dim-label,
+  .hl-tag-safe, .badge-watch, .act-watch .badge, .ev-chip { background: var(--chip-bg); color: var(--chip-fg); border-color: var(--chip-bd); }
+  .dim-item, .dim-tech, .dim-flow, .dim-fund { border-left-color: var(--border); }
+  /* 新高：金色（全站一致） */
+  .rv-high, dd.rv .rv-high, .hl-tag-high, .tag-high, .hl-high { background: var(--gold-bg); color: var(--gold); border-color: var(--gold-bd); background-image: none; }
+  .dot-high { background: var(--gold-bd); box-shadow: none; }
+  /* 建議減碼：統一琥珀 */
+  .hl-tag-trim, .tag-trim, .badge-trim, .hl-trim { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd); }
+  .dot-trim { background: var(--warn); }
+  .kpi-warn { color: var(--warn); }
+  /* 偏多／主色 */
+  .badge-buy, .hl-tag-buy { background: #E3ECFA; color: var(--primary); border-color: #9DB7DC; }
+  .dot-buy { background: var(--link); }
+  /* 爆量：中性深灰，不與減碼同色 */
+  .tag-vol, .hl-tag-vol, .vol-up-badge { background: var(--chip-bg); color: var(--primary); border-color: var(--chip-fg); }
+  .dot-vol { background: #475569; }
+  /* 漲跌：色字＋淺底，無實心塊 */
+  .hl-tag-up, .tag-up { background: var(--up-bg); color: var(--up); border-color: transparent; }
+  .tag-down, .tag-ok { background: var(--down-bg); color: var(--down); border-color: transparent; }
+  .limit-up-price { background-color: var(--up-bg); color: var(--up); font-weight: 700; border-radius: var(--r-tag); }
+  .limit-down-price { background-color: var(--down-bg); color: var(--down); font-weight: 700; border-radius: var(--r-tag); }
+  .price-up, .rv-up { color: var(--up); } .price-down, .rv-down { color: var(--down); }
+  .price-up, .price-down, .price-flat { font-weight: inherit; }
+  html[data-theme="dark"] .badge-buy, html[data-theme="dark"] .hl-tag-buy { background: rgba(96,165,250,0.16); color: #BFDBFE; border-color: rgba(96,165,250,0.45); }
+  html[data-theme="dark"] .tag-vol, html[data-theme="dark"] .hl-tag-vol, html[data-theme="dark"] .vol-up-badge { color: var(--text); border-color: var(--chip-bd); background: var(--chip-bg); }
+  html[data-theme="dark"] .dot-vol { background: #9FB0C6; }
+  html[data-theme="dark"] .rv-high, html[data-theme="dark"] .hl-tag-high, html[data-theme="dark"] .tag-high, html[data-theme="dark"] .hl-high { background: var(--gold-bg); background-image: none; color: var(--gold); border-color: var(--gold-bd); }
+  html[data-theme="dark"] .tag-trim, html[data-theme="dark"] .badge-trim { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd); }
+  html[data-theme="dark"] .tag-up { background: var(--up-bg); color: var(--up); border-color: transparent; }
+  html[data-theme="dark"] .tag-down, html[data-theme="dark"] .tag-ok { background: var(--down-bg); color: var(--down); border-color: transparent; }
+  html[data-theme="dark"] .news-tag.tw, html[data-theme="dark"] .news-tag.us, html[data-theme="dark"] .sector-tag, html[data-theme="dark"] .dim-label,
+  html[data-theme="dark"] .dim-tech .dim-label, html[data-theme="dark"] .dim-flow .dim-label, html[data-theme="dark"] .dim-fund .dim-label,
+  html[data-theme="dark"] .badge-watch, html[data-theme="dark"] .act-watch .badge, html[data-theme="dark"] .ev-chip { background: var(--chip-bg); color: var(--chip-fg); border-color: var(--chip-bd); }
+  html[data-theme="dark"] .limit-up-price { background-color: var(--up-bg); }
+  html[data-theme="dark"] .limit-down-price { background-color: var(--down-bg); }
+
+  /* 卡片：1px 邊框＋輕陰影（深色只用邊框）；圓角 16／12／6／999 */
+  .stock-card, .stat-card, .news-panel, .macro-details { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(23,35,59,0.06); padding: 16px; }
+  .stock-card, .stock-card.act-buy, .stock-card.has-high { border-left: 1px solid var(--border); background: var(--card); }
+  .stock-card.act-trim { border-left: 3px solid #D97706; }
+  html[data-theme="dark"] .stock-card.act-trim { border-left-color: #F59E0B; }
+  html[data-theme="dark"] .stock-card, html[data-theme="dark"] .stat-card, html[data-theme="dark"] .news-panel, html[data-theme="dark"] .macro-details,
+  html[data-theme="dark"] .stock-card:hover { box-shadow: none; }
+  .summary-grid .stat-card, html[data-theme="dark"] .summary-grid .stat-card { border-top: 1px solid var(--border); }
+  .advice, .strategy-callout, .strategy-buy, .strategy-trim, .strategy-watch, .act-buy .advice, .act-trim .advice {
+    background: var(--inner-bg); color: var(--text); border: 0; border-left: 0; box-shadow: none; border-radius: var(--r-inner); padding: 8px 12px; }
+  html[data-theme="dark"] .advice, html[data-theme="dark"] .act-buy .advice, html[data-theme="dark"] .act-trim .advice { background: var(--inner-bg); color: var(--text); box-shadow: none; }
+  .dim-item, .cat-box, .stale-banner, .rev-row { border-radius: var(--r-inner); }
+  html[data-theme="dark"] .dim-item, html[data-theme="dark"] .cat-box { background: var(--inner-bg); border-color: var(--border); }
+  .ma-chip, .ma-pill, .filter-btn { border-radius: 999px; }
+  .filter-btn { min-height: 40px; padding-top: 0; padding-bottom: 0; }
+  .stock-card:hover { box-shadow: 0 2px 8px rgba(23,35,59,0.10); }
+
+  /* 間距（4px 為單位）：頁邊 16、卡內 16、列距 12、區塊 24 */
+  .news-panel, .macro-details, .summary-grid { margin-bottom: 24px; }
+  .stale-banner { margin-bottom: 16px; }
+
+  /* 法人四欄等寬，合計欄左分隔線＋淺底 */
+  .inst-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; width: 100%; max-width: 30em; font-size: 12px; letter-spacing: 0; overflow-x: auto; }
+  .inst-i { padding: 0 6px; white-space: nowrap; }
+  .inst-i:first-child { padding-left: 0; }
+  .inst-i:last-child { border-left: 1px solid var(--border); background: var(--inner-bg); border-radius: 0 6px 6px 0; }
+  @media (min-width: 521px) { .inst-row { font-size: 13px; } }
+  dd.rv { font-size: 12px; }
+  @media (min-width: 521px) { dd.rv { font-size: 13px; } }
+  dd.rv .rv-main { gap: 0 8px; }
+
+  /* 深淺切換鈕：中性色，不再有黃色光暈 */
+  .theme-toggle, .theme-toggle:hover, html[data-theme="dark"] .theme-toggle, html[data-theme="dark"] .theme-toggle:hover {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.35); color: #F1F5F9; box-shadow: none; filter: none; transform: none; }
+  .theme-toggle:hover, html[data-theme="dark"] .theme-toggle:hover { background: rgba(255,255,255,0.20); }
+  .theme-toggle:focus-visible { outline: 2px solid #93C5FD; }
+  .stock-card, .stat-card, .news-panel { padding: 16px; }
+  .macro-details { padding: 0; }
+  .summary-grid .stat-card:nth-child(n), html[data-theme="dark"] .summary-grid .stat-card:nth-child(n) { border-top-color: var(--border); }
+  @media (max-width: 520px) {
+    .summary-grid .stat-card:not(.full-mobile) { padding: 12px 10px; }
+    .summary-grid .stat-card:not(.full-mobile) .v { font-size: 17px; white-space: nowrap; }
+  }
+  dd.rv .rv-amt { min-width: 3em; text-align: left; }
+  dd.rv .rv-m { min-width: 2.6em; }
+  .inst-i { padding: 0 4px; }
+  .macro-details, html[data-theme="dark"] .macro-details, html[data-theme="dark"] .macro-panel { background: var(--card); border: 1px solid var(--border); border-left: 1px solid var(--border); }
+  .macro-details.has-tomorrow, html[data-theme="dark"] .macro-details.has-tomorrow { background: var(--card); border: 1px solid var(--border); border-left: 3px solid #D97706; }
+  .macro-summary { background: transparent; }
+  .macro-countdown, .macro-card.urgent .macro-countdown { background: var(--chip-bg); color: var(--chip-fg); border: 1px solid var(--chip-bd); font-size: 12px; font-weight: 600; }
+  .macro-card.urgent .macro-countdown { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd); }
+  .stale-banner, html[data-theme="dark"] .stale-banner { background: var(--warn-bg); border: 1px solid var(--warn-bd); color: var(--warn); font-size: 13px; }
+  .macro-impact, html[data-theme="dark"] .macro-impact { font-size: 12px; font-weight: 600; }
+  .macro-title, .macro-panel .macro-title, html[data-theme="dark"] .macro-title { color: var(--text); font-size: 18px; font-weight: 700; }
+  .macro-sub, .macro-panel .macro-sub, html[data-theme="dark"] .macro-sub { color: var(--muted); font-size: 12px; }
+  .chevron, html[data-theme="dark"] .chevron, .macro-more > summary, html[data-theme="dark"] .macro-more > summary { color: var(--muted); }
+  .summary-pill, html[data-theme="dark"] .summary-pill { background: var(--chip-bg); color: var(--chip-fg); border: 1px solid var(--chip-bd); font-size: 12px; font-weight: 600; box-shadow: none; }
+  .inst-u { display: none; }
+  .inst-row { max-width: none; }
+  @media (max-width: 380px) {
+    .inst-row, dd.rv { font-size: 11px; }
+    .inst-i { padding: 0 2px; }
+    dd.rv .rv-main { gap: 0 5px; }
+    dd.rv .rv-m { min-width: 2.3em; }
+    dd.rv .rv-amt { min-width: 2.4em; }
+  }
+  .kpi-warn, html[data-theme="dark"] .kpi-warn { color: var(--warn); }
 </style>
 </head>
 <body>
@@ -1346,7 +1509,7 @@
     <div class="meta">
       <span class="meta-chip">行情 2026-12-11</span>
       <span class="meta-chip">法人 2026-12-11</span>
-      <span class="meta-chip">更新 12-14 10:59<span class="rel-time" data-ts="2026-12-14T10:59:20+08:00"></span></span>
+      <span class="meta-chip">更新 12-14 11:13<span class="rel-time" data-ts="2026-12-14T11:13:47+08:00"></span></span>
     </div>
     <button type="button" class="theme-toggle" id="themeToggle" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">
       <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -1358,7 +1521,7 @@
   
     <section class="news-panel">
       <div class="news-head"><span class="news-title">財經要聞</span><span class="news-sub">台美股・近 24 小時重點</span></div>
-      <ol class="news-list"><li><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMi1wJBVV95cUxQM1pCVV9NdE5sZ2FuTU5NODRkSWFhVVJmU3VzVnB0V3JxTWlpcUlxa0dMTFUzZ19udTRUalhOU3c1WXVwS002ZlpVWTNrY2RISkxMcmdNMFJwbjFQSy1RS1RGRVg0UnBVUTh4czFCMWFIem5YMHAxSEZTbWJTZFduX3VWdUU2SV9RbkFtVmNUTXdqRkRETUotdzVqX3hfVTU0NGNyU1BJUXNfR3lzX3FhNzV4VDRRanBEYURlZFM5SXNLLXNEb3Q3M0VZdnhFMjlZVGJQekZjSDVJUVB3ZnE3eDhQaGtic20xcUl0WTMyUU1JSFFiWlJvWENhYnRBclRORDhPV3BmUmwwd3NIVVZmeGRRNDhYRHlXM1BWMnBaWTNwVl9CTEtwSjhncUQ2NDhGVGMydjhENmpvaThEcm9WTkV4a2swbE9zNlNiRkEyX2NuZjIyZUlZ?oc=5" target="_blank" rel="noopener noreferrer">台積電、鴻海、廣達帶頭衝！「AI股漲多跌少」研華攻上700元、健策狂飆8% 技嘉逆勢大崩7%</a></div><div class="news-meta">Yahoo股市・12/14 10:58</div></div></li><li><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTFBNMzN4c2MtbmdBUEVCQ3dZNk1FZHlzVGFydkxPeGRnbVdtUlFWaHhha3U2WG56NmxKSDlvS0NjUTdaN2lzNWQtVmdTdw?oc=5" target="_blank" rel="noopener noreferrer">開盤／費半暴漲4.24% 反攻號角響起！台股噴逾800點 台積電上漲55元</a></div><div class="news-meta">三立新聞・12/14 09:11</div></div></li><li><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMipwVBVV95cUxNWlhhb3JsNWdoTE5pdmJQWllSU2FzaXUtbkhER2l6UGhzSDJyY2ZGVEhwMkdFNGZkRmw0NGpMYnh3NFc4VWl2M0xPaGhqZVF3NW9qajlGUW9LTXg1aWdjQWdUa0thVVFSTXNnbnhBRVhhajZsZDE0SUdXMVVXRzRzckgyVHQ1ZElEeFR4TnR0djdVQ2tIZW1iZGcxd3FEWGd4YjFNWHV0dExoa0VVZEgycmx2ZmEtMXJibGpNV2d2clMyNVpDQ0F1Vm5qS3JSMlhKMFVRNFVQTWNGRElmZ05rUl9YalQ4blZ1OFFuSVQ4bHNuMkZfelZ0QVJTdXBld2dZdUZqTXNRSmtXSnk3SnNicXc5UzZYaHNXc0x5bTFmZ1BHTzdZWk9QS3Z6VUU5NnZteWpOWjNCWEhtdE04V2FJeVlIdWVyMHFtZU14cDkxbEQyYzJSUU5JV0dsZXIweFZDQXdmdGZrdEhWYnNZcHR4R3hIeF96SWQ3MDEyQk92Nk1TSWx5SEt5aUYwM1ZhQUZVeVJSNUQ1MnFuUElXZXJTTmhzNWU2SnlQRjk5TXkzN3FDaUZFYjNYNGVtUGtVVFpuTEY5YnlaM1RiRWkycnBWVGtuT2EyM2tnYmtRbkZKQ2hNTmxfR1ctNmc2SmR1SkphZHk4VXNoRHFxUDBjNF9TMWJRWERHS2VqakhMN1hfWEJUMjMyTXVRY3NzVnRrTGxnWmFBNmZpX2RpZkNSOHkteTExRHg4TDFtR2JmeEp5Z05oRzJaZnM4ZzBVenQwaTJiRkp3b2llQXkxNmFCOUNzMHdHbkMwSkczQ3lJam1Xck9wUkdUYzMxOFdEc3BTZEl5SExYbjIyQlA0UUlkaXZERHVZaU1vUHM2VGtiNi1LRGRfRGZkTWk0?oc=5" target="_blank" rel="noopener noreferrer">【1214台股盤前】台股崩跌兩千點摜破所有均線，外資提款逾五百億，營收創高模範生鎖定【2465 麗臺】、【6672 騰輝電子-KY】、【3081 聯亞】｜豐雲學堂2026 年 12 月</a></div><div class="news-meta">永豐金證券・12/14 08:08</div></div></li><li><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTFB6N0V0OXB2ajZadHhxSWliSEJtWDFJYkxGMlZ5OGtOQlRCcUdVSXFZRzF0YTZKRnllaFVPV1RRWlZXTWtZRHdvdnBHOA?oc=5" target="_blank" rel="noopener noreferrer">華爾街憂重演2018年Fed鷹派風暴！華許稱不特別關注股市、花旗示警標普500還有10%下跌風險</a></div><div class="news-meta">鉅亨網・12/14 07:41</div></div></li><li><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTE01V1MtSTlMNXZwR0NEUVp1Nms5ejZrcXRkdGhXbFN2Z244c1JDVHpQNVI1Z25DcDhJTllseHdfQ3RaY2tNVTJVSjFGVQ?oc=5" target="_blank" rel="noopener noreferrer">甲骨文美光財報來襲！Fed升息衝擊美股 AI交易能否扛住新一輪考驗？</a></div><div class="news-meta">鉅亨網・12/14 06:03</div></div></li></ol>
+      <ol class="news-list"><li><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiiAJBVV95cUxOVHFueC1HUDFjakZEZmdwMjBjVHRVRUtZSzZvNjVnNmh6SDRkczdWeDNsVXJEUEo5SjhDVHRseUpzZkpHNGEtM1JlMHc0R3p6T0NheTBLN3gtaVFGWjhpTHpVTWI1ZVp2VF9vM01wRnR4U0libzh5a3lFTWY1MnFVVTU5Tl84Wmd0NTdlZjFOMHNmS0tBUnIxQ1dnZ040NnNlcElrTEVuLTJWZnY3cjBtb0xKYlNFdWtDTjFYYUdWNjNDSGJpVHRmZFZJZ2hweXpFRzUwcXJZNk9pUk43SXFEX3hsTmwxT3NuNDhqRk9PMENZNDRzcmk1X25MeUphMHgtMFZPQjdOYTk?oc=5" target="_blank" rel="noopener noreferrer">台股早盤漲逾700點！台積電漲35元至2045元</a></div><div class="news-meta">Yahoo新聞・12/14 09:17</div></div></li><li><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTFBFeDRxejNsb1dXOTFkb3hIaldJVzYwelBXWFE2MUdwOXl2U2tCVDJMY256LXlCSzFjc2dYZ1ByeUlTWnREUE1xMUFTZWQ?oc=5" target="_blank" rel="noopener noreferrer">台股「股匯雙殺」狂瀉2,065點！外資本周「連5砍」提款近1,300億</a></div><div class="news-meta">聚財網・12/14 09:05</div></div></li><li><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMipwVBVV95cUxNWlhhb3JsNWdoTE5pdmJQWllSU2FzaXUtbkhER2l6UGhzSDJyY2ZGVEhwMkdFNGZkRmw0NGpMYnh3NFc4VWl2M0xPaGhqZVF3NW9qajlGUW9LTXg1aWdjQWdUa0thVVFSTXNnbnhBRVhhajZsZDE0SUdXMVVXRzRzckgyVHQ1ZElEeFR4TnR0djdVQ2tIZW1iZGcxd3FEWGd4YjFNWHV0dExoa0VVZEgycmx2ZmEtMXJibGpNV2d2clMyNVpDQ0F1Vm5qS3JSMlhKMFVRNFVQTWNGRElmZ05rUl9YalQ4blZ1OFFuSVQ4bHNuMkZfelZ0QVJTdXBld2dZdUZqTXNRSmtXSnk3SnNicXc5UzZYaHNXc0x5bTFmZ1BHTzdZWk9QS3Z6VUU5NnZteWpOWjNCWEhtdE04V2FJeVlIdWVyMHFtZU14cDkxbEQyYzJSUU5JV0dsZXIweFZDQXdmdGZrdEhWYnNZcHR4R3hIeF96SWQ3MDEyQk92Nk1TSWx5SEt5aUYwM1ZhQUZVeVJSNUQ1MnFuUElXZXJTTmhzNWU2SnlQRjk5TXkzN3FDaUZFYjNYNGVtUGtVVFpuTEY5YnlaM1RiRWkycnBWVGtuT2EyM2tnYmtRbkZKQ2hNTmxfR1ctNmc2SmR1SkphZHk4VXNoRHFxUDBjNF9TMWJRWERHS2VqakhMN1hfWEJUMjMyTXVRY3NzVnRrTGxnWmFBNmZpX2RpZkNSOHkteTExRHg4TDFtR2JmeEp5Z05oRzJaZnM4ZzBVenQwaTJiRkp3b2llQXkxNmFCOUNzMHdHbkMwSkczQ3lJam1Xck9wUkdUYzMxOFdEc3BTZEl5SExYbjIyQlA0UUlkaXZERHVZaU1vUHM2VGtiNi1LRGRfRGZkTWk0?oc=5" target="_blank" rel="noopener noreferrer">【1214台股盤前】台股崩跌兩千點摜破所有均線，外資提款逾五百億，營收創高模範生鎖定【2465 麗臺】、【6672 騰輝電子-KY】、【3081 聯亞】｜豐雲學堂2026 年 12 月</a></div><div class="news-meta">永豐金證券・12/14 08:08</div></div></li><li><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE10b1U3VEN2TkQwNHMwckdTNDVNOFd6NWs4OUVFNGY3RDAxZ1NDSGluLUEtYzY0VVRRTEtveldwbEROWnFOS2F1RHdUSXJzdVk?oc=5" target="_blank" rel="noopener noreferrer">華爾街憂重演2018年Fed鷹派風暴！華許稱不特別關注股市、花旗示警標普500還有10%下跌風險</a></div><div class="news-meta">鉅亨網・12/14 07:55</div></div></li><li><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTE01V1MtSTlMNXZwR0NEUVp1Nms5ejZrcXRkdGhXbFN2Z244c1JDVHpQNVI1Z25DcDhJTllseHdfQ3RaY2tNVTJVSjFGVQ?oc=5" target="_blank" rel="noopener noreferrer">甲骨文美光財報來襲！Fed升息衝擊美股 AI交易能否扛住新一輪考驗？</a></div><div class="news-meta">鉅亨網・12/14 06:03</div></div></li></ol>
     </section>
     
 
@@ -1447,7 +1610,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="down">-16</b></span><span class="inst-i">投信 <b class="up">+34</b></span><span class="inst-i">自營 <b class="down">-1</b></span><span class="inst-i">合計 <b class="up">+16</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down cross" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 1,614.0，今日剛跌破（股價距均線 -5.5%）" title="5MA 1,614.0，今日剛跌破（股價距均線 -5.5%）">⚡5日▼</span><span class="ma-chip chip-down cross" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 1,594.5，今日剛跌破（股價距均線 -4.4%）" title="20MA 1,594.5，今日剛跌破（股價距均線 -4.4%）">⚡20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 2,234.5，低於（股價距均線 -31.8%）" title="60MA 2,234.5，低於（股價距均線 -31.8%）">60日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 1,916.1，低於（股價距均線 -20.4%）" title="240MA 1,916.1，低於（股價距均線 -20.4%）">240日▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>6 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+202.4%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+11.6%</b></span> <a class="rv-high" href="https://news.google.com/rss/articles/CBMikgFBVV95cUxQWGJ6cnBjcmUtN25weWp1N25PQXBKekd5dXcwOEdrcUpLZi0yTDZLZVhodDZRdkJwVENtMEFWN19Zc2JZSnVySDhIaEItTDlROGQ5LU1XMmctSHk3eFRNQmJnZ2JwZ244dE1QYm9VODZjS0tOSEdhaElxaGxDeTEwQ1RCaXlYeEpPTnluQ2dvemhmdw?oc=5" target="_blank" rel="noopener noreferrer" title="營收新高｜台視全球資訊網：聯亞營收連11個月創高，11月首破6億、月增12%">新高</a></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">6 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+202.4%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+11.6%</b></span> <a class="rv-high" href="https://news.google.com/rss/articles/CBMikgFBVV95cUxQWGJ6cnBjcmUtN25weWp1N25PQXBKekd5dXcwOEdrcUpLZi0yTDZLZVhodDZRdkJwVENtMEFWN19Zc2JZSnVySDhIaEItTDlROGQ5LU1XMmctSHk3eFRNQmJnZ2JwZ244dE1QYm9VODZjS0tOSEdhaElxaGxDeTEwQ1RCaXlYeEpPTnluQ2dvemhmdw?oc=5" target="_blank" rel="noopener noreferrer" title="營收新高｜台視全球資訊網：聯亞營收連11個月創高，11月首破6億、月增12%">新高</a></span></dd>
           </dl>
           <p class="advice">法人合計仍買超 16 張，但股價已轉弱；可先降部分比重，待均線止穩再評估回補。基本面仍佳，減碼後可待止穩再接回。</p>
           <details class="more-details">
@@ -1507,7 +1670,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="up">+51</b></span><span class="inst-i">投信 <b class="flat">0</b></span><span class="inst-i">自營 <b class="down">-166</b></span><span class="inst-i">合計 <b class="down">-114</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down cross" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 124.6，今日剛跌破（股價距均線 -2.9%）" title="5MA 124.6，今日剛跌破（股價距均線 -2.9%）">⚡5日▼</span><span class="ma-chip chip-up" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 115.1，站上（股價距均線 +5.1%）" title="20MA 115.1，站上（股價距均線 +5.1%）">20日▲</span><span class="ma-chip chip-up" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 115.8，站上（股價距均線 +4.5%）" title="60MA 115.8，站上（股價距均線 +4.5%）">60日▲</span><span class="ma-chip chip-up" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 95.1，站上（股價距均線 +27.3%）" title="240MA 95.1，站上（股價距均線 +27.3%）">240日▲</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>5 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+61.8%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-11.4%</b></span></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">5 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+61.8%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-11.4%</b></span></span></dd>
           </dl>
           <p class="advice">法人合計賣超 114 張，賣壓未歇；反彈至均線附近量縮時分批減碼，不急著攤平。</p>
           <details class="more-details">
@@ -1567,12 +1730,12 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="down">-58</b></span><span class="inst-i">投信 <b class="flat">0</b></span><span class="inst-i">自營 <b class="up">+17</b></span><span class="inst-i">合計 <b class="down">-41</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down cross" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 756.0，今日剛跌破（股價距均線 -4.8%）" title="5MA 756.0，今日剛跌破（股價距均線 -4.8%）">⚡5日▼</span><span class="ma-chip chip-down cross" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 764.9，今日剛跌破（股價距均線 -5.9%）" title="20MA 764.9，今日剛跌破（股價距均線 -5.9%）">⚡20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 1,111.0，低於（股價距均線 -35.2%）" title="60MA 1,111.0，低於（股價距均線 -35.2%）">60日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 1,219.6，低於（股價距均線 -41.0%）" title="240MA 1,219.6，低於（股價距均線 -41.0%）">240日▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>3 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+39.9%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+6.1%</b></span> <a class="rv-high" href="https://news.google.com/rss/articles/CBMikgFBVV95cUxPYjl6anlkSFNGNDdrTTJYeVlhT2x4Vnhnd3FIRmtBOGdyVTNzNmlnT3pVdjFjTGFzYUkwOThSaV9KbjVJSllJOC1rai1sUzM5QnBoRk1BVmJTbTJYUGNUaklxNmdDemF5Z2JUQzk3cTh5SUtTZ0x6UXVUSXBzMTZqcEMyRXA3bEJsa2R3RzVsMWdiZw?oc=5" target="_blank" rel="noopener noreferrer" title="營收新高｜MoneyDJ：雍智科技營收連四月創高/前11月年增31%；Q4拚續寫新猷 - 新聞">新高</a></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">3 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+39.9%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+6.1%</b></span> <a class="rv-high" href="https://news.google.com/rss/articles/CBMikgFBVV95cUxPYjl6anlkSFNGNDdrTTJYeVlhT2x4Vnhnd3FIRmtBOGdyVTNzNmlnT3pVdjFjTGFzYUkwOThSaV9KbjVJSllJOC1rai1sUzM5QnBoRk1BVmJTbTJYUGNUaklxNmdDemF5Z2JUQzk3cTh5SUtTZ0x6UXVUSXBzMTZqcEMyRXA3bEJsa2R3RzVsMWdiZw?oc=5" target="_blank" rel="noopener noreferrer" title="營收新高｜MoneyDJ：雍智科技營收連四月創高/前11月年增31%；Q4拚續寫新猷 - 新聞">新高</a></span></dd>
           </dl>
           <p class="advice">法人合計賣超 41 張，賣壓未歇；反彈至均線附近量縮時分批減碼，不急著攤平。</p>
           <details class="more-details">
             <summary class="more-summary">
-              <span>詳細分析・新聞 1 則</span>
+              <span>詳細分析</span>
               <span class="chevron-sm">▾</span>
             </summary>
             <div class="more-body">
@@ -1598,7 +1761,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNdHNUUG1kVUJNcXhjRTVvYjBpNkVzeWpoOGVrTkZKejVQOEZxeEJPWkhSeEVlWU5teWhnRGR3dWcyX1pBWjZYME5KMGJ5QUlXTnNEZkZ5N19DUks1Wjl6TDFDdm5IbGpZSGIxTElvTUo1MmE2Z2FJNFRVeGNwTmZPejRqLUNTQXdqNGN3UnJFZXJJdw?oc=5" target="_blank" rel="noopener noreferrer">雍智科技營收連四月創高/前11月年增31%；Q4拚續寫新猷</a> <span class="news-meta">(台視全球資訊網 · 12/07 11:12 · 6 天前)</span></li></ul>
+              <div class="news-empty">重點摘要：獲利創高後短線震盪放大，嚴守月線支撐與獲利紀律。</div>
             </div>
             </div>
           </details>
@@ -1627,7 +1790,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="down">-7,111</b></span><span class="inst-i">投信 <b class="up">+70</b></span><span class="inst-i">自營 <b class="down">-250</b></span><span class="inst-i">合計 <b class="down">-7,292</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 2,102.0，低於（股價距均線 -4.4%）" title="5MA 2,102.0，低於（股價距均線 -4.4%）">5日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 2,167.5，低於（股價距均線 -7.3%）" title="20MA 2,167.5，低於（股價距均線 -7.3%）">20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 2,334.1，低於（股價距均線 -13.9%）" title="60MA 2,334.1，低於（股價距均線 -13.9%）">60日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 2,161.9，低於（股價距均線 -7.0%）" title="240MA 2,161.9，低於（股價距均線 -7.0%）">240日▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>5,619 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+63.5%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-4.2%</b></span></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">5,619 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+63.5%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-4.2%</b></span></span></dd>
           </dl>
           <p class="advice">法人賣超 7,292 張 且均線全破；暫不承接，待賣壓收斂與月線止穩。</p>
           <details class="more-details">
@@ -1658,7 +1821,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE5Ndzh2djV2WGxtZ1IwSzIyZWpjV1hCZlJ2R05GX08xR0NmMEFETDNhbnA3bGN3cnFfdF9NdWZtRnRsM2J3Z1lQTmZENHlvb2FaSHZVWEJR?oc=5" target="_blank" rel="noopener noreferrer">台積電（2330）配息時間表｜一年配幾次？最後買進日怎麼看？</a> <span class="news-meta">(口袋證券 · 12/11 16:00 · 2 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTE5oWDl1VDk4X2NDcUV6N19DWldyRFVManU0LU5kTEt3bVZIWjBxRTVBeWNLb3NsVTVMVmh1OTl3T1lnZ19Tb0hVUTItNA?oc=5" target="_blank" rel="noopener noreferrer">台積電11月營收5619億寫史上次高！前11月首破5兆大關 達人：Q4輕鬆達標</a> <span class="news-meta">(三立新聞 · 12/10 16:18 · 3 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMihgNBVV95cUxPR0JGSllqZ3FSb2JSVEpmTlRxRlRiRS1UbFhFbGZnRk9KZmJUc3lsdzRnUDlhVUFZMEp5NFd1R05jREpJS3RVaFBPZnJBZlBoVHM2T1owVG9DdTVpRDd2d2ZEVnNDRl9jVnpPX09QZl9tQng4ZXhHNFEwZ3Z3MUs3c3BxNHJHNk80THpwcWxYSFgzLXdDbnRRdWI2NVBWVnBVOXFVRXVQNTM2Wkk4blJjYTctXzZqeDYtbWVYS1JnSU0tbTF6V29JSENwTjZDNjZtSXIxazFoYlNEMVpFZkJBa281Smp1VW0zMGtTV0EwLVg4Zi1BSHMzd0JCNGJjemg0MjBxMmpKSTNBVVFwRndFYmxqNFk3S09RMzl3RG5tYUxyZk52TndRMm0yN3hFRS1GMkgxRnVmb3hEanZ1MXNaYTJuUHFXQnRtWTJCWmZWTWJQSTA5Xy1wLVNMYnJTbUc1Y2E1ODJEZklHZEZ5NDdfcVl2VTdGT3lWM3dJakRkWFNoT2dRQUE?oc=5" target="_blank" rel="noopener noreferrer">台積電秒填息！改季配息第24次達陣 1815億元股利明年1月入帳</a> <span class="news-meta">(Yahoo股市 · 12/10 09:36 · 4 天前)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE5Ndzh2djV2WGxtZ1IwSzIyZWpjV1hCZlJ2R05GX08xR0NmMEFETDNhbnA3bGN3cnFfdF9NdWZtRnRsM2J3Z1lQTmZENHlvb2FaSHZVWEJR?oc=5" target="_blank" rel="noopener noreferrer">台積電（2330）配息時間表｜一年配幾次？最後買進日怎麼看？</a> <span class="news-meta">(口袋證券 · 12/11 16:00 · 2 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTE9WWW9PT2QyYkxNejdCZEl4Qk1YREY1bDlMUDBKb1o4Ri1MRnI5b25fMVZMV3lmVDBoQXJZUW9DRm52SkUzdGwxWnUtNmo3OC1YLUp5QVl4SElMNjRnQzE5SVEzQy1NQQ?oc=5" target="_blank" rel="noopener noreferrer">台積電（2330）11 月營收 5,619 億元，前 11 月突破 5 兆元</a> <span class="news-meta">(口袋證券 · 12/10 16:14 · 3 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMihgNBVV95cUxPR0JGSllqZ3FSb2JSVEpmTlRxRlRiRS1UbFhFbGZnRk9KZmJUc3lsdzRnUDlhVUFZMEp5NFd1R05jREpJS3RVaFBPZnJBZlBoVHM2T1owVG9DdTVpRDd2d2ZEVnNDRl9jVnpPX09QZl9tQng4ZXhHNFEwZ3Z3MUs3c3BxNHJHNk80THpwcWxYSFgzLXdDbnRRdWI2NVBWVnBVOXFVRXVQNTM2Wkk4blJjYTctXzZqeDYtbWVYS1JnSU0tbTF6V29JSENwTjZDNjZtSXIxazFoYlNEMVpFZkJBa281Smp1VW0zMGtTV0EwLVg4Zi1BSHMzd0JCNGJjemg0MjBxMmpKSTNBVVFwRndFYmxqNFk3S09RMzl3RG5tYUxyZk52TndRMm0yN3hFRS1GMkgxRnVmb3hEanZ1MXNaYTJuUHFXQnRtWTJCWmZWTWJQSTA5Xy1wLVNMYnJTbUc1Y2E1ODJEZklHZEZ5NDdfcVl2VTdGT3lWM3dJakRkWFNoT2dRQUE?oc=5" target="_blank" rel="noopener noreferrer">台積電秒填息！改季配息第24次達陣 1815億元股利明年1月入帳</a> <span class="news-meta">(Yahoo股市 · 12/10 09:36 · 4 天前)</span></li></ul>
             </div>
             </div>
           </details>
@@ -1687,7 +1850,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="down">-821</b></span><span class="inst-i">投信 <b class="down">-2,341</b></span><span class="inst-i">自營 <b class="down">-276</b></span><span class="inst-i">合計 <b class="down">-3,438</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 1,039.0，低於（股價距均線 -8.1%）" title="5MA 1,039.0，低於（股價距均線 -8.1%）">5日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 1,079.8，低於（股價距均線 -11.6%）" title="20MA 1,079.8，低於（股價距均線 -11.6%）">20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 1,438.9，低於（股價距均線 -33.6%）" title="60MA 1,438.9，低於（股價距均線 -33.6%）">60日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 1,613.4，低於（股價距均線 -40.8%）" title="240MA 1,613.4，低於（股價距均線 -40.8%）">240日▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>720 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+42.4%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-3.6%</b></span></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">720 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+42.4%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-3.6%</b></span></span></dd>
           </dl>
           <p class="advice">法人合計賣超 3,438 張，賣壓未歇；反彈至均線附近量縮時分批減碼，不急著攤平。</p>
           <details class="more-details">
@@ -1747,7 +1910,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="down">-75</b></span><span class="inst-i">投信 <b class="flat">0</b></span><span class="inst-i">自營 <b class="down">-25</b></span><span class="inst-i">合計 <b class="down">-99</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down cross" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 4,221.0，今日剛跌破（股價距均線 -5.7%）" title="5MA 4,221.0，今日剛跌破（股價距均線 -5.7%）">⚡5日▼</span><span class="ma-chip chip-down cross" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 4,240.0，今日剛跌破（股價距均線 -6.1%）" title="20MA 4,240.0，今日剛跌破（股價距均線 -6.1%）">⚡20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 4,773.8，低於（股價距均線 -16.6%）" title="60MA 4,773.8，低於（股價距均線 -16.6%）">60日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 4,647.1，低於（股價距均線 -14.4%）" title="240MA 4,647.1，低於（股價距均線 -14.4%）">240日▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>23 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+79.6%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+3.6%</b></span> <a class="rv-high" href="https://news.google.com/rss/articles/CBMikAFBVV95cUxNNW5XZUVLcHBqSEl5UTdxc3czTndaTnJnUW9HdGxKU2c4bF9sOW9BcXU3Mk5CTVdvVVpoU2sxU0txYS1XRlFfRUVvQnhBcWcyLTJuQkFteWE0eklLczlwVW9HOWQ4VFhsZ0x5Z0E5eEdqTVpWTmIwRkNiYk1nMVA5UHpvQnFGbVhVRU1RZlJmNEg?oc=5" target="_blank" rel="noopener noreferrer" title="營收歷史新高｜CMoney投資網誌：【即時新聞】旺矽11月營收23.13億創歷史新高，AI測試需求帶動出貨動能！">新高</a></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">23 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+79.6%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+3.6%</b></span> <a class="rv-high" href="https://news.google.com/rss/articles/CBMikAFBVV95cUxNNW5XZUVLcHBqSEl5UTdxc3czTndaTnJnUW9HdGxKU2c4bF9sOW9BcXU3Mk5CTVdvVVpoU2sxU0txYS1XRlFfRUVvQnhBcWcyLTJuQkFteWE0eklLczlwVW9HOWQ4VFhsZ0x5Z0E5eEdqTVpWTmIwRkNiYk1nMVA5UHpvQnFGbVhVRU1RZlJmNEg?oc=5" target="_blank" rel="noopener noreferrer" title="營收歷史新高｜CMoney投資網誌：【即時新聞】旺矽11月營收23.13億創歷史新高，AI測試需求帶動出貨動能！">新高</a></span></dd>
           </dl>
           <p class="advice">法人合計賣超 99 張，賣壓未歇；反彈至均線附近量縮時分批減碼，不急著攤平。</p>
           <details class="more-details">
@@ -1807,7 +1970,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="up">+446</b></span><span class="inst-i">投信 <b class="down">-175</b></span><span class="inst-i">自營 <b class="down">-3</b></span><span class="inst-i">合計 <b class="up">+267</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-up" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 3,046.0，站上（股價距均線 +1.6%）" title="5MA 3,046.0，站上（股價距均線 +1.6%）">5日▲</span><span class="ma-chip chip-up" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 2,329.8，站上（股價距均線 +32.8%）" title="20MA 2,329.8，站上（股價距均線 +32.8%）">20日▲</span><span class="ma-chip chip-up" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 2,564.8，站上（股價距均線 +20.7%）" title="60MA 2,564.8，站上（股價距均線 +20.7%）">60日▲</span><span class="ma-chip chip-up" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 2,657.8，站上（股價距均線 +16.5%）" title="240MA 2,657.8，站上（股價距均線 +16.5%）">240日▲</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>4 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+9.7%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-47.8%</b></span></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">4 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+9.7%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-47.8%</b></span></span></dd>
           </dl>
           <p class="advice">法人買超 267 張、4 條均線全數站上；量能續增且守住月線可續抱，暫不追價。</p>
           <details class="more-details">
@@ -1867,7 +2030,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="up">+349</b></span><span class="inst-i">投信 <b class="down">-66</b></span><span class="inst-i">自營 <b class="down">-67</b></span><span class="inst-i">合計 <b class="up">+215</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 3,896.0，低於（股價距均線 -7.9%）" title="5MA 3,896.0，低於（股價距均線 -7.9%）">5日▼</span><span class="ma-chip chip-down cross" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 3,733.8，今日剛跌破（股價距均線 -3.9%）" title="20MA 3,733.8，今日剛跌破（股價距均線 -3.9%）">⚡20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 4,548.9，低於（股價距均線 -21.1%）" title="60MA 4,548.9，低於（股價距均線 -21.1%）">60日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 4,048.2，低於（股價距均線 -11.3%）" title="240MA 4,048.2，低於（股價距均線 -11.3%）">240日▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>265 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+226.1%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+8.3%</b></span></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">265 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+226.1%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+8.3%</b></span></span></dd>
           </dl>
           <p class="advice">法人合計仍買超 215 張，但股價已轉弱；可先降部分比重，待均線止穩再評估回補。基本面仍佳，減碼後可待止穩再接回。</p>
           <details class="more-details">
@@ -1927,7 +2090,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="up">+7</b></span><span class="inst-i">投信 <b class="flat">0</b></span><span class="inst-i">自營 <b class="down">-2</b></span><span class="inst-i">合計 <b class="up">+5</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 95.6，低於（股價距均線 -6.7%）" title="5MA 95.6，低於（股價距均線 -6.7%）">5日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 100.5，低於（股價距均線 -11.2%）" title="20MA 100.5，低於（股價距均線 -11.2%）">20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 120.1，低於（股價距均線 -25.7%）" title="60MA 120.1，低於（股價距均線 -25.7%）">60日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 158.2，低於（股價距均線 -43.6%）" title="240MA 158.2，低於（股價距均線 -43.6%）">240日▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>6,880 萬</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="down">-26.9%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-11.6%</b></span></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">6,880 萬</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="down">-26.9%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-11.6%</b></span></span></dd>
           </dl>
           <p class="advice">法人合計仍買超 5 張，但股價已轉弱；可先降部分比重，待均線止穩再評估回補。</p>
           <details class="more-details">
@@ -1987,7 +2150,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="down">-59</b></span><span class="inst-i">投信 <b class="flat">0</b></span><span class="inst-i">自營 <b class="down">-10</b></span><span class="inst-i">合計 <b class="down">-69</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 58.8，低於（股價距均線 -4.1%）" title="5MA 58.8，低於（股價距均線 -4.1%）">5日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 59.8，低於（股價距均線 -5.7%）" title="20MA 59.8，低於（股價距均線 -5.7%）">20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 69.8，低於（股價距均線 -19.2%）" title="60MA 69.8，低於（股價距均線 -19.2%）">60日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 80.5，低於（股價距均線 -29.9%）" title="240MA 80.5，低於（股價距均線 -29.9%）">240日▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>4 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="down">-17.7%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-6.0%</b></span></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">4 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="down">-17.7%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-6.0%</b></span></span></dd>
           </dl>
           <p class="advice">法人合計賣超 69 張，賣壓未歇；反彈至均線附近量縮時分批減碼，不急著攤平。</p>
           <details class="more-details">
@@ -2047,12 +2210,12 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="down">-465</b></span><span class="inst-i">投信 <b class="up">+98</b></span><span class="inst-i">自營 <b class="down">-1,430</b></span><span class="inst-i">合計 <b class="down">-1,797</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 155.4，低於（股價距均線 -4.1%）" title="5MA 155.4，低於（股價距均線 -4.1%）">5日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 159.0，低於（股價距均線 -6.3%）" title="20MA 159.0，低於（股價距均線 -6.3%）">20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 174.8，低於（股價距均線 -14.8%）" title="60MA 174.8，低於（股價距均線 -14.8%）">60日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 157.2，低於（股價距均線 -5.2%）" title="240MA 157.2，低於（股價距均線 -5.2%）">240日▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>5,609 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+99.9%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+39.3%</b></span> <a class="rv-high" href="https://news.google.com/rss/articles/CBMivgJBVV95cUxOY2JXQnMyemNEREFWc1pTbUljN3hpMmQ2Ujc3d1pJZElnSGV6eFUyUVpjWE12ZFpIWHVKS1dGMm9Ic0NQSm1xMjNBY2RFbFpQNzIzbXpVV2JXcXQ4cm1raC04YkZrRkRuMXZSRkZzUk56R09KeF9mWFpjODBYZncyMEd5SkxYU1Nsc3lMNDRFSVo3T1dkRXp4T0V2d0lFNGlVVFplQU96Qjh6ZTRrck5pcG1ScmdLbXNPUG5iOERzZEJ0Y05sdkFRQWtnaU5udGloamsxTzlYWUJHRkJyYm12eXRXMXNmdl91RHhuMko1azAtbVo0dGZPaVRCZlFVdXJJTUVDTjBoWXNJeFV1aHBkLTF2THIxVnJBVncxVlc1RjV3eENBQkt3RW5nTEt4eE9ZWnM4TjFwZlhFNW16N0E?oc=5" target="_blank" rel="noopener noreferrer" title="營收新高｜Yahoo股市：首破5千億元！緯創11月營收衝5608億元 刷新紀錄">新高</a></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">5,609 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+99.9%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+39.3%</b></span> <a class="rv-high" href="https://news.google.com/rss/articles/CBMivgJBVV95cUxOY2JXQnMyemNEREFWc1pTbUljN3hpMmQ2Ujc3d1pJZElnSGV6eFUyUVpjWE12ZFpIWHVKS1dGMm9Ic0NQSm1xMjNBY2RFbFpQNzIzbXpVV2JXcXQ4cm1raC04YkZrRkRuMXZSRkZzUk56R09KeF9mWFpjODBYZncyMEd5SkxYU1Nsc3lMNDRFSVo3T1dkRXp4T0V2d0lFNGlVVFplQU96Qjh6ZTRrck5pcG1ScmdLbXNPUG5iOERzZEJ0Y05sdkFRQWtnaU5udGloamsxTzlYWUJHRkJyYm12eXRXMXNmdl91RHhuMko1azAtbVo0dGZPaVRCZlFVdXJJTUVDTjBoWXNJeFV1aHBkLTF2THIxVnJBVncxVlc1RjV3eENBQkt3RW5nTEt4eE9ZWnM4TjFwZlhFNW16N0E?oc=5" target="_blank" rel="noopener noreferrer" title="營收新高｜Yahoo股市：首破5千億元！緯創11月營收衝5608億元 刷新紀錄">新高</a></span></dd>
           </dl>
           <p class="advice">法人賣超 1,797 張 且均線全破；暫不承接，待賣壓收斂與月線止穩。</p>
           <details class="more-details">
             <summary class="more-summary">
-              <span>詳細分析・新聞 2 則</span>
+              <span>詳細分析・新聞 3 則</span>
               <span class="chevron-sm">▾</span>
             </summary>
             <div class="more-body">
@@ -2078,7 +2241,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMi1gJBVV95cUxOTjJuQWlMLS1RelpJTzNGR3Q0WmowTEtfVEJEejNzZ0J1UVZfdE94X21nek41RC1pMnl3S2M3bWZyMHFVQ0xVVXBfcTdxSnpoM1BRLXZ3aW8tZGdPQVJRcko2cmlxSEZ1RzlwM2hxdEhZQzRPS2lpSU5xbHBabE8xZVBicU91U0RfZ2F3WkNQVDRrdnZSejlpME9EWmZOSjREVzhSdl9jY2VpcE1haXlLenhUc0F1a1hNdUtDM1VNZ0U2d2VwemEyNW5QZl9iUS1mdTVJTXk3cjNyVDY0ZGUwMWMzSHpDTjd4MkVhZk9FYXVNYkc2ZDNnZXZOSWdzZnVhT2hCTFFzdlVlOU8wSllicExpYzRlRmRscmJOREFHazJ3R21SZ2VRWTQ1R1FZcVl0M0ZGLWxyNTZDa0NUMWxkTWdySEJfQXJpRmNHZE1OWGFDUWJPdnc?oc=5" target="_blank" rel="noopener noreferrer">34萬股東心痛！緯創跌逾5%失守150元 從高點回落近3成</a> <span class="news-meta">(Yahoo股市 · 12/11 13:18 · 2 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMihwVBVV95cUxQTTllbXExZzg2UnNodW9SS0FhampPU0VZN0YxQ2xvVzlPOENCckM4dUJtSzl2RkRRdzBjbGc1azQ5aHlCX3JTUnZfTm9TdGNXNnJJcVVFRmJzbWJfSGV4T0w2Y09Sd0dTRXhrdEw0OTRHcTc3RWN5TDhRRXBpS2Vjakt4ZnJ2dlk0WmtMZ2pQd0JWUjViX1BPYWRuM0N5dWY0VE0xREliVUNoSTZQUzZ4ZnZ4Q1JWQjVydHdVNEQwRGhkQ25WQWhEY3VLSjdHRW1KOF9aSFc4dWlVTEloMTYxUnhBSXRfRFlodHJPcFF6Ukk2YUNOS2JjOU5uWDY0RGFGVlV0NXhlVkxvT3RXVmRYU19YM0lheTJwSmZuVjNLcDBrQmJNRlVxbHZ1a2NUNTI3TVR1cXM1REhkUHE4cFNHcmFVRFRqY29LTWdoZGkzeDFhdHRaMC11dkU5aUtSeXhzenpWN0loeW02RFVRYXFVSVY5SGpUbk1RSDViemYwOHRESXNrZGFZQW5nTVZlMWdTeFBiejR1MWx2dHAydjQ0MnNNYzhRWmdQZzA4OS1BeExsSWhJWmwta2toOG9YMjhtX1o1MW81WVNxVHRGOFF2MnBGbkRua1RFLWlIRTdaVTh2UU1RaGhLakJZSllwRWRva2ZUaW5fSzQ4T3REZmdjejhHNnZpTGFzbU9XOGZ3X2ZPc0JKQXM2b3ZLYnRqMXVXQmFIbV9mU0tfbWMzcG1MdVpReGVwOERzWkxHZkdtRTdVZ1ZETTRjd09YNEVSMVhVVThqLVpiRU1oOHltVExPaE0yU0lyWlFUUjQyeUxGdnp1eTFzTkdVc2tpOTBhZnpCZTR5QlNxcw?oc=5" target="_blank" rel="noopener noreferrer">輝達 10-Q 重查台灣出貨，台積電、鴻海、緯創 11 月營收卻逆勢創高！AI 伺服器 ODM 與電源供應鏈衝擊全解析</a> <span class="news-meta">(永豐金證券 · 12/11 11:07 · 2 天前)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMi1gJBVV95cUxOTjJuQWlMLS1RelpJTzNGR3Q0WmowTEtfVEJEejNzZ0J1UVZfdE94X21nek41RC1pMnl3S2M3bWZyMHFVQ0xVVXBfcTdxSnpoM1BRLXZ3aW8tZGdPQVJRcko2cmlxSEZ1RzlwM2hxdEhZQzRPS2lpSU5xbHBabE8xZVBicU91U0RfZ2F3WkNQVDRrdnZSejlpME9EWmZOSjREVzhSdl9jY2VpcE1haXlLenhUc0F1a1hNdUtDM1VNZ0U2d2VwemEyNW5QZl9iUS1mdTVJTXk3cjNyVDY0ZGUwMWMzSHpDTjd4MkVhZk9FYXVNYkc2ZDNnZXZOSWdzZnVhT2hCTFFzdlVlOU8wSllicExpYzRlRmRscmJOREFHazJ3R21SZ2VRWTQ1R1FZcVl0M0ZGLWxyNTZDa0NUMWxkTWdySEJfQXJpRmNHZE1OWGFDUWJPdnc?oc=5" target="_blank" rel="noopener noreferrer">34萬股東心痛！緯創跌逾5%失守150元 從高點回落近3成</a> <span class="news-meta">(Yahoo股市 · 12/11 13:18 · 2 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMihwVBVV95cUxQTTllbXExZzg2UnNodW9SS0FhampPU0VZN0YxQ2xvVzlPOENCckM4dUJtSzl2RkRRdzBjbGc1azQ5aHlCX3JTUnZfTm9TdGNXNnJJcVVFRmJzbWJfSGV4T0w2Y09Sd0dTRXhrdEw0OTRHcTc3RWN5TDhRRXBpS2Vjakt4ZnJ2dlk0WmtMZ2pQd0JWUjViX1BPYWRuM0N5dWY0VE0xREliVUNoSTZQUzZ4ZnZ4Q1JWQjVydHdVNEQwRGhkQ25WQWhEY3VLSjdHRW1KOF9aSFc4dWlVTEloMTYxUnhBSXRfRFlodHJPcFF6Ukk2YUNOS2JjOU5uWDY0RGFGVlV0NXhlVkxvT3RXVmRYU19YM0lheTJwSmZuVjNLcDBrQmJNRlVxbHZ1a2NUNTI3TVR1cXM1REhkUHE4cFNHcmFVRFRqY29LTWdoZGkzeDFhdHRaMC11dkU5aUtSeXhzenpWN0loeW02RFVRYXFVSVY5SGpUbk1RSDViemYwOHRESXNrZGFZQW5nTVZlMWdTeFBiejR1MWx2dHAydjQ0MnNNYzhRWmdQZzA4OS1BeExsSWhJWmwta2toOG9YMjhtX1o1MW81WVNxVHRGOFF2MnBGbkRua1RFLWlIRTdaVTh2UU1RaGhLakJZSllwRWRva2ZUaW5fSzQ4T3REZmdjejhHNnZpTGFzbU9XOGZ3X2ZPc0JKQXM2b3ZLYnRqMXVXQmFIbV9mU0tfbWMzcG1MdVpReGVwOERzWkxHZkdtRTdVZ1ZETTRjd09YNEVSMVhVVThqLVpiRU1oOHltVExPaE0yU0lyWlFUUjQyeUxGdnp1eTFzTkdVc2tpOTBhZnpCZTR5QlNxcw?oc=5" target="_blank" rel="noopener noreferrer">輝達 10-Q 重查台灣出貨，台積電、鴻海、緯創 11 月營收卻逆勢創高！AI 伺服器 ODM 與電源供應鏈衝擊全解析</a> <span class="news-meta">(永豐金證券 · 12/11 11:07 · 3 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTFBGU3AyZ3pCTDU5NXdQdEh4NDZvSkRHN0h4Zkp6bEk1aE10NklELTBUdW9qZFMwNnJNVzdpQktfeUMxaGpxT2tlMVltTXNWWWRh0gFWQVVfeXFMTlViSjU4aUxwWXVlTmxtbU5mSUNfZTc2dGVKS1NRbVBDMUd4dTRXblNQYllEcmk3OVZkZ3I0enBlUloxUHRBbm9udnhXU3hmNEZfek5HMUE?oc=5" target="_blank" rel="noopener noreferrer">期貨商論壇／緯創期 待量上攻</a> <span class="news-meta">(UDN · 12/11 01:32 · 3 天前)</span></li></ul>
             </div>
             </div>
           </details>
@@ -2107,7 +2270,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="up">+1,071</b></span><span class="inst-i">投信 <b class="down">-103</b></span><span class="inst-i">自營 <b class="down">-115</b></span><span class="inst-i">合計 <b class="up">+853</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 1,462.0，低於（股價距均線 -4.2%）" title="5MA 1,462.0，低於（股價距均線 -4.2%）">5日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 1,509.0，低於（股價距均線 -7.2%）" title="20MA 1,509.0，低於（股價距均線 -7.2%）">20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 1,813.6，低於（股價距均線 -22.8%）" title="60MA 1,813.6，低於（股價距均線 -22.8%）">60日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 1,669.0，低於（股價距均線 -16.1%）" title="240MA 1,669.0，低於（股價距均線 -16.1%）">240日▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>1,716 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+77.1%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+3.9%</b></span></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">1,716 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+77.1%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+3.9%</b></span></span></dd>
           </dl>
           <p class="advice">法人買超 853 張，但股價仍在均線下；等站回月線再考慮加碼，先以觀察為主。</p>
           <details class="more-details">
@@ -2167,7 +2330,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="up">+47</b></span><span class="inst-i">投信 <b class="flat">0</b></span><span class="inst-i">自營 <b class="down">-34</b></span><span class="inst-i">合計 <b class="up">+13</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down cross" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 306.5，今日剛跌破（股價距均線 -2.8%）" title="5MA 306.5，今日剛跌破（股價距均線 -2.8%）">⚡5日▼</span><span class="ma-chip chip-up" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 235.2，站上（股價距均線 +26.7%）" title="20MA 235.2，站上（股價距均線 +26.7%）">20日▲</span><span class="ma-chip chip-up" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 200.9，站上（股價距均線 +48.3%）" title="60MA 200.9，站上（股價距均線 +48.3%）">60日▲</span><span class="ma-chip chip-up" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 175.9，站上（股價距均線 +69.4%）" title="240MA 175.9，站上（股價距均線 +69.4%）">240日▲</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>3 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+25.8%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+39.0%</b></span> <a class="rv-high" href="https://news.google.com/rss/articles/CBMicEFVX3lxTE1vbVpNUnJfZXZyaEVHYnZoSnhpTmZDMG9JVThveFRqNmJ1SFdMS0dmUGJMNlQxSVJyelhnTTBCcnNIZWdSZFZqN1BmTWQ3a2pXSndYNGlyREU2Z2tGbzVlUy1ZQ0xTX2JDVHJ6S1g0SzU?oc=5" target="_blank" rel="noopener noreferrer" title="營收新高｜非凡新聞台：熱門股／資安股衝鋒！安碁資訊11月營收創高遭處置續衝新天價| 產經">新高</a></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">3 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+25.8%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+39.0%</b></span> <a class="rv-high" href="https://news.google.com/rss/articles/CBMicEFVX3lxTE1vbVpNUnJfZXZyaEVHYnZoSnhpTmZDMG9JVThveFRqNmJ1SFdMS0dmUGJMNlQxSVJyelhnTTBCcnNIZWdSZFZqN1BmTWQ3a2pXSndYNGlyREU2Z2tGbzVlUy1ZQ0xTX2JDVHJ6S1g0SzU?oc=5" target="_blank" rel="noopener noreferrer" title="營收新高｜非凡新聞台：熱門股／資安股衝鋒！安碁資訊11月營收創高遭處置續衝新天價| 產經">新高</a></span></dd>
           </dl>
           <p class="advice">法人合計仍買超 13 張，但股價已轉弱；可先降部分比重，待均線止穩再評估回補。基本面仍佳，減碼後可待止穩再接回。</p>
           <details class="more-details">
@@ -2198,7 +2361,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE1oaWU0Tlo3bk1yeUJGd0tWdGZhUFM5NmdqUzJkWHQ0WS02Y3ZaM3VIME1qcXN2aTRJTU5JenNJRkpnTzNzQ3RBemhmNGgtSnBL0gFWQVVfeXFMUGtKZTBWbWZZRVpZN0szZjNLbjVQSXlpSWxaTXFSUUwtT2I4c3ZXRi1LUWNZRVBISXVHWDl3My1sMDBxU3I3TllBNV8tZGpOMGNGUGpRR3c?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊11月EPS 1.29元</a> <span class="news-meta">(UDN · 12/10 00:00 · 4 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBtTmlpYTUtWUhSVjQzS2l4NGdIV0xMQlo0WV82TGo1VUl2MHNOMmg1S19JR19KMnUxNkxKVUktM3R5RHNta24zLThlSVFVckE5SXdHMTN4WUtYTm1yNFV0NFFwY1c?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 安碁資訊(6690)股價殺至跌停，跌停價272.5元，成交418張</a> <span class="news-meta">(TradingView · 12/08 10:18 · 6 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTFBDZ1VjQWxlTHVNRGFyaHpWQkduclJHSEZuSGZETm9Hc1dfbUtUR0N3dnBPOXBpdHNXR1cxMmVfbTNHX2o0NnZtWEZzUjdrUUhSLVFjZzZn0gFbQVVfeXFMT1ZxMHc0NjNzWFh4Z09uY05JTC14ZzNaWk44Mnp6ZENRRFVUeU16WnRjZDF6ampqN0xVZWUtTWJCWU1MVmgtWmhseXdwZ3Z3RjRxWnpNN095Q1Mxdw?oc=5" target="_blank" rel="noopener noreferrer">熱門股》資安股發威 安碁資訊新高價</a> <span class="news-meta">(自由財經 · 12/08 05:30 · 6 天前)</span></li></ul>
+              <ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE9POWxDU09rZXh6aDdOakg5ZHJLSF9JZVhqWFhxRXphemt3UHQwMk4tQ0dzeGg1MkcxNHd0MDRqRUVCRjhsRUt3MHJIQ0J1UkNi0gFWQVVfeXFMTW5HZ1pyRlZGZmtJY0JzRS0tMkx1S0dxVVBMVFNLeUZoUzFndWNvWm5Td0ZIbEp5c3pIdkxLOVE3QXJBa1E2YVdoOENJRTliV05DR2Z0YlE?oc=5" target="_blank" rel="noopener noreferrer">安碁資訊獲利／11月自結賺0.39億、EPS 1.29元 穩坐宏碁「老虎隊」股王</a> <span class="news-meta">(UDN · 12/09 16:54 · 4 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBtTmlpYTUtWUhSVjQzS2l4NGdIV0xMQlo0WV82TGo1VUl2MHNOMmg1S19JR19KMnUxNkxKVUktM3R5RHNta24zLThlSVFVckE5SXdHMTN4WUtYTm1yNFV0NFFwY1c?oc=5" target="_blank" rel="noopener noreferrer">盤中速報 - 安碁資訊(6690)股價殺至跌停，跌停價272.5元，成交418張</a> <span class="news-meta">(TradingView · 12/08 10:18 · 6 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTFBDZ1VjQWxlTHVNRGFyaHpWQkduclJHSEZuSGZETm9Hc1dfbUtUR0N3dnBPOXBpdHNXR1cxMmVfbTNHX2o0NnZtWEZzUjdrUUhSLVFjZzZn0gFbQVVfeXFMT1ZxMHc0NjNzWFh4Z09uY05JTC14ZzNaWk44Mnp6ZENRRFVUeU16WnRjZDF6ampqN0xVZWUtTWJCWU1MVmgtWmhseXdwZ3Z3RjRxWnpNN095Q1Mxdw?oc=5" target="_blank" rel="noopener noreferrer">熱門股》資安股發威 安碁資訊新高價</a> <span class="news-meta">(自由財經 · 12/08 05:30 · 6 天前)</span></li></ul>
             </div>
             </div>
           </details>
@@ -2227,7 +2390,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="up">+1,283</b></span><span class="inst-i">投信 <b class="down">-1,758</b></span><span class="inst-i">自營 <b class="up">+52</b></span><span class="inst-i">合計 <b class="down">-423</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 692.8，低於（股價距均線 -7.2%）" title="5MA 692.8，低於（股價距均線 -7.2%）">5日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 708.5，低於（股價距均線 -9.2%）" title="20MA 708.5，低於（股價距均線 -9.2%）">20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 740.6，低於（股價距均線 -13.2%）" title="60MA 740.6，低於（股價距均線 -13.2%）">60日▼</span><span class="ma-chip chip-up" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 636.9，站上（股價距均線 +1.0%）" title="240MA 636.9，站上（股價距均線 +1.0%）">240日▲</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">12月 <b>83 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <span class="muted">待公布</span></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-39.5%</b></span><span class="muted est" title="月增為推算值">（推算）</span><span class="rv-tail"> <a class="rv-src" href="https://news.google.com/rss/articles/CBMie0FVX3lxTFA1NEJxTjQxaUNmSVpsX2FhY2tGQ09Kdk1zU2p1bU9zMW5xY0V3UkQ4dW5pdGpVMy1tbnJDV0ViZjlHZUx2M3ZnbkdJeEJLdXNPejMteDNWY1hxWVVvMmxKaEczeHdLOWdEcHdZVlNlRUhCWEIzYXJUTl9Waw?oc=5" target="_blank" rel="noopener noreferrer" title="瑞昱12月營收83.33 億元">TechNews 科技新報</a></span></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">12月</span> <b class="rv-amt">83 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <span class="muted">待公布</span></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="down">-39.5%</b></span><span class="muted est" title="月增為推算值">（推算）</span><span class="rv-tail"> <a class="rv-src" href="https://news.google.com/rss/articles/CBMie0FVX3lxTFA1NEJxTjQxaUNmSVpsX2FhY2tGQ09Kdk1zU2p1bU9zMW5xY0V3UkQ4dW5pdGpVMy1tbnJDV0ViZjlHZUx2M3ZnbkdJeEJLdXNPejMteDNWY1hxWVVvMmxKaEczeHdLOWdEcHdZVlNlRUhCWEIzYXJUTl9Waw?oc=5" target="_blank" rel="noopener noreferrer" title="瑞昱12月營收83.33 億元">TechNews 科技新報</a></span></span></dd>
           </dl>
           <p class="advice">法人合計賣超 423 張，賣壓未歇；反彈至均線附近量縮時分批減碼，不急著攤平。</p>
           <details class="more-details">
@@ -2252,7 +2415,7 @@
         <span class="dim-val">網通與消費性晶片處於庫存去化與產品交替期，基本面復甦斜率尚待確認。</span>
       </div>
     </div>
-              <div class="sub-label">官方營收</div><div class="off-rev"><span class="rv-main">11月 <b>138 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+55.1%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+15.1%</b></span></span></div>
+              <div class="sub-label">官方營收</div><div class="off-rev"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">138 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+55.1%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+15.1%</b></span></span></div>
               <div class="sub-label">均線數值</div>
               <div class="sc-ma-row"><span class="ma-pill ma-txt-down"><span class="ma-tag">5MA下</span><span class="ma-val">692.8</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">20MA下</span><span class="ma-val">708.5</span></span><span class="ma-pill ma-txt-down"><span class="ma-tag">60MA下</span><span class="ma-val">740.6</span></span><span class="ma-pill ma-txt-up"><span class="ma-tag">240MA上</span><span class="ma-val">636.9</span></span></div>
               
@@ -2287,7 +2450,7 @@
           <dl class="kv">
             <dt>法人</dt><dd><span class="inst-row"><span class="inst-i">外資 <b class="down">-15</b></span><span class="inst-i">投信 <b class="up">+4</b></span><span class="inst-i">自營 <b class="down">-2</b></span><span class="inst-i">合計 <b class="down">-13</b><span class="inst-u"> 張</span></span></span></dd>
             <dt>均線</dt><dd class="ma-chip-row"><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="5MA 3,423.0，低於（股價距均線 -7.2%）" title="5MA 3,423.0，低於（股價距均線 -7.2%）">5日▼</span><span class="ma-chip chip-down cross" role="button" tabindex="0" aria-pressed="false" data-tip="20MA 3,441.5，今日剛跌破（股價距均線 -7.7%）" title="20MA 3,441.5，今日剛跌破（股價距均線 -7.7%）">⚡20日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="60MA 4,571.3，低於（股價距均線 -30.5%）" title="60MA 4,571.3，低於（股價距均線 -30.5%）">60日▼</span><span class="ma-chip chip-down" role="button" tabindex="0" aria-pressed="false" data-tip="240MA 6,274.2，低於（股價距均線 -49.4%）" title="240MA 6,274.2，低於（股價距均線 -49.4%）">240日▼</span></dd>
-            <dt>營收</dt><dd class="rv"><span class="rv-main">11月 <b>12 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+87.9%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+6.2%</b></span></span></dd>
+            <dt>營收</dt><dd class="rv"><span class="rv-main"><span class="rv-m">11月</span> <b class="rv-amt">12 億</b><span class="sep">・</span><span class="pc">年<span class="lb2">增</span> <b class="up">+87.9%</b></span><span class="sep">・</span><span class="pc">月<span class="lb2">增</span> <b class="up">+6.2%</b></span></span></dd>
           </dl>
           <p class="advice">法人合計賣超 13 張，賣壓未歇；反彈至均線附近量縮時分批減碼，不急著攤平。</p>
           <details class="more-details">
@@ -2329,7 +2492,7 @@
   <footer>
     <div class="foot-brand"><svg class="brand-logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="logo-bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0b1220"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#logo-bg2)"/><g stroke-linecap="round"><line x1="18" y1="27" x2="18" y2="49" stroke="#94a3b8" stroke-width="2.5"/><rect x="13.5" y="32" width="9" height="12" rx="2.5" fill="#94a3b8"/><line x1="32" y1="21" x2="32" y2="45" stroke="#e2e8f0" stroke-width="2.5"/><rect x="27.5" y="25" width="9" height="15" rx="2.5" fill="#e2e8f0"/><line x1="46" y1="11" x2="46" y2="40" stroke="#f87171" stroke-width="2.5"/><rect x="41.5" y="15" width="9" height="19" rx="2.5" fill="#ef4444"/></g><path d="M9 52 C 22 50, 34 44, 55 24" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><circle cx="55" cy="24" r="3.6" fill="#fbbf24"/></svg><span>持股日報</span></div>
     資料來源：Yahoo Finance 行情、證交所／櫃買中心三大法人、月營收（公開資訊觀測站為主，OpenAPI 補充）、Google News。<br>
-    <div class="foot-rules">判準：爆量＝成交量 ≥ 20 日均量 2 倍（放量 ≥ 1.5 倍）；漲停／跌停標示＝單日漲跌幅 ≥ +9.6%／≤ −9.6%。<b>建議減碼</b>＝單日跌幅 ≥ 5% 或跌破均線，且法人賣超或基本面轉弱（或跌幅 ≥ 7%）；<b>偏多加碼／續抱</b>＝站上月線或剛突破均線、基本面佳、法人合計不賣且未跌破季線；其餘為<b>觀察</b>。財經要聞僅收發稿時間 24 小時內者，個股新聞僅收 7 天內且標題提及該公司者。</div>
+    <div class="foot-rules">判準：法人買賣超單位為張；爆量＝成交量 ≥ 20 日均量 2 倍（放量 ≥ 1.5 倍）；漲停／跌停標示＝單日漲跌幅 ≥ +9.6%／≤ −9.6%。<b>建議減碼</b>＝單日跌幅 ≥ 5% 或跌破均線，且法人賣超或基本面轉弱（或跌幅 ≥ 7%）；<b>偏多加碼／續抱</b>＝站上月線或剛突破均線、基本面佳、法人合計不賣且未跌破季線；其餘為<b>觀察</b>。財經要聞僅收發稿時間 24 小時內者，個股新聞僅收 7 天內且標題提及該公司者。</div>
     免責聲明：本頁面由自動化腳本產出，僅供個人投資追蹤參考，不構成買賣建議。
   </footer>
 </div>
