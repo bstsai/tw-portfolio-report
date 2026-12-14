@@ -906,6 +906,36 @@ def update_revenue_history(history: dict, code: str, rev_info: dict) -> int | No
     return None
 
 
+def backfill_revenue_history(history: dict, codes: list[str], months_back: int = 24) -> None:
+    """持股的月營收歷史不足 13 個月時，從公開資訊觀測站往回補（一次性，補完會存進 revenue_history.json）。"""
+    need = [c for c in codes if len(history.get(c, {})) < 13]
+    if not need:
+        return
+    known = sorted({k for c in codes for k in history.get(c, {})})
+    if not known:
+        return
+    y, m = int(known[-1][:-2]) + 1911, int(known[-1][-2:])
+    misses = 0
+    for _ in range(months_back):
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+        key = f"{y - 1911}{m:02d}"
+        if all(key in history.get(c, {}) for c in need):
+            continue
+        data = fetch_mops_revenue(y - 1911, m)
+        if not data:
+            misses += 1
+            if misses >= 3:
+                break
+            continue
+        misses = 0
+        for c in need:
+            if c in data:
+                history.setdefault(c, {})[key] = data[c]["rev"]
+    print(f"[INFO] 月營收歷史補齊完成：{ {c: len(history.get(c, {})) for c in need} }")
+
+
 def save_revenue_history(history: dict) -> None:
     with open(REVENUE_HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f, ensure_ascii=False, indent=1, sort_keys=True)
@@ -3753,6 +3783,16 @@ def build_html(
     .inst-row {{ gap: 0 6px; }}
     dd.rv .rv-main {{ gap: 0 4px; }}
   }}
+  /* 詳細分析：技術／籌碼／基本面三色還原 */
+  .dim-item.dim-tech {{ border-left-color: #ef4444; }}
+  .dim-item.dim-flow {{ border-left-color: #3b82f6; }}
+  .dim-item.dim-fund {{ border-left-color: #8b5cf6; }}
+  .dim-tech .dim-label {{ background: #fef2f2; color: #b91c1c; border-color: #fecaca; }}
+  .dim-flow .dim-label {{ background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }}
+  .dim-fund .dim-label {{ background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }}
+  html[data-theme="dark"] .dim-tech .dim-label {{ background: rgba(248,113,113,0.16); color: #fca5a5; border-color: rgba(248,113,113,0.4); }}
+  html[data-theme="dark"] .dim-flow .dim-label {{ background: rgba(59,130,246,0.18); color: #93c5fd; border-color: rgba(59,130,246,0.45); }}
+  html[data-theme="dark"] .dim-fund .dim-label {{ background: rgba(167,139,250,0.18); color: #c4b5fd; border-color: rgba(167,139,250,0.45); }}
 </style>
 </head>
 <body>
@@ -4034,6 +4074,10 @@ def main() -> None:
     inst_flows = fetch_institutional_flows(latest_market_date)
     revenue_map = fetch_monthly_revenue()
     revenue_history = load_revenue_history()
+    try:
+        backfill_revenue_history(revenue_history, [it["ticker"].split(".")[0] for it in PORTFOLIO])
+    except Exception as exc:
+        print(f"[WARN] 月營收歷史補齊失敗：{exc}")
     inst_date = next(iter(inst_flows.values()))["date"] if inst_flows else "尚未更新"
 
     results = []
