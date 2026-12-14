@@ -3819,6 +3819,12 @@ def build_html(
   html[data-theme="dark"] .dim-fund .dim-label {{ background: rgba(167,139,250,0.18); color: #c4b5fd; border-color: rgba(167,139,250,0.45); }}
   /* 法人、均線兩列不要底線 */
   dl.kv dt.no-line, dl.kv dd.no-line {{ border-bottom: 0; }}
+  /* 當天剛站上／跌破均線：實心色塊，比一般站上／低於更明顯 */
+  .ma-chip.cross.chip-up, html[data-theme="dark"] .ma-chip.cross.chip-up, .ma-pill.ma-cross-up, html[data-theme="dark"] .ma-pill.ma-cross-up {{
+    background: #D92D20; border-color: #D92D20; color: #FFFFFF; font-weight: 700; }}
+  .ma-chip.cross.chip-down, html[data-theme="dark"] .ma-chip.cross.chip-down, .ma-pill.ma-cross-down, html[data-theme="dark"] .ma-pill.ma-cross-down {{
+    background: #078A4B; border-color: #078A4B; color: #FFFFFF; font-weight: 700; }}
+  .ma-chip.cross.is-open {{ box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px currentColor; }}
 </style>
 </head>
 <body>
