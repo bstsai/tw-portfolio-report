@@ -1035,7 +1035,7 @@ def detect_revenue_high_ex(news_items: list[dict], months) -> tuple[str, dict] |
         t = n.get("title", "")
         if months and not any(re.search(rf"(?<!\d){m}月", t) for m in months):
             continue
-        if "次高" in t:  # 「歷史次高」不是新高，且標題常同時提到多家公司，寧可略過
+        if re.search(r"第[二三四五2-5]|次高", t):  # 「第二新高」「歷史次高」不是新高，且標題常同時提到多家公司，寧可略過
             continue
         m = REVENUE_HIGH_PATTERN.search(t) or REVENUE_HIGH_PATTERN2.search(t)
         if m:
@@ -1530,6 +1530,66 @@ def download_latest_daily_df(ticker: str) -> pd.DataFrame:
     return df
 
 
+def compose_strategy(action: str, change_pct: float, flow_dir: str, inst_total: int, ma_dist: dict, ma_val: dict,
+                     vol_ratio: float, limit_up: bool, limit_down: bool) -> str:
+    """隔日操作句：依「法人方向 × 月線／季線實際位置 × 當日走勢」組句，並帶入實際數字，避免與狀態矛盾。"""
+    d20, d60 = ma_dist.get(20), ma_dist.get(60)
+    m20 = ma_val.get(20)
+    a20 = d20 is not None and d20 >= 0
+    a60 = d60 is not None and d60 >= 0
+    flow = {"買": f"法人買超 {abs(inst_total):,} 張", "賣": f"法人賣超 {abs(inst_total):,} 張",
+            "平": "法人未明顯進出", "未知": "法人資料未更新"}[flow_dir]
+    if d20 is None:
+        pos = ""
+    elif a20 and (a60 or d60 is None):
+        pos = f"站上月線 {d20:+.1f}%" + (f"、季線 {d60:+.1f}%" if d60 is not None else "")
+    elif a20:
+        pos = f"站上月線 {d20:+.1f}% 但仍在季線下 {abs(d60):.1f}%"
+    elif a60:
+        pos = f"跌破月線 {abs(d20):.1f}%、季線仍守住（{d60:+.1f}%）"
+    elif d60 is not None:
+        pos = f"月線下 {abs(d20):.1f}%、季線下 {abs(d60):.1f}%"
+    else:
+        pos = f"月線下 {abs(d20):.1f}%"
+    head = f"{flow}，{pos}；" if pos else f"{flow}；"
+    m20_txt = f"月線（約 {m20:,.1f}）" if m20 else "月線"
+    vol_txt = f"放量 {vol_ratio:.1f} 倍，留意換手方向。" if vol_ratio >= 1.5 else ""
+
+    if limit_down:
+        body = "跌停不接刀；待跌停打開、量縮止穩後再評估，持股以停損紀律為先。"
+    elif limit_up:
+        if flow_dir == "買":
+            body = "法人同步買超，隔日可續抱並設移動停利；開高不追，留意是否鎖單。"
+        else:
+            body = "法人未同步買超，隔日若開高量縮不追，設移動停利保護獲利。"
+    elif action == "建議減碼":
+        if flow_dir == "賣":
+            body = f"反彈至{m20_txt}附近且量縮時分批減碼，不急著攤平。"
+        elif flow_dir == "買":
+            body = f"價格轉弱，先降部分比重，站回{m20_txt}再評估回補。"
+        else:
+            body = "以停損紀律為主，反彈量縮即減碼控管風險。"
+    elif action == "偏多加碼／續抱":
+        if flow_dir == "買":
+            body = f"籌碼同向，拉回不破{m20_txt}可分批加碼；跌破則回到原部位。"
+        else:
+            body = f"趨勢偏多，守住{m20_txt}續抱；等法人轉買再加碼。"
+    else:  # 觀察類
+        if a20 and a60 and flow_dir == "賣":
+            body = f"價位撐住但法人偏賣，守住{m20_txt}續抱、不追高。"
+        elif a20 and a60:
+            body = f"結構偏多，守住{m20_txt}可續抱；放量突破前高再考慮加碼。"
+        elif a20:
+            body = "月線已站回、季線尚未收復；續抱但先不加碼，觀察能否站上季線。"
+        elif flow_dir == "買":
+            body = f"站回{m20_txt}再考慮加碼，先觀察。"
+        elif flow_dir == "賣":
+            body = f"暫不承接，待{m20_txt}止穩、賣超收斂後再評估。"
+        else:
+            body = f"無明確籌碼方向；先觀察{m20_txt}能否止穩，不急於加減碼。"
+    return head + body + (" " + vol_txt if vol_txt else "")
+
+
 def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.DataFrame | None = None) -> dict:
     """
     抓取最新交易日線並計算 5MA / 20MA / 60MA / 240MA、成交量暴增警示，
@@ -1588,6 +1648,8 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
     cross_events = []
     ma_up_n = 0
     ma_tot_n = 0
+    ma_dist: dict[int, float] = {}
+    ma_val: dict[int, float] = {}
 
     for label, win in ma_specs:
         if len(close) >= win:
@@ -1595,6 +1657,8 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
             curr_ma = float(series_ma.iloc[-1])
             prev_ma = float(series_ma.iloc[-2]) if pd.notna(series_ma.iloc[-2]) else None
             above_now = latest_price >= curr_ma
+            ma_dist[win] = (latest_price / curr_ma - 1) * 100
+            ma_val[win] = curr_ma
             ma_tot_n += 1
             ma_up_n += 1 if above_now else 0
 
@@ -1751,6 +1815,9 @@ def fetch_stock_metrics(item: dict, inst_flow: dict | None, preloaded_df: pd.Dat
         else:
             strategy_text = "法人未明顯進出、均線訊號分歧；先觀察量能與月線，不急於加減碼。"
 
+    strategy_text = compose_strategy(action_label, change_pct, flow_dir, inst_total if inst_known else 0, ma_dist, ma_val,
+                                     vol_ratio, bool(limit_up), bool(limit_down))
+
     return {
         "trade_date": trade_date,
         "price": latest_price,
@@ -1808,9 +1875,12 @@ def build_news_list_html(news_items: list[dict], fallback_note: str) -> str:
             title_html = f'<a href="{escape(link, quote=True)}" target="_blank" rel="noopener noreferrer">{title_esc}</a>'
         else:
             title_html = title_esc
-        lis.append(f'<li>{title_html}{meta_str}</li>')
+        extra = ' class="news-extra"' if len(lis) >= 3 else ""
+        lis.append(f'<li{extra}>{title_html}{meta_str}</li>')
 
-    return f'<ul class="news-list">{"".join(lis)}</ul>'
+    more_btn = (f'<button type="button" class="news-more" aria-expanded="false" data-n="{len(lis) - 3}">再看 {len(lis) - 3} 則</button>'
+                if len(lis) > 3 else "")
+    return f'<div class="news-fold"><ul class="news-list">{"".join(lis)}</ul>{more_btn}</div>'
 
 
 def _macro_card(ev: dict) -> str:
@@ -1840,12 +1910,15 @@ def build_market_news_html(items: list[dict]) -> str:
         t_html = (f'<a href="{escape(link)}" target="_blank" rel="noopener noreferrer">{title}</a>'
                   if link.startswith(("http://", "https://")) else title)
         meta = "・".join(x for x in (escape(n.get("source", "")), escape(n.get("pub_date", ""))) if x)
-        lis.append(f'<li>{tag}<div class="news-body"><div class="news-t">{t_html}</div>'
+        extra = " news-extra" if len(lis) >= 3 else ""
+        lis.append(f'<li class="{extra.strip()}">{tag}<div class="news-body"><div class="news-t">{t_html}</div>'
                    f'<div class="news-meta">{meta}</div></div></li>')
+    more_btn = (f'<button type="button" class="news-more" aria-expanded="false" data-n="{len(lis) - 3}">再看 {len(lis) - 3} 則</button>'
+                if len(lis) > 3 else "")
     return f"""
     <section class="news-panel">
       <div class="news-head"><span class="news-title">財經要聞</span><span class="news-sub">台美股・近 24 小時重點</span></div>
-      <ol class="news-list">{"".join(lis)}</ol>
+      <div class="news-fold"><ol class="news-list">{"".join(lis)}</ol>{more_btn}</div>
     </section>
     """
 
@@ -1961,7 +2034,11 @@ def build_alert_banner_html(rows: list[dict]) -> str:
         ("tag-high", "★ 營收創新高", [r for r in rows if r.get("revenue_high")], lambda r: ""),
         ("tag-up", "▲ 漲停", [r for r in rows if r["is_limit_up"]], lambda r: ""),
         ("tag-down", "▼ 跌停", [r for r in rows if r.get("is_limit_down")], lambda r: ""),
+        ("tag-drop", "▼ 大跌", [r for r in rows if r["change_pct"] <= -5.0 and not r.get("is_limit_down")], lambda r: f" {r['change_pct']:+.1f}%"),
         ("tag-vol", "◆ 爆量", [r for r in rows if r.get("vol_surge")], lambda r: f" {r['vol_ratio']:.1f}x"),
+        ("tag-vol", "◆ 放量", [r for r in rows if r.get("vol_elevated") and not r.get("vol_surge")], lambda r: f" {r['vol_ratio']:.1f}x"),
+        ("tag-event", "◷ 近期事件", [r for r in rows if r.get("events_from_news") and r.get("upcoming_events")],
+         lambda r: f" {r['upcoming_events'][0]}"),
     ]
     lis = []
     for tag, title, rs, sfx in items:
@@ -3825,6 +3902,23 @@ def build_html(
   .ma-chip.cross.chip-down, html[data-theme="dark"] .ma-chip.cross.chip-down, .ma-pill.ma-cross-down, html[data-theme="dark"] .ma-pill.ma-cross-down {{
     background: #078A4B; border-color: #078A4B; color: #FFFFFF; font-weight: 700; }}
   .ma-chip.cross.is-open {{ box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px currentColor; }}
+  /* 手機：新聞超過 3 則先折疊 */
+  .news-more {{ display: none; }}
+  @media (max-width: 520px) {{
+    .news-fold:not(.open) .news-extra {{ display: none; }}
+    .news-more {{ display: inline-flex; align-items: center; margin-top: 4px; min-height: 32px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--link); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }}
+  }}
+  /* 今日重點：新增分類 */
+  .tag-drop, html[data-theme="dark"] .tag-drop {{ background: var(--down-bg); color: var(--down); border-color: transparent; }}
+  .tag-event, html[data-theme="dark"] .tag-event {{ background: var(--chip-bg); color: var(--chip-fg); border-color: var(--chip-bd); }}
+  /* 回到頂部 */
+  .to-top {{ position: fixed; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--primary); font-size: 20px; line-height: 1; cursor: pointer; z-index: 60;
+    box-shadow: 0 2px 8px rgba(23,35,59,0.18); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s, transform .2s; }}
+  .to-top.show {{ opacity: 1; pointer-events: auto; transform: none; }}
+  html[data-theme="dark"] .to-top {{ box-shadow: none; }}
+  @media print {{ .to-top {{ display: none; }} }}
 </style>
 </head>
 <body>
@@ -3895,6 +3989,7 @@ def build_html(
     <div class="foot-rules">判準：法人買賣超單位為張；爆量＝成交量 ≥ 20 日均量 2 倍（放量 ≥ 1.5 倍）；漲停／跌停標示＝單日漲跌幅 ≥ +9.6%／≤ −9.6%。<b>建議減碼</b>＝單日跌幅 ≥ 5% 或跌破均線，且法人賣超或基本面轉弱（或跌幅 ≥ 7%）；<b>偏多加碼／續抱</b>＝站上月線或剛突破均線、基本面佳、法人合計不賣且未跌破季線；其餘為<b>觀察</b>。財經要聞僅收發稿時間 24 小時內者，個股新聞僅收 7 天內且標題提及該公司者。</div>
     免責聲明：本頁面由自動化腳本產出，僅供個人投資追蹤參考，不構成買賣建議。
   </footer>
+  <button type="button" id="toTop" class="to-top" aria-label="回到頂部" title="回到頂部">↑</button>
 </div>
 
 <script>
@@ -4003,6 +4098,23 @@ def build_html(
       e.preventDefault(); e.target.click();
     }}
   }});
+  document.addEventListener('click', e => {{
+    const btn = e.target.closest && e.target.closest('.news-more');
+    if (!btn) return;
+    const box = btn.closest('.news-fold');
+    const open = box.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? '收合' : '再看 ' + btn.dataset.n + ' 則';
+    if (window.layoutCards) window.layoutCards();
+  }});
+  (function () {{
+    const b = document.getElementById('toTop');
+    if (!b) return;
+    const upd = () => b.classList.toggle('show', window.scrollY > 600);
+    window.addEventListener('scroll', upd, {{ passive: true }});
+    b.addEventListener('click', () => window.scrollTo({{ top: 0, behavior: 'smooth' }}));
+    upd();
+  }})();
   function jumpToStock(ticker) {{
     // 重設篩選，找到目前畫面上可見（手機卡片或電腦表格）的那一檔
     currentAction = 'all'; currentSector = 'all';
@@ -4130,7 +4242,11 @@ def main() -> None:
         metrics["inst_date"] = flow["date"] if flow else None
         metrics["inst_stale"] = False
         news_items = get_stock_news(item, cache=news_cache, now_str=generated_at)
-        catalysts = extract_stock_catalysts(item, news_items)
+        _ev_pool = list(news_items)
+        for _n in _RAW_STOCK_NEWS.get(item["ticker"], []):
+            if item["name"] in _n.get("title", "") and all(_n["title"] != x["title"] for x in _ev_pool):
+                _ev_pool.append(_n)
+        catalysts = extract_stock_catalysts(item, _ev_pool)
         rev_info = revenue_map.get(stock_code)
         off_month = _ym_month(rev_info.get("ym", "")) if rev_info else None
         cand_months = {m for m in (off_month, (off_month % 12) + 1 if off_month else None) if m}
