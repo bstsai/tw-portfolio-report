@@ -2036,7 +2036,6 @@ def build_alert_banner_html(rows: list[dict]) -> str:
         ("tag-down", "▼ 跌停", [r for r in rows if r.get("is_limit_down")], lambda r: ""),
         ("tag-drop", "▼ 大跌", [r for r in rows if r["change_pct"] <= -5.0 and not r.get("is_limit_down")], lambda r: f" {r['change_pct']:+.1f}%"),
         ("tag-vol", "◆ 爆量", [r for r in rows if r.get("vol_surge")], lambda r: f" {r['vol_ratio']:.1f}x"),
-        ("tag-vol", "◆ 放量", [r for r in rows if r.get("vol_elevated") and not r.get("vol_surge")], lambda r: f" {r['vol_ratio']:.1f}x"),
         ("tag-event", "◷ 近期事件", [r for r in rows if r.get("events_from_news") and r.get("upcoming_events")],
          lambda r: f" {r['upcoming_events'][0]}"),
     ]
@@ -3919,6 +3918,12 @@ def build_html(
   .to-top.show {{ opacity: 1; pointer-events: auto; transform: none; }}
   html[data-theme="dark"] .to-top {{ box-shadow: none; }}
   @media print {{ .to-top {{ display: none; }} }}
+  @media (max-width: 520px) {{
+    .news-more {{ display: flex; justify-content: center; width: 100%; min-height: 40px; margin-top: 6px; border-radius: 10px;
+      background: var(--inner-bg); border: 1px solid var(--border); color: var(--link); font-size: 13px; }}
+    .news-more::after {{ content: "▾"; margin-left: 6px; }}
+    .news-fold.open .news-more::after {{ content: "▴"; }}
+  }}
 </style>
 </head>
 <body>
