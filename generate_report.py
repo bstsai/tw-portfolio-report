@@ -2310,7 +2310,8 @@ def build_html(
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>持股日報｜{latest_market_date}</title>
+<title>持股日報｜{latest_market_date}｜{up_count}漲{down_count}跌</title>
+<meta name="description" content="台股持股每日盤後報告：均線、三大法人、月營收與隔日操作建議（{latest_market_date} 收盤）。">
 <link rel="icon" type="image/svg+xml" href="{LOGO_DATA_URI}">
 <link rel="apple-touch-icon" href="{LOGO_DATA_URI}">
 <meta name="theme-color" content="#0f172a">
@@ -3897,9 +3898,9 @@ def build_html(
   dl.kv dt.no-line, dl.kv dd.no-line {{ border-bottom: 0; }}
   /* 當天剛站上／跌破均線：實心色塊，比一般站上／低於更明顯 */
   .ma-chip.cross.chip-up, html[data-theme="dark"] .ma-chip.cross.chip-up, .ma-pill.ma-cross-up, html[data-theme="dark"] .ma-pill.ma-cross-up {{
-    background: #D92D20; border-color: #D92D20; color: #FFFFFF; font-weight: 700; }}
+    background: var(--solid-up); border-color: var(--solid-up); color: #FFFFFF; font-weight: 700; }}
   .ma-chip.cross.chip-down, html[data-theme="dark"] .ma-chip.cross.chip-down, .ma-pill.ma-cross-down, html[data-theme="dark"] .ma-pill.ma-cross-down {{
-    background: #078A4B; border-color: #078A4B; color: #FFFFFF; font-weight: 700; }}
+    background: var(--solid-down); border-color: var(--solid-down); color: #FFFFFF; font-weight: 700; }}
   .ma-chip.cross.is-open {{ box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px currentColor; }}
   /* 手機：新聞超過 3 則先折疊 */
   .news-more {{ display: none; }}
@@ -3924,6 +3925,17 @@ def build_html(
     .news-more::after {{ content: "▾"; margin-left: 6px; }}
     .news-fold.open .news-more::after {{ content: "▴"; }}
   }}
+  /* ===== 全站檢視：對比與細節 ===== */
+  :root {{ --up: #C9271B; --down: #067A43; --solid-up: #C9271B; --solid-down: #067A43; }}
+  html[data-theme="dark"] {{ --muted: #AABACF; --up: #FF6B5E; --down: #2FBF71; --solid-up: #C9271B; --solid-down: #067A43; }}
+  .ma-txt-up {{ color: var(--up); }}
+  .ma-txt-down {{ color: var(--down); }}
+  .ma-chip.chip-up {{ color: var(--up); }}
+  .ma-chip.chip-down {{ color: var(--down); }}
+  .hl-sep {{ color: var(--muted); }}
+  .news-t, .news-list a, .hl-v, .sc-name, .advice, .dim-val {{ overflow-wrap: anywhere; }}
+  html[data-theme="dark"] .news-meta, html[data-theme="dark"] .news-list .news-meta, html[data-theme="dark"] .k-hint,
+  html[data-theme="dark"] .sc-sub, html[data-theme="dark"] .hl-sep {{ color: #AABACF; }}
 </style>
 </head>
 <body>
@@ -4119,6 +4131,13 @@ def build_html(
     window.addEventListener('scroll', upd, {{ passive: true }});
     b.addEventListener('click', () => window.scrollTo({{ top: 0, behavior: 'smooth' }}));
     upd();
+  }})();
+  // 久未重新整理的分頁：回到前景時若頁面已超過 30 分鐘就自動重新載入，避免看到舊行情
+  (function () {{
+    const loadedAt = Date.now();
+    document.addEventListener('visibilitychange', () => {{
+      if (document.visibilityState === 'visible' && Date.now() - loadedAt > 30 * 60 * 1000) location.reload();
+    }});
   }})();
   function jumpToStock(ticker) {{
     // 重設篩選，找到目前畫面上可見（手機卡片或電腦表格）的那一檔
