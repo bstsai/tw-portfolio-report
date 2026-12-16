@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>持股日報｜2026-12-15</title>
+<title>持股日報｜2026-12-15｜3漲12跌</title>
+<meta name="description" content="台股持股每日盤後報告：均線、三大法人、月營收與隔日操作建議（2026-12-15 收盤）。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231e3a8a'/%3E%3Cstop offset='1' stop-color='%230b1220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23bg)'/%3E%3Cg stroke-linecap='round'%3E%3Cline x1='18' y1='27' x2='18' y2='49' stroke='%2394a3b8' stroke-width='2.5'/%3E%3Crect x='13.5' y='32' width='9' height='12' rx='2.5' fill='%2394a3b8'/%3E%3Cline x1='32' y1='21' x2='32' y2='45' stroke='%23e2e8f0' stroke-width='2.5'/%3E%3Crect x='27.5' y='25' width='9' height='15' rx='2.5' fill='%23e2e8f0'/%3E%3Cline x1='46' y1='11' x2='46' y2='40' stroke='%23f87171' stroke-width='2.5'/%3E%3Crect x='41.5' y='15' width='9' height='19' rx='2.5' fill='%23ef4444'/%3E%3C/g%3E%3Cpath d='M9 52 C 22 50, 34 44, 55 24' fill='none' stroke='%23fbbf24' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='55' cy='24' r='3.6' fill='%23fbbf24'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231e3a8a'/%3E%3Cstop offset='1' stop-color='%230b1220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23bg)'/%3E%3Cg stroke-linecap='round'%3E%3Cline x1='18' y1='27' x2='18' y2='49' stroke='%2394a3b8' stroke-width='2.5'/%3E%3Crect x='13.5' y='32' width='9' height='12' rx='2.5' fill='%2394a3b8'/%3E%3Cline x1='32' y1='21' x2='32' y2='45' stroke='%23e2e8f0' stroke-width='2.5'/%3E%3Crect x='27.5' y='25' width='9' height='15' rx='2.5' fill='%23e2e8f0'/%3E%3Cline x1='46' y1='11' x2='46' y2='40' stroke='%23f87171' stroke-width='2.5'/%3E%3Crect x='41.5' y='15' width='9' height='19' rx='2.5' fill='%23ef4444'/%3E%3C/g%3E%3Cpath d='M9 52 C 22 50, 34 44, 55 24' fill='none' stroke='%23fbbf24' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='55' cy='24' r='3.6' fill='%23fbbf24'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0f172a">
@@ -1592,9 +1593,9 @@
   dl.kv dt.no-line, dl.kv dd.no-line { border-bottom: 0; }
   /* 當天剛站上／跌破均線：實心色塊，比一般站上／低於更明顯 */
   .ma-chip.cross.chip-up, html[data-theme="dark"] .ma-chip.cross.chip-up, .ma-pill.ma-cross-up, html[data-theme="dark"] .ma-pill.ma-cross-up {
-    background: #D92D20; border-color: #D92D20; color: #FFFFFF; font-weight: 700; }
+    background: var(--solid-up); border-color: var(--solid-up); color: #FFFFFF; font-weight: 700; }
   .ma-chip.cross.chip-down, html[data-theme="dark"] .ma-chip.cross.chip-down, .ma-pill.ma-cross-down, html[data-theme="dark"] .ma-pill.ma-cross-down {
-    background: #078A4B; border-color: #078A4B; color: #FFFFFF; font-weight: 700; }
+    background: var(--solid-down); border-color: var(--solid-down); color: #FFFFFF; font-weight: 700; }
   .ma-chip.cross.is-open { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px currentColor; }
   /* 手機：新聞超過 3 則先折疊 */
   .news-more { display: none; }
@@ -1619,6 +1620,17 @@
     .news-more::after { content: "▾"; margin-left: 6px; }
     .news-fold.open .news-more::after { content: "▴"; }
   }
+  /* ===== 全站檢視：對比與細節 ===== */
+  :root { --up: #C9271B; --down: #067A43; --solid-up: #C9271B; --solid-down: #067A43; }
+  html[data-theme="dark"] { --muted: #AABACF; --up: #FF6B5E; --down: #2FBF71; --solid-up: #C9271B; --solid-down: #067A43; }
+  .ma-txt-up { color: var(--up); }
+  .ma-txt-down { color: var(--down); }
+  .ma-chip.chip-up { color: var(--up); }
+  .ma-chip.chip-down { color: var(--down); }
+  .hl-sep { color: var(--muted); }
+  .news-t, .news-list a, .hl-v, .sc-name, .advice, .dim-val { overflow-wrap: anywhere; }
+  html[data-theme="dark"] .news-meta, html[data-theme="dark"] .news-list .news-meta, html[data-theme="dark"] .k-hint,
+  html[data-theme="dark"] .sc-sub, html[data-theme="dark"] .hl-sep { color: #AABACF; }
 </style>
 </head>
 <body>
@@ -1634,7 +1646,7 @@
     <div class="meta">
       <span class="meta-chip">行情 2026-12-15</span>
       <span class="meta-chip">法人 2026-12-15</span>
-      <span class="meta-chip">更新 12-16 08:46<span class="rel-time" data-ts="2026-12-16T08:46:00+08:00"></span></span>
+      <span class="meta-chip">更新 12-16 08:51<span class="rel-time" data-ts="2026-12-16T08:51:44+08:00"></span></span>
     </div>
     <button type="button" class="theme-toggle" id="themeToggle" aria-label="切換深色／淺色模式" title="切換深色／淺色模式">
       <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -1646,7 +1658,7 @@
   
     <section class="news-panel">
       <div class="news-head"><span class="news-title">財經要聞</span><span class="news-sub">台美股・近 24 小時重點</span></div>
-      <div class="news-fold"><ol class="news-list"><li class=""><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE5BSm5Td2lJVU9ybzRyMUpwakM0a2pCLXFTdU9uN2doWVJlOWFvUHlvWWVXdzdDZUtkQ3NDT1BXYmxQQW1DTUs3Y19nVDhPQngzN3dOWTJZMmo1S0NrSGdB0gFkQVVfeXFMUHpzOFNBN2FGRTFlQnJIMldUTUhjNFNGRFY5NTk4SnhHaUJBMzZpcDloTktoNGV4c0F3NXhSM1p1Szlpa2tzOEoxSUdRb1BhTEMtTUJtbjRpbHhrMnZxNTlVMWs5Sw?oc=5" target="_blank" rel="noopener noreferrer">台股剉咧等！韓股狂瀉近3％ 日經大跌近1400點</a></div><div class="news-meta">自由財經・12/16 08:19</div></div></li><li class=""><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTFBIZG0yVWRIX0NtR1ZoNW5yX0s0VXZ6c24ycUhBcEhua0M5X29CdmlKYWlSX0hGeGxzWFFGSGNJUmRuWFF2WTdfNjdYTHnSAVJBVV95cUxOUUZ1cjBFNG1BX0tMTEJjSmRVUi1kblo5RjZtSzFmaHl6YVV2ZGd4OGVEY00yZU5wd1lUQXB4UDBQMmM4dEw3a3h0OXpIVWpOR3Nn?oc=5" target="_blank" rel="noopener noreferrer">美股道瓊重挫786點！2大指數今年漲幅全吐光　輝達再創今年新低</a></div><div class="news-meta">NOWnews今日新聞・12/16 06:52</div></div></li><li class=""><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTFB3Q3FNMWZaekZDTWM0UHlKQnpaTzQ4RUlxTVp1akVqNkg1WmdHTDlObHZCaGZJRUJpbVZxNkEzZEdGdmZYb2oycdIBTEFVX3lxTE5zaTdoOXdHMGFzTXNSVHhZRWpRYmNWMHNKa3MxNTVDRnNxazBXZGdzZ1dMSk9wWFBVcnZPbXk0cGUzSFNTSXc5d2xJeVA?oc=5" target="_blank" rel="noopener noreferrer">輝達領跌！美股4大指數收黑　道瓊暴跌近800點「2026年漲幅全吐光」</a></div><div class="news-meta">三立新聞・12/16 06:30</div></div></li><li class="news-extra"><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTFBRdXJfN3BGMDUzMWptU0pZWUZGOXJyUTIwZWFfSy1ySGxMdW15eHpoMUpCVUt3YmhzZXJuZWRsdkI0MUFrTlEtUmVnak1kS0ZxYU4xZllGSjlrMTZCUWkw0gFkQVVfeXFMUDdnb1FjWWl5SFJoLWljdmdDYy1CTTVDYmlyZ1RBaGNQM05rUi1NcWlWQVZLMXpkVzVFMGlLOUJOVzUxMkUxZnpubGRTc0VVM0wzZU9CdEVVZVFaaTRBS2NRYlBGdA?oc=5" target="_blank" rel="noopener noreferrer">美股收盤》美股連收黑 道瓊、那指吐光今年漲幅 台積電ADR跌1.79％</a></div><div class="news-meta">自由財經・12/16 06:28</div></div></li><li class="news-extra"><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE1IdDE4SE5PcHY2c3NhNWVBdS1QbGZBWHl1UWY5dWpSRHRvWnVmUTNYNUlSanNfNjZTbWx4NnlPTEQ2blE0YUxxR0VaMGZ6WjA?oc=5" target="_blank" rel="noopener noreferrer">加權指數跌926點收36102點 台積電守住2000元關卡</a></div><div class="news-meta">品傳媒・12/15 15:38</div></div></li></ol><button type="button" class="news-more" aria-expanded="false" data-n="2">再看 2 則</button></div>
+      <div class="news-fold"><ol class="news-list"><li class=""><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMi5gVBVV95cUxQVnJZYXRwQS05RDRYcS16RUhmV0Fpc2c3bm1fTjJCaDAxbUhLMXJsRHdMVHFiUTFEV1JwVW9jUVBEbVVqd0lmTEtILTRoR3diNUhIc1hTWk5QZHlZT1UtSkZ4NnNSekFKOFNqeGhtalZpeDBWVWoxU01FZ0RzZ0l3QUhybVpLbTRDUG9TNVJ0NHU5OWlpWVR1Um0zaHlFU2FBbnVZTmRtZVBHLWVZdnhydkNENTdEeG55UlNmZVFNOXo0WXhVOFI5d1YtYTZIWV9nZENnMDlBbkI2SlFqNHRIM1BGNnduZWRJcUR0N0xmRm9WQWtsd3AxUmJET1NmcTNSSWxhT0o5NXRtM21mRlNOSGRSOE1LWVpldUktdUhUdWd6VVNBT2xwY1BCME9TV05PeXlUbi1IU2JqWXU1YkJkT2NXMk92SDFJRnJPSzlLWHR0ME1GQlp5b0JHVWE5SDB1anBPVVBJeGF4NE9nWldNUnMwaHpkRklORV9vV19XUzlZT0FoSHRCVEszMEhvaFRPTDZBU3BRcGtIck93VGM4UEYySXRNQ1gxUkc5Y1Ruc2d4anY4bG1sVGZacW94RHgyNHMyMC16UDc2T3pRWUw2QmhsYVdyQW1Ja3JMc0p6cjlON1psUFJBOVZWYnpJcXRWRjBWVXZMLWUyWk85U3RYNWI3M1pRSm04N2I1MGpUVUV5YjNScGgtSFFaMDB5VzFTQXhFM2xRTkYzTVpEVDczYy13ZTBPLURXNnU1RWx0YVFxOHFtbEphTEFodHZ6dlAtY2JGdU9NbU85UGdVUmZnd2hZMjlpcjVMYjBMYUMxMTR4VzBzSE9QT1diZWlxdEdURXpLQldIWHR0VmJSZFFqZUhydzBOcUQwbDhTOXV6bk5CTU5vdGE3bjN6QTlwT2dTYjdJNHZ4eHdkdnowSHZrQXp6OEhOcUxqbDBINGRYSnZQUGhfNS1PS0V2M2VXUTZBcHZDeGNB?oc=5" target="_blank" rel="noopener noreferrer">【1216台股盤前】權值股遭提款、加權重挫926點，外資期現貨雙殺、投信同步調節逾200億，營收創高策略逆勢鎖定【麗臺】、【微端】、【騰輝電子-KY】｜豐雲學堂2026 年 12 月</a></div><div class="news-meta">永豐金證券・12/16 08:08</div></div></li><li class=""><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTE1rcmRfbkFXaThUWnZINno2bEQ5UUNvUE9UeFBoeVdfOG9VOWZ6Yi1Bd2ZoY0R6Tk80cmFJbnpqZ2tWZFM1eTh4czNUaW9qbHI0aGhZWGViRmNRUjZPaHFjMHBmVGRuYXBlanVUYlVtcw?oc=5" target="_blank" rel="noopener noreferrer">輝達再殺3.6%拖累道瓊摔786點！那指抹去今年漲幅 台指期夜盤收黑</a></div><div class="news-meta">知新聞・12/16 06:54</div></div></li><li class=""><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTFB3Q3FNMWZaekZDTWM0UHlKQnpaTzQ4RUlxTVp1akVqNkg1WmdHTDlObHZCaGZJRUJpbVZxNkEzZEdGdmZYb2oycdIBTEFVX3lxTE5zaTdoOXdHMGFzTXNSVHhZRWpRYmNWMHNKa3MxNTVDRnNxazBXZGdzZ1dMSk9wWFBVcnZPbXk0cGUzSFNTSXc5d2xJeVA?oc=5" target="_blank" rel="noopener noreferrer">輝達領跌！美股4大指數收黑　道瓊暴跌近800點「2026年漲幅全吐光」</a></div><div class="news-meta">三立新聞・12/16 06:30</div></div></li><li class="news-extra"><span class="news-tag us">美股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTFBRdXJfN3BGMDUzMWptU0pZWUZGOXJyUTIwZWFfSy1ySGxMdW15eHpoMUpCVUt3YmhzZXJuZWRsdkI0MUFrTlEtUmVnak1kS0ZxYU4xZllGSjlrMTZCUWkw0gFkQVVfeXFMUDdnb1FjWWl5SFJoLWljdmdDYy1CTTVDYmlyZ1RBaGNQM05rUi1NcWlWQVZLMXpkVzVFMGlLOUJOVzUxMkUxZnpubGRTc0VVM0wzZU9CdEVVZVFaaTRBS2NRYlBGdA?oc=5" target="_blank" rel="noopener noreferrer">美股收盤》美股連收黑 道瓊、那指吐光今年漲幅 台積電ADR跌1.79％</a></div><div class="news-meta">自由財經・12/16 06:28</div></div></li><li class="news-extra"><span class="news-tag tw">台股</span><div class="news-body"><div class="news-t"><a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE1rZUNINFVFS3c3bDlodlFwUnk5VU8tM0VNZ3VhSk5JZGpqeVNsY1JNb0tBcHNfRHBldlFDVzU1RXVNSGQ2Z055Q0p6SWpGeWs?oc=5" target="_blank" rel="noopener noreferrer">外資買了一天又跑了、投信大砍213億 三大法人賣超298.42億元</a></div><div class="news-meta">鉅亨網・12/15 15:01</div></div></li></ol><button type="button" class="news-more" aria-expanded="false" data-n="2">再看 2 則</button></div>
     </section>
     
 
@@ -2366,7 +2378,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <div class="news-fold"><ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMihgFBVV95cUxPaFRMQXpaN3p5bFpXLXFEdjlBWXdxTHctRkxMT1pCdGdLVnA5V2ZGUy1Sa1dwekp4WkMwTHZ1a3UtUGk4VXZuTHB3UHotSXB4dXltMWNqZUJZVDhZbVUxd2d1aldlR245R0dYcUJaWVpQXzFqbTdOMmVBQzlveGFjWllZaGxDUQ?oc=5" target="_blank" rel="noopener noreferrer">林憲銘喊AI沒有泡沫！緯創營收破5千億、台灣擴廠加碼</a> <span class="news-meta">(緯來新聞網 · 12/14 08:54 · 1 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMi1gJBVV95cUxOTjJuQWlMLS1RelpJTzNGR3Q0WmowTEtfVEJEejNzZ0J1UVZfdE94X21nek41RC1pMnl3S2M3bWZyMHFVQ0xVVXBfcTdxSnpoM1BRLXZ3aW8tZGdPQVJRcko2cmlxSEZ1RzlwM2hxdEhZQzRPS2lpSU5xbHBabE8xZVBicU91U0RfZ2F3WkNQVDRrdnZSejlpME9EWmZOSjREVzhSdl9jY2VpcE1haXlLenhUc0F1a1hNdUtDM1VNZ0U2d2VwemEyNW5QZl9iUS1mdTVJTXk3cjNyVDY0ZGUwMWMzSHpDTjd4MkVhZk9FYXVNYkc2ZDNnZXZOSWdzZnVhT2hCTFFzdlVlOU8wSllicExpYzRlRmRscmJOREFHazJ3R21SZ2VRWTQ1R1FZcVl0M0ZGLWxyNTZDa0NUMWxkTWdySEJfQXJpRmNHZE1OWGFDUWJPdnc?oc=5" target="_blank" rel="noopener noreferrer">34萬股東心痛！緯創跌逾5%失守150元 從高點回落近3成</a> <span class="news-meta">(Yahoo股市 · 12/11 13:18 · 4 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTFBGU3AyZ3pCTDU5NXdQdEh4NDZvSkRHN0h4Zkp6bEk1aE10NklELTBUdW9qZFMwNnJNVzdpQktfeUMxaGpxT2tlMVltTXNWWWRh0gFWQVVfeXFMTlViSjU4aUxwWXVlTmxtbU5mSUNfZTc2dGVKS1NRbVBDMUd4dTRXblNQYllEcmk3OVZkZ3I0enBlUloxUHRBbm9udnhXU3hmNEZfek5HMUE?oc=5" target="_blank" rel="noopener noreferrer">期貨商論壇／緯創期 待量上攻</a> <span class="news-meta">(UDN · 12/10 23:33 · 5 天前)</span></li></ul></div>
+              <div class="news-fold"><ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMihgFBVV95cUxPaFRMQXpaN3p5bFpXLXFEdjlBWXdxTHctRkxMT1pCdGdLVnA5V2ZGUy1Sa1dwekp4WkMwTHZ1a3UtUGk4VXZuTHB3UHotSXB4dXltMWNqZUJZVDhZbVUxd2d1aldlR245R0dYcUJaWVpQXzFqbTdOMmVBQzlveGFjWllZaGxDUQ?oc=5" target="_blank" rel="noopener noreferrer">林憲銘喊AI沒有泡沫！緯創營收破5千億、台灣擴廠加碼</a> <span class="news-meta">(緯來新聞網 · 12/14 08:54 · 1 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMi1gJBVV95cUxOTjJuQWlMLS1RelpJTzNGR3Q0WmowTEtfVEJEejNzZ0J1UVZfdE94X21nek41RC1pMnl3S2M3bWZyMHFVQ0xVVXBfcTdxSnpoM1BRLXZ3aW8tZGdPQVJRcko2cmlxSEZ1RzlwM2hxdEhZQzRPS2lpSU5xbHBabE8xZVBicU91U0RfZ2F3WkNQVDRrdnZSejlpME9EWmZOSjREVzhSdl9jY2VpcE1haXlLenhUc0F1a1hNdUtDM1VNZ0U2d2VwemEyNW5QZl9iUS1mdTVJTXk3cjNyVDY0ZGUwMWMzSHpDTjd4MkVhZk9FYXVNYkc2ZDNnZXZOSWdzZnVhT2hCTFFzdlVlOU8wSllicExpYzRlRmRscmJOREFHazJ3R21SZ2VRWTQ1R1FZcVl0M0ZGLWxyNTZDa0NUMWxkTWdySEJfQXJpRmNHZE1OWGFDUWJPdnc?oc=5" target="_blank" rel="noopener noreferrer">34萬股東心痛！緯創跌逾5%失守150元 從高點回落近3成</a> <span class="news-meta">(Yahoo股市 · 12/11 13:18 · 4 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNLUE5U3RmamlzenprcmVoLXc3ajJrc3hkbTdCVmNXaXRxWnVaTXUwdHRoWm1lRlZFR3FGOWtmbVhOYS1hcjBkX2VxZmdIa2VQMF9nVXQtcVVEOGRxbXBFc2gzNUVBLVpBaHNQTmwwSlFGX3h2LV9QcEcwQ1lYM3dMZThFb0IxbXNDTUk3VVZDQWtIUQ?oc=5" target="_blank" rel="noopener noreferrer">緯創AI智慧製造獲肯定獲Gartner美洲區首獎- 新聞</a> <span class="news-meta">(MoneyDJ · 12/11 10:30 · 4 天前)</span></li></ul></div>
             </div>
             </div>
           </details>
@@ -2520,7 +2532,7 @@
           <p class="advice">法人賣超 70 張，月線下 10.3%、季線下 14.8%；反彈至月線（約 701.1）附近且量縮時分批減碼，不急著攤平。 放量 1.5 倍，留意換手方向。</p>
           <details class="more-details">
             <summary class="more-summary">
-              <span>詳細分析・新聞 3 則</span>
+              <span>詳細分析・新聞 2 則</span>
               <span class="chevron-sm">▾</span>
             </summary>
             <div class="more-body">
@@ -2546,7 +2558,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <div class="news-fold"><ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTFA5SlI0Y3RXOHlEREhYdmpnNlJKYjlRcG5kNlRta1IyejRDbENmVTRyMTJwZURJcGNSd2lFajdQOTk1WUlzRTNndHhMMFRxRi1idko0?oc=5" target="_blank" rel="noopener noreferrer">瑞昱搶攻實體AI商機！乙太網路交換器獲國際AI大廠採用 卡位機器人、自駕車市場</a> <span class="news-meta">(鏡報 · 12/15 21:19)</span></li><li><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxPb1k5WUVvQ2Y4eE5ob2VHaUNTSlI4RkRRc1hjMlRicWlOXzZ5a0d1X2ZFNG5VanlkQlhLdl9lSXo3bl80OXE1U2dYcVVZdE9UekFuYklBVWRiWG5STE9LaFdabXE1SnVOb192QkpvVllyVE0yeXZ1d3RnbS0tS21tcGln?oc=5" target="_blank" rel="noopener noreferrer">00405A強彈，瑞昱與藥華藥加碼能否連續-許明哲的產業筆記本</a> <span class="news-meta">(CMoney投資網誌 · 12/15 08:14 · 1 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiRkFVX3lxTE9ZUjNpUWJfRmlST1BkUUpSNGVRR1BfOFFfWF9NODM5Yms0WXFFOFVJSmpHbWE0RWhpME5xQ3dHS2RPSk5HQmc?oc=5" target="_blank" rel="noopener noreferrer">IC設計門外漢變技術長瑞昱李朝政成竹科傳奇</a> <span class="news-meta">(三立新聞 · 12/13 22:41 · 2 天前)</span></li></ul></div>
+              <div class="news-fold"><ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxPb1k5WUVvQ2Y4eE5ob2VHaUNTSlI4RkRRc1hjMlRicWlOXzZ5a0d1X2ZFNG5VanlkQlhLdl9lSXo3bl80OXE1U2dYcVVZdE9UekFuYklBVWRiWG5STE9LaFdabXE1SnVOb192QkpvVllyVE0yeXZ1d3RnbS0tS21tcGln?oc=5" target="_blank" rel="noopener noreferrer">00405A強彈，瑞昱與藥華藥加碼能否連續-許明哲的產業筆記本</a> <span class="news-meta">(CMoney投資網誌 · 12/15 08:14 · 1 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiRkFVX3lxTE9ZUjNpUWJfRmlST1BkUUpSNGVRR1BfOFFfWF9NODM5Yms0WXFFOFVJSmpHbWE0RWhpME5xQ3dHS2RPSk5HQmc?oc=5" target="_blank" rel="noopener noreferrer">IC設計門外漢變技術長瑞昱李朝政成竹科傳奇</a> <span class="news-meta">(三立新聞 · 12/13 22:41 · 2 天前)</span></li></ul></div>
             </div>
             </div>
           </details>
@@ -2606,7 +2618,7 @@
               
             <div class="news-block">
               <div class="sub-label"><svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg> 個股新聞 / 法說動態</div>
-              <div class="news-fold"><ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE9rY2JrMmFoaW5wcnR1dTlTZ1hBZ0NWTWVjM0lsUEdYdlB5YW8zMDBxdWJMNEU2LVFLeWdlVTBjWTNPUnVWLW51elF4UTNqUjhIZ1pwLW9sVlVQUdIBX0FVX3lxTE9Bb21DZUs1dVJ4TXBfVFhQcTJKZlhsY09idS1SZFRMR3NFRDd2UDNDOHNVVHRHT1pqR3FyVlJPYWVGUG1MZUozQi11NzJZdHdPSzNBRTRaVFZWVGwtN1dB?oc=5" target="_blank" rel="noopener noreferrer">帆宣11月營收月增6.4% 穎崴＋6.1%</a> <span class="news-meta">(經濟日報 · 12/13 16:00 · 2 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMihAJBVV95cUxNaHNRT3BTZjVMbzhEcllJQ0pRbTVlNXFMTDhicXlaT2RFNmpsRHJNUHVBeGhWQTNRekhyaVJzMzIyTV9vRjVKNTkwLUgxMXNzUnVJZEpVUEVyb0FKQ0FncFZ6NXNYTk1VSTdLUW1ON3haQ21xVjdYaHp6bFp4V0FOMEJLcmtyN3RlbE1EVG1pdkhUb0tOUVBQeUhtWk5EVHhBaTFRMVBvZGh4TVA5QlRqZHl2VEhNTml2WmN4QmhQSUlMb2JWQ2dFTGpQV3pBai1JMEJvOUpEeDBuc1ZkYUhTQ0hHWTMxcXRJZXhtR0VDLVdPQXF2VUd1bGpVVTBUU1FtaEd4Vw?oc=5" target="_blank" rel="noopener noreferrer">穎崴明年EPS年增率可逾90%</a> <span class="news-meta">(台灣好新聞 · 12/09 16:33 · 6 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE16ZVgyaThUUG5ZcU1LS2ZUQW40NEY1ekkwUFFDblFaSFpkdGFWQnRjWGhnNXBSeUZqcGZZbUNjUVVwQmVTb2Vuemhyb0xnOWg0S3c5dkh3?oc=5" target="_blank" rel="noopener noreferrer">測試介面族群第四季營收開始分化 旺矽、精測創高 穎崴低於前季水準</a> <span class="news-meta">(優分析 UAnalyze · 12/09 13:27 · 6 天前)</span></li></ul></div>
+              <div class="news-fold"><ul class="news-list"><li><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE9rY2JrMmFoaW5wcnR1dTlTZ1hBZ0NWTWVjM0lsUEdYdlB5YW8zMDBxdWJMNEU2LVFLeWdlVTBjWTNPUnVWLW51elF4UTNqUjhIZ1pwLW9sVlVQUdIBX0FVX3lxTE9Bb21DZUs1dVJ4TXBfVFhQcTJKZlhsY09idS1SZFRMR3NFRDd2UDNDOHNVVHRHT1pqR3FyVlJPYWVGUG1MZUozQi11NzJZdHdPSzNBRTRaVFZWVGwtN1dB?oc=5" target="_blank" rel="noopener noreferrer">帆宣11月營收月增6.4% 穎崴＋6.1%</a> <span class="news-meta">(經濟日報 · 12/13 16:00 · 2 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE1PcGRNUjNreWxQU1hoT2E4TDAxV2lWd2VTVkJKYnh4cXFsV19YamZVSGdOTWsxc3hiQ2FPQXFVTG91X2QxZzVOLS1kS0tKOVkwRkg4eFNR?oc=5" target="_blank" rel="noopener noreferrer">測試介面族群第四季營收開始分化旺矽、精測創高 穎崴低於前季水準</a> <span class="news-meta">(LINE TODAY · 12/09 18:18 · 6 天前)</span></li><li><a href="https://news.google.com/rss/articles/CBMihAJBVV95cUxNaHNRT3BTZjVMbzhEcllJQ0pRbTVlNXFMTDhicXlaT2RFNmpsRHJNUHVBeGhWQTNRekhyaVJzMzIyTV9vRjVKNTkwLUgxMXNzUnVJZEpVUEVyb0FKQ0FncFZ6NXNYTk1VSTdLUW1ON3haQ21xVjdYaHp6bFp4V0FOMEJLcmtyN3RlbE1EVG1pdkhUb0tOUVBQeUhtWk5EVHhBaTFRMVBvZGh4TVA5QlRqZHl2VEhNTml2WmN4QmhQSUlMb2JWQ2dFTGpQV3pBai1JMEJvOUpEeDBuc1ZkYUhTQ0hHWTMxcXRJZXhtR0VDLVdPQXF2VUd1bGpVVTBUU1FtaEd4Vw?oc=5" target="_blank" rel="noopener noreferrer">穎崴明年EPS年增率可逾90%</a> <span class="news-meta">(台灣好新聞 · 12/09 16:33 · 6 天前)</span></li></ul></div>
             </div>
             </div>
           </details>
@@ -2745,6 +2757,13 @@
     window.addEventListener('scroll', upd, { passive: true });
     b.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
     upd();
+  })();
+  // 久未重新整理的分頁：回到前景時若頁面已超過 30 分鐘就自動重新載入，避免看到舊行情
+  (function () {
+    const loadedAt = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - loadedAt > 30 * 60 * 1000) location.reload();
+    });
   })();
   function jumpToStock(ticker) {
     // 重設篩選，找到目前畫面上可見（手機卡片或電腦表格）的那一檔
