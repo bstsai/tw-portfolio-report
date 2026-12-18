@@ -1201,6 +1201,7 @@ def ico(name: str) -> str:
 
 EVENT_KEYWORDS = [
     ("法說會", "法說會"),
+    ("法人說明會", "法說會"),
     ("法說", "法說會"),
     ("除息", "除息時程"),
     ("除權", "除權時程"),
@@ -1227,6 +1228,23 @@ REVENUE_PATTERNS = [
 ]
 
 
+_EVENT_BAD_SRC = ("爆料", "同學會", "PTT", "Dcard", "股市爆料", "社群", "論壇", "部落格", "LINE", "YouTube", "Threads", "Facebook")
+_EVENT_BAD_WORDS = ("對帳", "命中", "主角", "飆股", "明牌", "報牌", "老師", "預告", "名單", "懶人包", "整理", "一覽", "哪些", "這週", "本週", "下週", "多檔", "多家", "法說會行事曆", "法說行程")
+_EVENT_ANNOUNCE = re.compile(r"(將於|訂於|定於|擬於|預計於|預定於|召開|舉行|舉辦|公告|宣布|宣佈|受邀|出席|參加)")
+
+
+def _event_title_ok(title: str, source: str, item: dict) -> bool:
+    """事件日期只採用「這檔公司自己的公告句」：標題要點名該股、用公告句型，且不是爆料／彙整／討論類貼文。"""
+    if any(k in (source or "") for k in _EVENT_BAD_SRC) or any(k in title for k in _EVENT_BAD_SRC):
+        return False
+    if any(k in title for k in _EVENT_BAD_WORDS):
+        return False
+    name, code = str(item.get("name", "")), str(item.get("ticker", "")).split(".")[0]
+    if not ((name and name in title) or (code and code in title)):
+        return False
+    return bool(_EVENT_ANNOUNCE.search(title))
+
+
 def extract_stock_catalysts(item: dict, news_items: list[dict]) -> dict:
     titles = [n.get("title", "") for n in news_items if n.get("title")]
     combined = " ｜ ".join(titles)
@@ -1239,7 +1257,7 @@ def extract_stock_catalysts(item: dict, news_items: list[dict]) -> dict:
     for kw, label in EVENT_KEYWORDS:
         for n in news_items:
             t = n.get("title", "")
-            if kw not in t:
+            if kw not in t or not _event_title_ok(t, n.get("source", ""), item):
                 continue
             m = re.search(r"(\d{1,2})\s*[/月]\s*(\d{1,2})\s*日?", t)
             if not m:
