@@ -1257,9 +1257,11 @@ def extract_stock_catalysts(item: dict, news_items: list[dict]) -> dict:
             if not ev_date or (label, ev_date) in seen_ev:
                 continue
             seen_ev.add((label, ev_date))
-            upcoming_events.append((ev_date, f"{label} {ev_date.month}/{ev_date.day}（{wk[ev_date.weekday()]}）"))
+            upcoming_events.append((ev_date, f"{label} {ev_date.month}/{ev_date.day}（{wk[ev_date.weekday()]}）", n))
             break
-    upcoming_events = [txt for _, txt in sorted(upcoming_events)[:2]]
+    upcoming_events.sort(key=lambda x: x[0])
+    event_srcs = [x[2] for x in upcoming_events[:2]]
+    upcoming_events = [x[1] for x in upcoming_events[:2]]
     events_from_news = bool(upcoming_events)
 
     rev_hits = []
@@ -1287,6 +1289,7 @@ def extract_stock_catalysts(item: dict, news_items: list[dict]) -> dict:
 
     return {
         "upcoming_events": upcoming_events,
+        "event_srcs": event_srcs,
         "events_from_news": events_from_news,
         "revenue_status": revenue_status,
         "revenue_tone": revenue_tone,
@@ -2022,8 +2025,9 @@ def build_sector_summary(rows: list[dict]) -> tuple[list[dict], str]:
     return group_list, "".join(blocks)
 
 
-def _hl_link(r: dict, cls: str = "", suffix: str = "") -> str:
-    return (f'<button type="button" class="hl-name {cls}" onclick="jumpToStock(\'{r["ticker"]}\')" '
+def _hl_link(r: dict, cls: str = "", suffix: str = "", focus: str = "") -> str:
+    arg = f", \'{focus}\'" if focus else ""
+    return (f'<button type="button" class="hl-name {cls}" onclick="jumpToStock(\'{r["ticker"]}\'{arg})" '
             f'title="跳到 {r["name"]}">{r["name"]}{suffix}</button>')
 
 
@@ -2043,7 +2047,8 @@ def build_alert_banner_html(rows: list[dict]) -> str:
     for tag, title, rs, sfx in items:
         if not rs:
             continue
-        names = '<span class="hl-sep">、</span>'.join(_hl_link(r, suffix=sfx(r)) for r in rs)
+        fc = "ev" if tag == "tag-event" else ""
+        names = '<span class="hl-sep">、</span>'.join(_hl_link(r, suffix=sfx(r), focus=fc) for r in rs)
         lis.append(f'<li><span class="hl-tag {tag}">{title}</span><span class="hl-v">{names}</span></li>')
     if not lis:
         lis.append('<li><span class="hl-tag tag-ok">✓ 無特別訊號</span></li>')
@@ -2142,10 +2147,18 @@ def build_dimension_parts(r: dict) -> dict[str, str]:
     boxes = []
     if r.get("events_from_news") and r.get("upcoming_events"):
         ev_chips = "".join(f'<span class="ev-chip">{escape(str(ev))}</span>' for ev in r["upcoming_events"])
+        ev_src_html = ""
+        for sn in r.get("event_srcs") or []:
+            lk, tt = sn.get("link", ""), escape(sn.get("title", ""))
+            if lk.startswith(("http://", "https://")):
+                ev_src_html += f'<a class="ev-src" href="{escape(lk)}" target="_blank" rel="noopener noreferrer">依據：{tt}</a>'
+            else:
+                ev_src_html += f'<span class="ev-src">依據：{tt}</span>'
         boxes.append(f"""
       <div class="cat-box cat-event">
         <span class="cat-title">{ico("calendar")} 即將事件／焦點</span>
         <div class="cat-body">{ev_chips}</div>
+        {ev_src_html}
       </div>""")
     rev_tone = r.get("revenue_tone", "muted")
     if rev_tone != "muted" and not r.get("revenue") and not r.get("revenue_news"):
@@ -3936,6 +3949,13 @@ def build_html(
   .news-t, .news-list a, .hl-v, .sc-name, .advice, .dim-val {{ overflow-wrap: anywhere; }}
   html[data-theme="dark"] .news-meta, html[data-theme="dark"] .news-list .news-meta, html[data-theme="dark"] .k-hint,
   html[data-theme="dark"] .sc-sub, html[data-theme="dark"] .hl-sep {{ color: #AABACF; }}
+  /* 跳轉閃爍：深色模式不可變白；事件區塊也閃 */
+  html[data-theme="dark"] .stock-card.flash, html[data-theme="dark"] tr.flash {{ animation-name: flash-dark; }}
+  @keyframes flash-dark {{ 0%, 40% {{ box-shadow: 0 0 0 3px #3B82F6; background-color: #1e3a5f; }} 100% {{ box-shadow: none; }} }}
+  .cat-event.flash {{ animation: flash-ev 2s ease; }}
+  @keyframes flash-ev {{ 0%, 50% {{ box-shadow: 0 0 0 3px #60a5fa; }} 100% {{ box-shadow: none; }} }}
+  .ev-src {{ display: block; font-size: 0.72rem; line-height: 1.4; color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }}
+  a.ev-src {{ text-decoration: underline; text-underline-offset: 2px; }}
 </style>
 </head>
 <body>
@@ -4139,7 +4159,7 @@ def build_html(
       if (document.visibilityState === 'visible' && Date.now() - loadedAt > 30 * 60 * 1000) location.reload();
     }});
   }})();
-  function jumpToStock(ticker) {{
+  function jumpToStock(ticker, focus) {{
     // 重設篩選，找到目前畫面上可見（手機卡片或電腦表格）的那一檔
     currentAction = 'all'; currentSector = 'all';
     document.querySelectorAll('.filter-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
@@ -4153,6 +4173,16 @@ def build_html(
     if (more) more.open = true;
     if (window.layoutCards) window.layoutCards();
     target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
+    if (focus === 'ev') {{
+      // 直接帶到「即將事件」區塊並閃一下，不用自己在展開的卡片裡找
+      setTimeout(() => {{
+        const ev = target.querySelector('.cat-event');
+        if (!ev) return;
+        const y = ev.getBoundingClientRect().top + window.scrollY - 140;
+        window.scrollTo({{ top: Math.max(0, y), behavior: 'smooth' }});
+        ev.classList.remove('flash'); void ev.offsetWidth; ev.classList.add('flash');
+      }}, 450);
+    }}
   }}
 
   (function showRelativeTime() {{
