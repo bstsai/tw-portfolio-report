@@ -513,7 +513,7 @@ def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
 STOCK_NEWS_MAX_AGE_DAYS = 7
 
 
-def select_stock_news(items: list[dict], max_items: int = 3, name: str = "", code: str = "") -> list[dict]:
+def select_stock_news(items: list[dict], max_items: int = 5, name: str = "", code: str = "") -> list[dict]:
     """個股新聞：只留 7 天內、最新在前；剔除填充頁與標題黨；同一事件（標題相似或同類事件 3 天內）只留一則，不湊滿。"""
     now_ts = time.time()
     cand = [n for n in items if not (n.get("ts") and now_ts - n["ts"] > STOCK_NEWS_MAX_AGE_DAYS * 86400)]
@@ -530,13 +530,14 @@ def select_stock_news(items: list[dict], max_items: int = 3, name: str = "", cod
         g = _bigrams(title)
         if not g:
             continue
-        nums = _title_numbers(title)
+        # 股票代號、年份不算「同一事件的共同數字」，否則同一檔的標題幾乎都會被判成重複
+        nums = {x for x in _title_numbers(title) if x != code and not re.fullmatch(r"20\d\d", x)}
         key = next((k for k in keys if k in title), None)
         ts = n.get("ts") or 0
         dup = False
         for og, on, ok, ots in seen:
             jac = len(g & og) / len(g | og)
-            if jac >= 0.3 or (nums & on and jac >= 0.15) or (key and key == ok and abs(ts - ots) <= 3 * 86400):
+            if jac >= 0.3 or (nums & on and jac >= 0.15) or (key and key == ok and jac >= 0.12 and abs(ts - ots) <= 1.5 * 86400):
                 dup = True
                 break
         if dup:
@@ -557,7 +558,14 @@ def get_stock_news(item: dict, cache: dict, now_str: str) -> list[dict]:
     if "when:" not in query:
         query += f" when:{STOCK_NEWS_MAX_AGE_DAYS}d"
     try:
-        raw = fetch_google_news_rss(query=query, max_items=10)
+        raw = fetch_google_news_rss(query=query, max_items=20)
+        # 專屬關鍵字查詢容易漏掉一般報導：再用「股名 代號」補查一次，合併後依連結／標題去重
+        try:
+            plain = f"{item['name']} {ticker.split('.')[0]} when:{STOCK_NEWS_MAX_AGE_DAYS}d"
+            seen_k = {(n.get("link") or n.get("title")) for n in raw}
+            raw += [n for n in fetch_google_news_rss(query=plain, max_items=20) if (n.get("link") or n.get("title")) not in seen_k]
+        except Exception as exc:
+            print(f"[WARN] {item['name']} 補查新聞失敗：{exc}")
         _RAW_STOCK_NEWS[ticker] = raw   # 營收創高判斷要看未經去重／過濾的標題
         fresh = select_stock_news(raw, name=item["name"], code=ticker.split(".")[0])
         if fresh:
