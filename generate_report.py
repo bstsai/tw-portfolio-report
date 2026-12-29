@@ -558,14 +558,15 @@ def get_stock_news(item: dict, cache: dict, now_str: str) -> list[dict]:
     if "when:" not in query:
         query += f" when:{STOCK_NEWS_MAX_AGE_DAYS}d"
     try:
-        raw = fetch_google_news_rss(query=query, max_items=20)
-        # 專屬關鍵字查詢容易漏掉一般報導：再用「股名 代號」補查一次，合併後依連結／標題去重
-        try:
-            plain = f"{item['name']} {ticker.split('.')[0]} when:{STOCK_NEWS_MAX_AGE_DAYS}d"
-            seen_k = {(n.get("link") or n.get("title")) for n in raw}
-            raw += [n for n in fetch_google_news_rss(query=plain, max_items=20) if (n.get("link") or n.get("title")) not in seen_k]
-        except Exception as exc:
-            print(f"[WARN] {item['name']} 補查新聞失敗：{exc}")
+        raw = fetch_google_news_rss(query=query, max_items=40)
+        # Google 依相關度排序、不是依時間：另用「股名 代號」查 7 天，再查最近 2 天，確保當天新聞不被擠掉
+        code = ticker.split(".")[0]
+        for extra in (f"{item['name']} {code} when:{STOCK_NEWS_MAX_AGE_DAYS}d", f"{item['name']} {code} when:2d", f"{item['name']} when:1d"):
+            try:
+                seen_k = {(n.get("link") or n.get("title")) for n in raw}
+                raw += [n for n in fetch_google_news_rss(query=extra, max_items=40) if (n.get("link") or n.get("title")) not in seen_k]
+            except Exception as exc:
+                print(f"[WARN] {item['name']} 補查新聞失敗（{extra}）：{exc}")
         _RAW_STOCK_NEWS[ticker] = raw   # 營收創高判斷要看未經去重／過濾的標題
         fresh = select_stock_news(raw, name=item["name"], code=ticker.split(".")[0])
         if fresh:
