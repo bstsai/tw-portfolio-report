@@ -513,7 +513,7 @@ def fetch_market_news(cache: dict, now_str: str, limit: int = 5) -> list[dict]:
 STOCK_NEWS_MAX_AGE_DAYS = 7
 
 
-def select_stock_news(items: list[dict], max_items: int = 5, name: str = "", code: str = "") -> list[dict]:
+def select_stock_news(items: list[dict], max_items: int = 3, name: str = "", code: str = "") -> list[dict]:
     """個股新聞：只留 7 天內、最新在前；剔除填充頁與標題黨；同一事件（標題相似或同類事件 3 天內）只留一則，不湊滿。"""
     now_ts = time.time()
     cand = [n for n in items if not (n.get("ts") and now_ts - n["ts"] > STOCK_NEWS_MAX_AGE_DAYS * 86400)]
