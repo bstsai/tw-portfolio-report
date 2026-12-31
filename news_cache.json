@@ -1,6 +1,6 @@
 {
   "3081.TWO": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "聯亞：InP出口管制加劇全球CW Laser供給緊俏",
@@ -26,8 +26,15 @@
     ]
   },
   "6416.TW": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
+      {
+        "title": "從瑞祺電通 (6416) 看資安設備廠商如何降低對硬體換機週期的依賴？",
+        "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9NcWpjU2lHXzJ0TXMwVDZCaXhPN1g4MlplUU5fcXR1djk0dXo1RlgxcV8tenZlN2Z4YWlqMFBGdW5xNVl0aEZUY2VXRkRXeEZwZDFfdy1B?oc=5",
+        "source": "優分析 UAnalyze",
+        "pub_date": "12/31 16:00",
+        "ts": 1798704037.0
+      },
       {
         "title": "瑞祺電通搶攻AI資安商機三大成長引擎啟動",
         "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5IZ3R4SVQxTk8tTmxnVWx5MXJsYjd3MHlycjlOYkppZnRFb0VjVEFQRHdpc3JRNDdLNFBmeTNBbE9YUTh1SFJ1eGs0WEtlcTVz?oc=5",
@@ -41,18 +48,11 @@
         "source": "非凡新聞台",
         "pub_date": "12/31 10:43",
         "ts": 1798684989.0
-      },
-      {
-        "title": "【1229台股盤前】量能急縮至5000億、盤中震盪逾千點！本周緊盯AI出口法案，主本比策略鎖定【瑞祺電通】【其陽】【雅特力-KY】｜豐雲學堂2026 年 12 月",
-        "link": "https://news.google.com/rss/articles/CBMijgVBVV95cUxOTW5JczEtT3FhUXViZk1OOGYtQWU0NTh0U1VPaG11YzNTTVFKenJ3Z09NdU55TWdCazcyVGtIRmNJZlZmSC15RHVWczhOelZMTXVQd01aelpIS2tKczg4OVZuNmF5dEJOR2hycHFuU3RyRHVuLW9JVzJMMmpxNkxKajA3M3ZXVHdqeUxOTEJvNENtdlU1LXJqeTQ2Z1RoUmVQcHpCMEU5WjAtZE93cXBpN1FJckRKeDlPeXRiMkJjSzJ2UlVQcTQwbmdmaHJVNmMzbUh4Yld4eUxvaGgyclJDajRfSEMyZ0JXdDFXZDNGU0RQS0dSSkVmOHBPcTNPa1BuRUpySUdhWVozSy1hVDd6TjlkVjRYTjI3SDBqQzQ4S3hBdjFTc3ZqNzh2bmpBWnpHelRMa2hHd2hkQndnQjhveTJKOTFTZE9EM0d2UG9QbE44MG82d1REUjhmTDlxOWJTTFNReklJWGkyZm9Td0dmeWNkdGFMejZTbjZaQjNIMk8xQ0dpRTBvbXJaSWlCc3NWOFM2eWI1RDNlYkFWN0lhZjlHbjlEM2JhVzZjSmlRVU1iYlRWdGZYS3RKcGJVNWxMeWdQekVLRjhlT2dtN05RZkNFTXRYS0xrUUcxT1ZUZXQ5VlB1TWI1N0pMUjZ2cW1Edm82VGlPMWdWSlhicVBQOHBJLV9IbnpXNWVXaGRwYm9YV0JUXzlJRGpnbktLN0JqMDNmRWdPMnMxQ05QbmRwanV6alYwVTFWNmF1cHVoTWFhX05UbWRoUTI0N2xpV3d3UDVOWi1XVUFLVHQyTVQwNGRIZVpkek9scHc3Um14ZXJDSDl0WFVCNkRnc1Q1Mk51MGpYWDZkNjVKTHRTdUE?oc=5",
-        "source": "永豐金證券",
-        "pub_date": "12/31 09:55",
-        "ts": 1798682149.0
       }
     ]
   },
   "6683.TWO": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "《雍智科技》AI 盤中發出起漲訊號，三大法人卻賣超 3 張",
@@ -64,28 +64,28 @@
     ]
   },
   "2330.TW": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
-        "title": "台積電是多少人衣食父母？國庫賺537億、券商收280億元",
-        "link": "https://news.google.com/rss/articles/CBMi6wJBVV95cUxNdF9VeHZUUlZvam0wRVhSZFVGWTZUVnlManZ5ZGJVYWdlQkJIOEhDSjhET294QktNT3FtTlNnOWpWcWpNQml2WGZxR0drMEJKVzl2d05LamhPVDZyaEhHZXc3QUNER0sza1ZJcXNlNTJuS1U5ZVNrcE1VTjFTTGhZRnB6RVJzVlBWQTdheGlaQjVtZncwZm1KQlFiR2FPeDJweUpna0l2RlplSXluNEZDNnR0SFpkR0M4WkFlSzVlTmpxZGUxdXVUMmhOb3VBSV9ydVBrQ0FiejJjekJwY0RwY0VDQy0zS3MzN1ZEbHB1YlB0Q0dtUFl3R2VSNXZnNWllUnFKY3dBYVdiUS1KZlMxcUxsbzZvYlZpRTg5YS1UQWlySl9zcXdmVW1vc3JlVU5yVFI1ZXJwS3JkWHlKLWFJYmVFNlhXVXFrNDNfbXJ5Xzg3REhFVnNDdlNhTjd2aElleTR1Qm1XX2lWSjQ?oc=5",
+        "title": "【Follow法人】封關日外資提款台積電近78億元！聯電也遭調節 反手掃貨台新新光金逾5萬張",
+        "link": "https://news.google.com/rss/articles/CBMimARBVV95cUxOckxzX0puMElQSlJRY0p2SnNrOGVFWHRSYm96WWRSOXJpZEZuZjFsMHg0MmVnTzQtNHlZUDdhUjZYVG9zV1ZPS1hiVkpidW5sc1ZiVElSZTRPQjlZWEQtZE9jX3FTV3ZaUjBYb0p4OUpGcS1hQlRPdkdyUVFOZ296OVNHVGRJaUVHYi16SmdQLUNrZGFxSkZjZC0yRjQzSmNOd2x4VFo1T2tacGtyaFJGcE1lOWdlMVJhdU5kd3ZnaUpKeUNJWGYtUndMeDBrN002ZnNLcG1maXVpYjQ4SlhkNGVTREVEeXVmVmptZFRYYkxvWkg1R05QNGRIT2xSQUtpa3JNWHNRYUpHdWZNRXEyWUdIT2o3clloQmpmSFg4RHpGeEZBal94cV9uT3U1U2t1UVd3ZUc3eTI3VXB0VHNDdlRtOWZ5T0FzeDBWNFl6Nk9CQ0Z4UFFUZkl3bEliNjRQZnZjOF9RVEpOSzIyNkZSVWFDQ2Nwa1YxeFBkRzB0Q1ZoZ0pvNDBRN3pYNGYwRHlKY1gwXzVzenJTWEtWTmI5NGV6NGJLbHhidnY2RHhfQTlHOVJMU2ZGZExNaFEyQjZQUGpxYW5vSVo3eTRCLVRuaktlYmxOb0lUQ0xzX05CV2dHZkhLbGtRTGtMb0RfdzlHUW9YOUNiTGh6b1IxSWxsTXl3czhkNUt0eGZIM2l0OV9hLWNaTTZDWQ?oc=5",
         "source": "Yahoo股市",
-        "pub_date": "12/31 15:32",
-        "ts": 1798702352.0
+        "pub_date": "12/31 16:45",
+        "ts": 1798706717.0
       },
       {
-        "title": "台積電2026年市值大增逾15兆 撐起台股市值成長半邊天",
-        "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9NYlhmYzRhT3cyMjdCZ3FoLS11cG5oei1kMW8zZk9QV0FmdVkxbFNKNEl3T1ZqMV8wRXh2cHdzUnRsTDNnNHhPcGQ3cjZMby1OV2tXVlh2VQ?oc=5",
-        "source": "自由時報",
-        "pub_date": "12/31 15:26",
-        "ts": 1798702017.0
+        "title": "〈2026封關〉台積電獲利創高 股價先攻後守年漲38.7% 市值增約15.6兆元",
+        "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5tTXJBa1NQYmdNNFJ1WjBVcXhJSHVHX2dtV09scmdmVU51MVhpMTE5ZG1KUXhXMG9Qemk1U2JJQUpEOUtfZ1Y0M1hHQ1FsNWM?oc=5",
+        "source": "鉅亨網",
+        "pub_date": "12/31 16:30",
+        "ts": 1798705803.0
       },
       {
-        "title": "台積電2027強強滾？陳重銘「台幣貶值反而賺」：EUV訂單翻倍、先進製程漲價估明年營收增38％",
-        "link": "https://news.google.com/rss/articles/CBMiogNBVV95cUxNOVR3SHcwbjdjclB3dEhKbVFlbkV4dkNQSlBkYnlJQVFEUFlLLTRHWnhSU3EzNnJxempTdnVSZDFId1Q5T1VtcHNpb0wwaHZpT2psM0MyUlNFMUtjZGVfUUlDS3ozaTVTOHFTUUQ0Q1lVakIxTmdaRmY3aVctbjlVTlFLVmFCaE8tdDl5a1F0Q3pfRFhBbzh0dHpMNjNZbEllNkVhdmJtNEdrcVFRdGJ3QmROSS0ycElkWVU1bHhxNXByek9IT1o4anU4U3cwOGlVbHZlOE9YdlA2ZmpMOUlINHRvaGpSdmloNElraWxNSkxqNUFJU28tblVlYWpIYkZvUTU2Q0E3OFZMZnZzOHhNM0tmMmw0MUtiVGNnM3IxeWVQbFZfWVJaTzZuLXM0enpBdTdKUDBTbGd2aGpkVUk2SjE3dmNwM254Z2NwbG13M1JLdi0tZEd5NnhmcDNCQzhyajNaNEVXODNMVjE5aVNqVXJrMkRfY09wRjVnNkZ4TFpVSWVYOTYwSXlCQkhkOW5RWXNoczlaa3kyejZ0UDc2SVR3?oc=5",
-        "source": "Yahoo股市",
-        "pub_date": "12/31 15:10",
-        "ts": 1798701041.0
+        "title": "看好台積電營收續揚！ 陳重銘揭「3大利多」：有望年增38%",
+        "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9xRUc1Nm51WDkybUg0Qi1mVjdsMnBYak42ZlQ3d3V5eFk3OWpFSERoY0EyS0gzR0sxcVhBalNXb1Rwd3daTzE0YlRuVXQ0MEd4b1Y3eGVieTd6dw?oc=5",
+        "source": "東森電視",
+        "pub_date": "12/31 16:29",
+        "ts": 1798705740.0
       }
     ]
   },
@@ -116,7 +116,7 @@
     ]
   },
   "6223.TWO": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "旺矽今天漲 6.1% 收 3,130：昨天日報才提到主動基金在增持，這種名單要怎麼看？",
@@ -135,34 +135,41 @@
     ]
   },
   "2308.TW": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
-        "title": "台達電創辦人鄭崇華逝 從15人小廠走向全球 小行星「Chengbruce」留名星空",
-        "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE55ZFllbkVWNk9qN0NveUlNSTdwQ1MzOTAwZDNYUk5OQ2p4VVFsbDZxTURxS3FhMXpxenZjSVlndUkxeEtwYml5UERWM21Iazg?oc=5",
-        "source": "鉅亨網",
-        "pub_date": "12/31 15:15",
-        "ts": 1798701323.0
+        "title": "台達電鄭崇華辭世，曾盯著貨款付材料錢，把15人小廠做成電源龍頭",
+        "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE0xeXhmSHJkT2RwZXBudi05Ql8xQ2xlbE9yN2hqYm9XS1RxQVVCdzhxNDg4UXBXS3kzd3A3R3YxazAwQmFrU0lnYnlLYy1LZw?oc=5",
+        "source": "遠見雜誌",
+        "pub_date": "12/31 16:24",
+        "ts": 1798705440.0
       },
       {
-        "title": "台達電發布重訊 92歲創辦人鄭崇華辭世、30萬創業傳奇成絕響",
-        "link": "https://news.google.com/rss/articles/CBMi-wJBVV95cUxQTzRfb0pMUFJadWZNLUhVZG5LTlZIN3R0TWs5VUdTV3RvUWNmZWdYc3ZINUNxWDBSbzJxUWxKdEJYNHptNmwzTkc5d0ZjZmJWQzFWLTBuSmRlS0E3WmwxYmtSaWFuc2J4SzVRY2VBb1JUaTJUNlZ1ZzVFMzNOSTZ5NHdFQ1ppZ2FraGpxWjFtQnVaTlJjZ0tRTkRzWFpJclE0VVRWTHEwLURHT2JBZ3c0V01qcV9aekgxSUh5ckItRmFtb1BUdnlyMkRVc2lCUXFsR2Nxb0hFYWh6MFNoQzRyeW9hdk1USHJlV0Z4SXRteEtZQVIzOS1mNWtpdG1VRGRxUUd6LTBFd0lXaHZYbTlRY1praHNkeWJUWnN0U1VzTkhFV2FmSmNUSGJSMUw2WmJUdGo1bGw5bm44TVlnTHFLX3JvLXo3WVYzZU5NMnRCTWJXZWpfSEpEUkZENTY3VzVBNzdhanpGY25vWWY5Q1dqWHg4OGc2djhyYlBn?oc=5",
-        "source": "Yahoo新聞",
-        "pub_date": "12/31 15:08",
-        "ts": 1798700920.0
+        "title": "泰國BOI核准台達電擴大投資AI伺服器設備",
+        "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNX1cwYndTbFI1YVFONmlkaTNMYmZWR240dDhRNTRnS1RzbHZQbVl2eHJuNUdHTTctc0lxOTB0Rk9nNEZqRDZsbWZjN05CcGprRlZ3cG5lVjZCZ3pnM21LNkZVUjdYX2VRaVF5S3l1Q1NCRDRXSjdTUlRaSTNrdnhiSl9qcUJqWEpuR0RvZ0ZKOUQ5QQ?oc=5",
+        "source": "台視全球資訊網",
+        "pub_date": "12/31 16:21",
+        "ts": 1798705277.0
       },
       {
-        "title": "台達電鄭崇華親人陪伴安祥辭世　享耆壽92歲　一生充滿奮鬥感恩奉獻",
-        "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBRYXZLMDUxZlcxNTB5Wlh1bEJiTzRGaFY1WDJoTmpzVFRKV2JTQkliRkZzQjBXVmZCc1UxQ2R2U01sM0YxcC1BY2dLT083VUnSAVRBVV95cUxPOGdWMzZLb0J4X0JYSGs5aGstNkdlcUs0NkNhVUh0REtXSUpXYXhVaWhxSEJlWjNWU2xlTG5XaF9QV1puV1pmSVVCVmJDV0VVTGJ5cTU?oc=5",
-        "source": "CTWANT",
-        "pub_date": "12/31 15:07",
-        "ts": 1798700821.0
+        "title": "鄭崇華辭世享耆壽92歲！曾是愛爾達創始大股東 連公司命名都與台達電有關",
+        "link": "https://news.google.com/rss/articles/CBMi3wNBVV95cUxPLXh4ZlB4RWhjOTBydFZuTllqZ1ZOOEpOV01UTFc3eDUxSmpGUHJiRUhRRjE0R1FSNTRZcXlnUXFPcmNBLWs5bmxBR21xdG1JVTRFWkl3cVNKMHd0Vy0wY2hoZHg3bE1jdk4yRmYwTHFiaVpCOEdySWkxZzFaOFg4YzdpUWN6LUxNYW54TkJtdzRteGNrZnpuUURucUswNGRzdDF3Vkh6bjdBakVRWGk3UnFVYV9QaTkxNGhSMVFDWFVtOHU4dmRNdnVRVVIzT2drdDhQYkdCTVlRQzVGWFlrVEYwNU1rRlZ3ZW5FTlducmVYS2J0OU1MTEFYS1ZRSTVwRl9XT29QdU5qVWNtdWlLV2tvWUU4QlVGN1lTeE1sWmJXRWI4TlZfOTNmMkpWRnI0bDg0R3YtaHdXS1lhZmM4UXdfQU4yTkxFNWhlSDB0cEZDT1pQTjFrWTY5cG9rMjBkeVAzOGNCUlFsX1R6dXBzYTJLSEM1V2h0LVZwWTJLOXpzUTgweTB2OXhFY1NqdF9WQmJ4R1ZoRkdGTC1SaEx6YWhiRE9GaDJLZFJYY3o0WUxuaDMxNjhFcEkyWktfU1NWQ2VvZ3p3ZVROclRmeUlLTk1xM1hCMnRiSndZVjNxdw?oc=5",
+        "source": "Yahoo股市",
+        "pub_date": "12/31 16:20",
+        "ts": 1798705237.0
       }
     ]
   },
   "6568.TWO": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
+      {
+        "title": "繼剪映張楠轉任顧問後，傳飛書CEO謝欣轉崗字節宏觀政策研究團隊",
+        "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5BNVdwalh3cDJ1WEgxQjA4WTBXaDRQeW1oUXQ2OTZYOGN4SDRWcTZHNHdmTC1qUlJraHoyQzJfVmtVd1ZUSUNSaTdyR0w4WHc?oc=5",
+        "source": "鉅亨網",
+        "pub_date": "12/31 16:05",
+        "ts": 1798704307.0
+      },
       {
         "title": "洲際交易所明年1月推宏觀經濟期貨，可直接押注美國CPI與非農數據",
         "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBrbkp3aFZEaGgxZkZ2Y0QyMVNhWkIyRkFhYXJNNHJRVk1TZWdpMzJIc0VRVDFBeFlCN3FmTlJUdGdKRGVXaDhBMV9lMEMtcEhlMHBjUFE3T1JYZThmMXZoYzg2QnkwamRsVU44SFZGM0hEemdIR2tSU293?oc=5",
@@ -171,11 +178,11 @@
         "ts": 1798686300.0
       },
       {
-        "title": "洲際交易所將推出宏觀經濟數據期貨，允許投資者直接交易美國非農及通脹數據",
-        "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPUjBWZmVjQzJtVUhCOW9oWnFfeW5wSlJIWlZMRnBabVBDZDNIR1ptd3FTdTlWcGxZbG1wd2ZsSXYzTUc4WWJYVFFVcUVBMnFBSE1OcU93eklDYlZxTmFIdjlKaE4zOHZqZHN4MFU4cXZ1X2h0RHg5T1NfbHdTTndrN1I3eTd3SmQxa3c?oc=5",
-        "source": "AASTOCKS.com",
-        "pub_date": "12/30 22:19",
-        "ts": 1798640340.0
+        "title": "宏觀經濟/美襲古巴對全球資產有何影響？\\林彥- 經濟",
+        "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5Ka25SbEpTeWhCNXd0Vlc0MDZMcUFnNEN1VFBDU3RsaGJKUGZ2OUk2NVR1Y0p5ZVBoNXozT3ZlMkFNMUhMSHdfamRuVzY5T2dXQ3UweVZjM0N4N2dDZEJ3b1R5RmVGSzFPUFVXR0hNMlpTQ3AwVmV4NHU1dFY?oc=5",
+        "source": "今日大公",
+        "pub_date": "12/31 04:16",
+        "ts": 1798661783.0
       }
     ]
   },
@@ -192,7 +199,7 @@
     ]
   },
   "3231.TW": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "緯創擴大AI伺服器布局！增資1.5億美元 加碼德州廠與新竹產能 | 產業動態",
@@ -218,7 +225,7 @@
     ]
   },
   "3529.TWO": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "PQC世代來臨 力旺、芯測 攻硬體安全IP商機",
@@ -244,7 +251,7 @@
     ]
   },
   "6669.TW": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "【焦點速報】甲骨文傳借157億美元買OpenAI晶片！智邦漲停、緯穎卻跌，8檔ASIC股差在哪？-起漲K線",
@@ -270,8 +277,15 @@
     ]
   },
   "2383.TW": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
+      {
+        "title": "AI材料龍頭台光電 股價修正後投資價值浮現 | 行家心法",
+        "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE16Nl9mOU1HT2NLd2lia3NQVElSNUVYeXBReVB2aEttREtqTW9RQlhFazhDd0lqbTFPY1VnWTVnVUhCYnMwVDh4eWVxcEhablNhQ0pLVjluR2ZBVGxk?oc=5",
+        "source": "經濟日報",
+        "pub_date": "12/31 16:10",
+        "ts": 1798704607.0
+      },
       {
         "title": "《電零組》交換器升規 金像電、台光電嗨翻",
         "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNMGVvUWtjQWVUUVZEWGQ3RXoxUVVDRUI4VmMya2JSaTFNU0RSRWc2NXV1UVFBTmQ3bmVRNTZYV253WXhNRHZoTVRBenotZFAtb0RfNVZSQ2M1MEsxUm9ybTc4TkZwdGRnSlQ1N2Z6ZDJFc216MUI3VE5OYjZjelZHNEYxLW44bDdE?oc=5",
@@ -285,70 +299,63 @@
         "source": "富聯網",
         "pub_date": "12/31 07:37",
         "ts": 1798673820.0
-      },
-      {
-        "title": "PCB王者歸來！台光電、欣興領軍9強亮紅燈 台股狂飆3310點",
-        "link": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9KTTlLMElRMkVIcFUyM0VuQ3RLMWVTa3JuZU9zMjU5OFBqSElEVGF0eTAxWWhTSXVISzE5Zjc1SEp4czdPYlBkRi1hWlo?oc=5",
-        "source": "聚財網",
-        "pub_date": "12/30 17:40",
-        "ts": 1798623620.0
       }
     ]
   },
   "2379.TW": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
-        "title": "瑞昱 CES 2027 展示 AI 跨場域布局 大秀PQC技術",
-        "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5tbll2dkxQNnhpRFl4eFBhMEZmNlVnaGpxSGRjNVlROEpxNThJTEJsSVBDYzJseFJoQ18zVFI4emFwTFhYRF9qM3pQSDU1WW10Zk9fUlhMNVRyUmFG?oc=5",
-        "source": "太報 TaiSounds",
-        "pub_date": "12/31 15:21",
-        "ts": 1798701674.0
+        "title": "AI應用從雲端走向邊緣 瑞昱CES秀全場域布局、導入PQC",
+        "link": "https://news.google.com/rss/articles/CBMiTEFVX3lxTFA2ZEpUUGVFWl9BRl9UaEpkeFM2QWU1bXg3RzlCSGlJNlg4WHBacXlQcnE4SFJsYnQwaTg5UjhWNUhCY3NJcm8zSU1kRFc?oc=5",
+        "source": "聚財網",
+        "pub_date": "12/31 16:51",
+        "ts": 1798707063.0
       },
       {
-        "title": "《半導體》瑞昱CES秀三大布局！Wi-Fi 8、PQC齊發 搶攻AI資料中心商機",
-        "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPUEZhZmQyQkJPWmM5emg3OHZfbWp5eS1BRmZlNlZCa1ZJMjFIMDhseXdMd3BRTmJBVjFPY2Q5X0hsWDIwMVRwemJzM3d3amlBempjUVVReURaWHRSQmp1MHIwZkZNVmUwdkJOTjRrNmFZbm9yVV9mS0p0Q0Nsb0NKY0VOWDBGamFJ?oc=5",
-        "source": "富聯網",
-        "pub_date": "12/31 14:39",
-        "ts": 1798699140.0
+        "title": "瑞昱將前進CES　展示邊緣裝置至資料中心AI布局",
+        "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNRzc2V1M4QTJiOWxQT1VnR0VLZnhQSGdYRGlmOEozT0xyY0tXRHZTM1hZUGRsQjZXOHJfQjI4RmlZLTFsUHM5RUhmZVlpZWg1OVR3R01mMzhRc2czQzJTeF96YklfUUNhRmhWRU8ydmdyRnNzaFV6Q0Z5cHZkRndDaVNBc3FlOGJsQ1JWVEp2Y3jSAV9BVV95cUxOak1RUlIxckVOQWR0M3V6RkhVb2phZnVJWEt5T04tTUJEYlFnc2xVRnhkRlB2U1hpS0tjZlZpY0hSMzdLTmZENFZpbkhXRVIwRkRXaWFPS2wxWTVnakN2bw?oc=5",
+        "source": "經濟日報",
+        "pub_date": "12/31 15:46",
+        "ts": 1798703215.0
       },
       {
-        "title": "《外資買超17-6》邁達特(842)、健鼎(828)、瑞昱(823)",
-        "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQdlBFamx4WnpQdm9DUk1NcTV2LXN2ay1wLXVzSkhmQU42ZWdjaWVHZ3RxM3VsN0dmWmdaNkdXRkRZeFNhN19UZmlXRVltdjBBVWFWenlFZ2JlSUlodzhCVy0wcTN5cFYycVlwYUJHNW5IZXF2TDBoYnV2NmRBNWxjZFVSN3BoREQ5?oc=5",
-        "source": "富聯網",
-        "pub_date": "12/31 07:37",
-        "ts": 1798673820.0
+        "title": "瑞昱CES將大秀肌肉 結合後量子密碼技術搶攻AI應用",
+        "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1hYWdkV2JPaUFZdlI3MDZHc2lwRmFnbmlBc2o0R29zV0JvVXlmMG41RGdNQ3pvVnBQM0xnVXd4N1o0TVBKX2ppQlJyQzV3RHhW0gFWQVVfeXFMTWpDRGItTjIzY01uLS1VRjdPUEg1NXNoaWxEd0R1d3pUZUNrSGpRY24tc0ZVVjBiQ0VDdHliN0pObWNDWnhwcm1nbFg5Y1ZXV2RMU0ZpcWc?oc=5",
+        "source": "UDN",
+        "pub_date": "12/31 15:42",
+        "ts": 1798702960.0
       }
     ]
   },
   "6515.TW": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
+      {
+        "title": "穎崴可轉債跌破一半代表什麼？",
+        "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBFZVRtYWxTaFdDU0FEX1o5Q0xWM2xhcVVMTGJINGRpRkJKZEtFMTVQazN5ZGY3UWFLYm4zQW5BUnhrRjljZ2JZZEU5NElKanlpWGIxZmRrNEdzRjduZUNXYXlnTkxrRkhBRkl4LW5KMjAzUW53RGJBMlhZTQ?oc=5",
+        "source": "CMoney",
+        "pub_date": "12/30 08:18",
+        "ts": 1798589934.0
+      },
+      {
+        "title": "昔日股后穎崴抹去全年漲幅、探針卡三雄全數破底 殺估值還是基本面？",
+        "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFB5MlY3d3lGTWlJTFZTY2VzcmRhZVduQXhlbzJSTzk4TEtZU21ERzBzbF9YbjhxNG9Ka3RRZWd4Vkt1cHpWOGhGT05IY3d0RS04SHg5MHIyZnk5d9IBX0FVX3lxTE9RLTk3OUduaVEwVHF6M1hzcWE1Qzg1NWYtTXhTeWpuTHlEejJKWXVLX2hJUEVZQllDQlhYdjBzQnpaN3F0S3hKSEFTQ0RkdEpKTE52eHFEMkljMDlUQkdn?oc=5",
+        "source": "經濟日報",
+        "pub_date": "12/29 16:00",
+        "ts": 1798531200.0
+      },
       {
         "title": "穎崴:澄清媒體報導",
         "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE93Uk1MbjdNY0g4bzdYOGJnZ2I1WWtXRFFseWdoYWx6VTN4R1BGcFBLLTh1ZnZtMk0ySkJUOWNxa1BIYXJwU2E0X0x5NW9FQVk?oc=5",
         "source": "鉅亨網",
         "pub_date": "12/28 11:02",
         "ts": 1798426975.0
-      },
-      {
-        "title": "新產能+AI動能延續 穎崴明年拚雙位數成長 - 頭條新聞 - 新聞",
-        "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPYjQ0N0t2TTJvdjY0UGpyc1dKM3REU2xPUG1oWU50aHdhbE9ScjhWUjRzcDFjRlJjN0ZsYWlIZjRtYnNvUkItN1hZcUxzTXdpS3FOMkRNRlNENllvd3NPa2NVN01EaVhMRGxBM1diWjBwNG5CUG93a0RGRGg0em9xdU9uV3Zpem5mQWlEbDI3UXF1UQ?oc=5",
-        "source": "MoneyDJ理財網",
-        "pub_date": "12/28 09:18",
-        "ts": 1798420680.0
-      },
-      {
-        "title": "《半導體》注意股：穎崴 近5日跌20.96%",
-        "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZV8xd3p3ZnlfRUdxTjJNRmVYdVZSNS1uVkg0M0ZKMm90MUUtWXNIdlp6YVk5YURualNSSXFMeS05aVlKRGduNzktNkRabjJQcFliV2ZaN1VEa0FXdEZMTVVyRm1CXzdsd1VYZmt1Mk56LTlzbTI2N0tYV1gxXzRXcjAyalVHOEta?oc=5",
-        "source": "富聯網",
-        "pub_date": "12/28 08:03",
-        "ts": 1798416180.0
       }
     ]
   },
   "2330.TW_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "台積電能重新站穩2200元？12月營收下週「這天」開獎 內行曝1條件才是拉股價關鍵",
@@ -384,19 +391,19 @@
         "source": "鏈新聞 ABMedia",
         "pub_date": "12/10 16:00",
         "ts": 1796889600.0
-      },
-      {
-        "title": "台積公司2026年11月營收報告|台灣積體電路製造股份有限公司",
-        "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE41dll1dmlBOVBiaG5qM1p1T1BIZi1BbFg0NXF6bDFpN0MwX2dQZ3F2RmxObkJ2NE1Vc2dXbzNiTW1hZmx1OFdwQXY2NUdJQQ?oc=5",
-        "source": "TSMC",
-        "pub_date": "12/10 16:00",
-        "ts": 1796889600.0
       }
     ]
   },
   "2308.TW_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
+      {
+        "title": "【即時新聞】台達電受大盤跌勢拖累早盤小跌約0.5%，後續營收動能成關注焦點",
+        "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQak9qWU1oeTBwY3RqbEpuMXpBLUlBc25SUEc3dFJmd3BnR3l2LWxDVXcyaWs1MnpNdnpCTXA2Mnk1clF5TWNhOHdNTFZTN0FLVmlRWGpWQ092RWVwVmVCRUxPNkQ1WXlrNmVTQVJXdlhqM3RCWFZMN3NVN0VkLU83eHdLZW5KcF9BVzU4c1BWWVU?oc=5",
+        "source": "CMoney投資網誌",
+        "pub_date": "12/31 15:44",
+        "ts": 1798703066.0
+      },
       {
         "title": "台達電連2月站700億元大關！11月營收719億元、年增42％寫「單月次高」",
         "link": "https://news.google.com/rss/articles/CBMirgNBVV95cUxNcnhEUVlLNFFEM1lvS2pVaUc1dTVLTmxBd0JkbkJNQTl3d3NfS3pMVy1abS0tQlZQOWtoWDdNZTRSdWI0S1cxTWs1cDMtRFp4ZEk0OUt2UnQzazNyaGRCVE80S2hodXJ1aG9jczVqUWtveEJEeVhMcm5GY3hTUkRRR2Z6UXNzTjhtS18yN1dqTHlNUjhWVkpZUm5sODM0YnFPQVVsX29BbkhxYldkeGI1QXNKaldrQ1ZLS2J2RktoRzI5YzNZWndGSG9IZF82dkR5N1kyTGFUVllpaEZPWnYtNndEM1Z2SF9tRjJsWmIwNE0tNXJCYmo1d0dSYkV5d1BLMzJ5X2UycWZDRWJHNTdtRkhIS1RFNWNzQUhWYjhHZ0ZaYnczZG9CcnZqdlpBcTNkUmJGdnhVeW1vUzBtaHpCaUV0UC1yTDVMQjl6YVItNFVib3pqdlVESDlldjhya1hRQ1dMSVJUX2E2Q1V6YWJOMTMzZDBpV1l1THMxcHJBeGNyUTFVcDBydEtxTEQ0VVR6VGZRSGpwMzhBUmlMQ05kVElfQkJnM3VGX3Iza2pR?oc=5",
@@ -421,7 +428,7 @@
     ]
   },
   "6261.TWO_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "久元Q4營收拚持穩 全年看成長 - 頭條新聞 - 新聞",
@@ -461,7 +468,7 @@
     ]
   },
   "3231.TW_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "首破5千億元！緯創11月營收衝5608億元 刷新紀錄",
@@ -506,9 +513,9 @@
         "ts": 1796976000.0
       },
       {
-        "title": "緯創11月營收5609億， 年增率99.86%，增加了280... - 股市爆料同學會",
-        "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE55SDYzdl9aOTFiXzhFQU9BOGlEamtwRjZyVHo4VFNjSW5hOVg4dl9scVA3OEVEQ012VUxqUmJkTk13dFlGZEtteWlCeVV3U082eEZuRUhuZGI?oc=5",
-        "source": "CMoney",
+        "title": "〈電子五哥營收〉緯創前11月營收3.85兆元續創高 AI伺服器帶動Q4迎高峰",
+        "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1oZmpHb1ZjQldJMU5NVEZISHQzVWsxXzNXWjUxdWNNeDc4bEt5NHBycHdyU0pKUkNyVFh1OF82M1E0Qi13UjZ1SC10bjg3WFE?oc=5",
+        "source": "鉅亨網",
         "pub_date": "12/08 16:00",
         "ts": 1796716800.0
       }
@@ -541,7 +548,7 @@
     ]
   },
   "2379.TW_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "【即時新聞】瑞昱(2379)最新營收暴增55%，外資買盤急卡位還能追？",
@@ -574,7 +581,7 @@
     ]
   },
   "6515.TW_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "【即時新聞】穎崴(6515)最新營收飆87%，跌停後投信逆勢卡位！",
@@ -598,16 +605,16 @@
         "ts": 1796630400.0
       },
       {
-        "title": "終結連兩月下滑，穎崴11月營收11.75億元、年增87.89%！AI、HPC推升高階測試座與MEMS探針卡拉貨| 魏鑫陽 | 財經",
-        "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5iclFKZjJIT1drTXI1VWlETUdoMGdmQ0lhSERCQ2VkWVRWU3pRcExENmlHbnlScm1NMGhaOEVXYV9SRWNXVGlLT3BLaEJ3dw?oc=5",
-        "source": "風傳媒",
+        "title": "外資高盛GS看穎崴科技（WinWay, 6515.TW）：11 月營收月增 6%；受 MEMS 探針卡出貨減少影響，20",
+        "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBma09XSVFxNlZKakRZUU0zdXlIaWpTbW5IcGVvNnRyQmJkRWFBNzZmRGVDS1MyUHl3S1o4R3hVVkEtbDBRa0dqUGRSenBUV0J5R1RSc3hhLTlWd1RDMkHSAWNBVV95cUxNeWV1Z2ZrTjZvYUJEVXJRU2lpb3duYkZzWVhzWUh1Mjh1UW5TTzB5V2t3QmRQNlpDd3d3RGxOeDl2MG1XR0Eyc2JnTEhVcF83d0psME9sekExbV9mQ3FCTDhHNlU?oc=5",
+        "source": "vocus.cc",
         "pub_date": "12/08 16:00",
         "ts": 1796716800.0
       }
     ]
   },
   "3081.TWO_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "聯亞（3081）11 月自結 EPS 2.31 元，營收與獲利進度怎麼看？",
@@ -617,18 +624,18 @@
         "ts": 1797926400.0
       },
       {
-        "title": "【1214台股盤前】台股崩跌兩千點摜破所有均線，外資提款逾五百億，營收創高模範生鎖定【2465 麗臺】、【6672 騰輝電子-KY】、【3081 聯亞】｜豐雲學堂2026 年 12 月",
-        "link": "https://news.google.com/rss/articles/CBMipwVBVV95cUxNWlhhb3JsNWdoTE5pdmJQWllSU2FzaXUtbkhER2l6UGhzSDJyY2ZGVEhwMkdFNGZkRmw0NGpMYnh3NFc4VWl2M0xPaGhqZVF3NW9qajlGUW9LTXg1aWdjQWdUa0thVVFSTXNnbnhBRVhhajZsZDE0SUdXMVVXRzRzckgyVHQ1ZElEeFR4TnR0djdVQ2tIZW1iZGcxd3FEWGd4YjFNWHV0dExoa0VVZEgycmx2ZmEtMXJibGpNV2d2clMyNVpDQ0F1Vm5qS3JSMlhKMFVRNFVQTWNGRElmZ05rUl9YalQ4blZ1OFFuSVQ4bHNuMkZfelZ0QVJTdXBld2dZdUZqTXNRSmtXSnk3SnNicXc5UzZYaHNXc0x5bTFmZ1BHTzdZWk9QS3Z6VUU5NnZteWpOWjNCWEhtdE04V2FJeVlIdWVyMHFtZU14cDkxbEQyYzJSUU5JV0dsZXIweFZDQXdmdGZrdEhWYnNZcHR4R3hIeF96SWQ3MDEyQk92Nk1TSWx5SEt5aUYwM1ZhQUZVeVJSNUQ1MnFuUElXZXJTTmhzNWU2SnlQRjk5TXkzN3FDaUZFYjNYNGVtUGtVVFpuTEY5YnlaM1RiRWkycnBWVGtuT2EyM2tnYmtRbkZKQ2hNTmxfR1ctNmc2SmR1SkphZHk4VXNoRHFxUDBjNF9TMWJRWERHS2VqakhMN1hfWEJUMjMyTXVRY3NzVnRrTGxnWmFBNmZpX2RpZkNSOHkteTExRHg4TDFtR2JmeEp5Z05oRzJaZnM4ZzBVenQwaTJiRkp3b2llQXkxNmFCOUNzMHdHbkMwSkczQ3lJam1Xck9wUkdUYzMxOFdEc3BTZEl5SExYbjIyQlA0UUlkaXZERHVZaU1vUHM2VGtiNi1LRGRfRGZkTWk0?oc=5",
-        "source": "永豐金證券",
-        "pub_date": "12/14 16:00",
-        "ts": 1797235200.0
-      },
-      {
         "title": "聯亞業績創高 11月營收月增11% 站上6億元",
         "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5odWFkNktsSnBvSGN0bWJYVnhKTGMtNTJYNm9tUXVQNGhSTUZYWF9zanktcDVXUkliUG9pZlJaaHZMeGdzZkZCOENJOFdQa3lFS3l0UGlDb0R6dnfSAWBBVV95cUxQckN1NHJ5akZnRUV0MEFIbzhQQWVVR3U3d0U5RExrYnpWOVJxUzM3dVpOQkQzM1VjbzBEdGl3YmxNMXN5Nk5RbEl4cTFMQ0FMSnFiQm5MTmFYNWYxck4wYks?oc=5",
         "source": "經濟日報",
         "pub_date": "12/05 16:00",
         "ts": 1796457600.0
+      },
+      {
+        "title": "【1214台股盤前】台股崩跌兩千點摜破所有均線，外資提款逾五百億，營收創高模範生鎖定【2465 麗臺】、【6672 騰輝電子-KY】、【3081 聯亞】｜豐雲學堂2026 年 12 月",
+        "link": "https://news.google.com/rss/articles/CBMipwVBVV95cUxNWlhhb3JsNWdoTE5pdmJQWllSU2FzaXUtbkhER2l6UGhzSDJyY2ZGVEhwMkdFNGZkRmw0NGpMYnh3NFc4VWl2M0xPaGhqZVF3NW9qajlGUW9LTXg1aWdjQWdUa0thVVFSTXNnbnhBRVhhajZsZDE0SUdXMVVXRzRzckgyVHQ1ZElEeFR4TnR0djdVQ2tIZW1iZGcxd3FEWGd4YjFNWHV0dExoa0VVZEgycmx2ZmEtMXJibGpNV2d2clMyNVpDQ0F1Vm5qS3JSMlhKMFVRNFVQTWNGRElmZ05rUl9YalQ4blZ1OFFuSVQ4bHNuMkZfelZ0QVJTdXBld2dZdUZqTXNRSmtXSnk3SnNicXc5UzZYaHNXc0x5bTFmZ1BHTzdZWk9QS3Z6VUU5NnZteWpOWjNCWEhtdE04V2FJeVlIdWVyMHFtZU14cDkxbEQyYzJSUU5JV0dsZXIweFZDQXdmdGZrdEhWYnNZcHR4R3hIeF96SWQ3MDEyQk92Nk1TSWx5SEt5aUYwM1ZhQUZVeVJSNUQ1MnFuUElXZXJTTmhzNWU2SnlQRjk5TXkzN3FDaUZFYjNYNGVtUGtVVFpuTEY5YnlaM1RiRWkycnBWVGtuT2EyM2tnYmtRbkZKQ2hNTmxfR1ctNmc2SmR1SkphZHk4VXNoRHFxUDBjNF9TMWJRWERHS2VqakhMN1hfWEJUMjMyTXVRY3NzVnRrTGxnWmFBNmZpX2RpZkNSOHkteTExRHg4TDFtR2JmeEp5Z05oRzJaZnM4ZzBVenQwaTJiRkp3b2llQXkxNmFCOUNzMHdHbkMwSkczQ3lJam1Xck9wUkdUYzMxOFdEc3BTZEl5SExYbjIyQlA0UUlkaXZERHVZaU1vUHM2VGtiNi1LRGRfRGZkTWk0?oc=5",
+        "source": "永豐金證券",
+        "pub_date": "12/14 16:00",
+        "ts": 1797235200.0
       },
       {
         "title": "聯亞11月營收首破6億元、三率連升！2027年EPS能賺多少？合理價位在這",
@@ -647,15 +654,8 @@
     ]
   },
   "6416.TW_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
-      {
-        "title": "台股急殺 832 點收跌 169 點失守 3.8 萬！12/28 盤後整理＋熱門股瑞祺電營收年增 40% 漲停創高",
-        "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9zNzFhOEdQdzdmRmR6bFVwQmdQcUNsY1dleTFsUEwyOXZzS0pXWkxPQzNxbDdRUFZLOVg1MWJCT2xzdXg2aDB6QXUyLTRySUgxMklnS21GZElRdUdUaWZXc0Vxd2lvaFVuT0xFQ281cHFuSmZaODFwdNIBeEFVX3lxTE9zNzFhOEdQdzdmRmR6bFVwQmdQcUNsY1dleTFsUEwyOXZzS0pXWkxPQzNxbDdRUFZLOVg1MWJCT2xzdXg2aDB6QXUyLTRySUgxMklnS21GZElRdUdUaWZXc0Vxd2lvaFVuT0xFQ281cHFuSmZaODFwdA?oc=5",
-        "source": "vocus.cc",
-        "pub_date": "12/28 15:23",
-        "ts": 1798442584.0
-      },
       {
         "title": "瑞祺電通11月營收月減11.4%",
         "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxORTljQWM1SVg0NXZoRVdYRDlJeV9yMlVZZlpXVlBfRkhKNl9DQnluR2xmU01SeU15RzdmVXBrdDFhWWJKejNqLVBiOTR4RjBWSURJT1B3dnYyVUtwYk91dUt0eHF2U2p3N0RLWm5zeE5XTmxHcHJtekhoano3cHYwbWx3?oc=5",
@@ -664,16 +664,16 @@
         "ts": 1796630400.0
       },
       {
-        "title": "盤中速報／瑞祺電通再觸漲停 11月營收增62%，北美新約接棒",
-        "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE12a2pCUmZZSUhDbXB2eWJZSC1VbS1mQVF6UThhOEpTY0Z4cXkydV9vT3FhVkpXX1ZhWk9SdHNwaHlrVEJGcFBWMFdtWjZYNHBHXzFrb0tn?oc=5",
-        "source": "優分析 UAnalyze",
-        "pub_date": "12/15 11:05",
-        "ts": 1797303915.0
+        "title": "【即時新聞】瑞祺電通受惠美資安政策強攻漲停，11月營收大增逾6成！",
+        "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9tWm1rNWhVekRfRTRudXU3TDg2T09mLWMzSmltYVZYdlhCNGdXODFCS0tkM1JmTXIyS0V3MkJGUUxWRzZueXVRWko2cGd6em9ZenlwcF8zekFFb3BGbzRiMGxwandDNUE?oc=5",
+        "source": "CMoney",
+        "pub_date": "12/14 16:00",
+        "ts": 1797235200.0
       }
     ]
   },
   "6683.TWO_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "【即時新聞】雍智科技前11月累計營收達25.56億元，實際年增幅逾3成超越目標",
@@ -713,7 +713,7 @@
     ]
   },
   "6223.TWO_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "旺矽11月營收創高 受惠晶片測試需求強勁 出貨動能升溫",
@@ -737,18 +737,18 @@
         "ts": 1795507200.0
       },
       {
-        "title": "旺矽11月營收連兩月雙增、創高，前11月年增64%",
-        "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOazNRN0xfZ2JfWE9DcEhDemF5OGRFVl9yOW55d1JoYThlWlBRaGVVbWpDZ2lIeTJrbzhSRFR5Tm9VSTJRM1AyNHA5cjRRczUxemYxSUh0ajBpd3c1QU92QnFGWWp6NjJzREtpdkhLTXBoZHM4TGFpN3g3MnFxUFp1RU16WTFFUGRIMFRqNmJ0TlNQUQ?oc=5",
-        "source": "台視全球資訊網",
-        "pub_date": "12/09 16:00",
-        "ts": 1796803200.0
-      },
-      {
         "title": "旺矽Q3營收創高 Q4續踩油門 - 頭條新聞 - 新聞",
         "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQbE9sbTJiQXBjVTRtMjhsel9WUEVQdmdyY3JBN195T2F2MUZWMFY0X3JlQzFiUmpYYW1zZEh2Mkt3WXpycmJFTUQxQUE2endXRW5mN3FVeHp0T01qT19tU05fU25SUEN4S0F2TlBReUVQWFc2dXhzQ2hzdkJ5VmxEbmg5UG9WQXlsT3FnVmVyUF9MZw?oc=5",
         "source": "MoneyDJ理財網",
         "pub_date": "10/12 15:00",
         "ts": 1791788400.0
+      },
+      {
+        "title": "旺矽11月營收連兩月雙增、創高，前11月年增64%",
+        "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOazNRN0xfZ2JfWE9DcEhDemF5OGRFVl9yOW55d1JoYThlWlBRaGVVbWpDZ2lIeTJrbzhSRFR5Tm9VSTJRM1AyNHA5cjRRczUxemYxSUh0ajBpd3c1QU92QnFGWWp6NjJzREtpdkhLTXBoZHM4TGFpN3g3MnFxUFp1RU16WTFFUGRIMFRqNmJ0TlNQUQ?oc=5",
+        "source": "台視全球資訊網",
+        "pub_date": "12/09 16:00",
+        "ts": 1796803200.0
       },
       {
         "title": "測試介面族群第四季營收開始分化旺矽、精測創高 穎崴低於前季水準",
@@ -758,16 +758,16 @@
         "ts": 1796803200.0
       },
       {
-        "title": "測試介面族群第四季營收開始分化旺矽、精測創高 穎崴低於前季水準| 優分析",
-        "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1PcGRNUjNreWxQU1hoT2E4TDAxV2lWd2VTVkJKYnh4cXFsV19YamZVSGdOTWsxc3hiQ2FPQXFVTG91X2QxZzVOLS1kS0tKOVkwRkg4eFNR?oc=5",
-        "source": "LINE TODAY",
-        "pub_date": "12/09 16:00",
-        "ts": 1796803200.0
+        "title": "旺矽11月營收23.13 億元",
+        "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFAtMExXRWlOSDNqTURmSER6am94LUdhdmlqXzdLSVZxV2JuV2pZVUVqYWY1bll2S0Z4WF9mQnFXcDNHdFR1MlB4SDRGWkJ4bjZPaDVJa2ZMdlJFbzlWUWd0NlYtdDFVemJRbVNmVW1LNTEyZ1ZNOWlLazcyRkk?oc=5",
+        "source": "TechNews 科技新報",
+        "pub_date": "12/08 16:00",
+        "ts": 1796716800.0
       }
     ]
   },
   "3529.TWO_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "【即時新聞】力旺受惠先進製程量產放量，10月營收創歷史新高推升股價表現！",
@@ -786,7 +786,7 @@
     ]
   },
   "2383.TW_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "營收速報 - 台光電(2383)11月營收265.12億元年增率高達226.14％",
@@ -826,7 +826,7 @@
     ]
   },
   "6568.TWO_rev": {
-    "updated_at": "2026-12-31 01:43:25",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "【2026/05月營收公告】宏觀(6568) 五月營收營收雙減，年減15.94%-CMoney 小編",
@@ -838,7 +838,7 @@
     ]
   },
   "6669.TW_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "【即時新聞】緯穎(6669)獲法人連6買卡位，營收飆77%反彈能追？",
@@ -892,7 +892,7 @@
     ]
   },
   "_market_news": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "台股2026封關收黑 外資續砍214億、投信翻空 三大法人賣超214.15億元",
@@ -919,11 +919,11 @@
         "market": "tw"
       },
       {
-        "title": "【美股盤後】Fed會議紀錄放鷹四大指數齊跌、道瓊失守5萬點",
-        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFB5ajU4NU9GSVZvVlJENm1QWGdMekVGM2VNS0NRV2ptNUhCU3JWckczajh2RkJvMXFLUVVJYlNDRVp4azE4T0JKMEtFYUFUdTdXcHZocUZtd0tiUTQ3dGpwag?oc=5",
-        "source": "非凡新聞台",
-        "pub_date": "12/31 09:00",
-        "ts": 1798678829.0,
+        "title": "輝達NVDA跌2.46%收136.67美元，道瓊失守5萬點，2027還要升息？",
+        "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9OTjdlV0lzbTYyS251NHVsVm9lUE1PMXQ5YXlNaW1STEhZeFFaWG5ZNnNfU0lVcVFWUWUwUjFzM0ZCYUljMVJpV1pHZjd1MC15OFdnQVpfNWdhY0JBS0HSAWNBVV95cUxPX284TzlVbGZRLUt3WEpranl5VDc3N1ViaTRBVXVVVzVhOUQ1TE03WEliN2xVQUc3aElLcTBvdW9hOVI1MGtTRkVvRUpZakxVX2ZjUDVoUjJoVGUxT1YwWlhSa2c?oc=5",
+        "source": "vocus.cc",
+        "pub_date": "12/31 09:13",
+        "ts": 1798679619.0,
         "market": "us"
       },
       {
@@ -937,7 +937,7 @@
     ]
   },
   "6488.TWO": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "《價值型投資 最新產業研究報告》環球晶 (6488-TW) 十二吋矽晶圓漲幅最大 新長約一月起生效",
@@ -963,7 +963,7 @@
     ]
   },
   "6488.TWO_rev": {
-    "updated_at": "2026-12-31 15:37:27",
+    "updated_at": "2026-12-31 16:52:32",
     "items": [
       {
         "title": "【即時新聞】環球晶11月營收重返50億大關！月增5.6%展現強勁動能，高層看旺",
